@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-11-11-4">
-<meta name="app-version" content="1.20">
+<meta name="app-build" content="2026-12-02-8">
+<meta name="app-version" content="1.29">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -655,6 +655,62 @@ button.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
 :root[data-theme="dark"]{--c-qbank:#E8B07A;--c-qbank-w:#33261A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-qbank:#E8B07A;--c-qbank-w:#33261A}}
 
+
+.cf-time{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.cf-time .k{font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-right:6px}
+.cls-tt td{vertical-align:top;min-width:120px}
+.cls-p{border:1px solid var(--border);border-left:3px solid var(--c-classteacher);border-radius:6px;padding:4px 6px;margin-bottom:4px;cursor:pointer;display:flex;flex-direction:column;font-size:12.5px}
+.cls-p span{color:var(--muted);font-size:11.5px}
+.cls-p.mine{border-left-color:var(--c-classes);background:var(--c-classes-w)}
+dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin:0;font-size:13.5px}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0}
+
+.ct-imp{border-left:4px solid var(--warn);margin-bottom:14px}
+.ct-imp h3{color:var(--warn)}
+
+.rp-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:6px}
+.rp-grp{border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.rp-gh{border:0;background:none;padding:0 0 4px;text-align:left;font:inherit;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+.rp-gh:hover{color:var(--ink)}
+.rp-chk{display:flex;gap:6px;align-items:center;font-size:13.5px;padding:3px 4px;border-radius:6px;cursor:pointer}
+.rp-chk.on{background:var(--c-classes-w);font-weight:600}
+.rp-chk .faint{margin-left:auto;font-weight:400;font-size:12px}
+
+.cv-view .cv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cv-view .cv-links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cv-h{font-size:13px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.vol-list,.act-list{display:flex;flex-direction:column;gap:6px}
+.cp-row{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.marks-t input.mkc{width:64px;padding:6px 6px;text-align:center}
+.marks-t input.mk[readonly]{background:var(--bg2,transparent);font-weight:700;width:72px;text-align:center}
+.marks-t th .co{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.imp-box{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--card)}
+.imp-box textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.co-t td.low{color:var(--bad);font-weight:600}.co-t td.ok{color:var(--ok);font-weight:600}
+.vol-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr) 90px 30px;gap:6px;align-items:center}
+.act-row{display:grid;grid-template-columns:132px minmax(0,1.6fr) 90px minmax(0,1.4fr) minmax(0,1.6fr) 30px;gap:6px;align-items:center}
+.act-link{display:flex;gap:4px;align-items:center}.act-link .inp{flex:1;min-width:0}
+@media (max-width:760px){.vol-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.act-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.act-row .act-t,.act-row .act-n,.act-row .act-link{grid-column:1/-1}}
+
+.nav-apps{margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.nav-apps-h{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:2px 12px 4px}
+.app-link{text-decoration:none;display:flex;align-items:center}
+.app-link .app-ext{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.app-link.pending .nl{color:var(--muted)}
+.apps-rows{display:flex;flex-direction:column;gap:6px}
+.app-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr) 30px;gap:6px;align-items:center}
+@media (max-width:700px){.app-row{grid-template-columns:minmax(0,1fr) 30px}.app-row .inp:nth-child(2),.app-row .inp:nth-child(3){grid-column:1/2}}
+
+:root{--c-remedial:#A33E6A;--c-remedial-w:#F8E6EE}
+:root[data-theme="dark"]{--c-remedial:#EFA2C3;--c-remedial-w:#3A2130}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-remedial:#EFA2C3;--c-remedial-w:#3A2130}}
+.perf-bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.perf-bands .pb{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface);display:flex;flex-direction:column}
+.perf-bands .pb b{font-size:20px}.perf-bands .pb span{font-size:12px;color:var(--muted)}
+.perf-bands .pb.ok{border-left:3px solid var(--ok)}.perf-bands .pb.warn{border-left:3px solid var(--warn)}.perf-bands .pb.bad{border-left:3px solid var(--bad)}.perf-bands .pb.navy{border-left:3px solid var(--navy,#1F3A5F)}
+.perf-t td.num{text-align:right;white-space:nowrap}.perf-t td.low{color:var(--bad);font-weight:600}
+.perf-t tr.risk td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.perf-t th{white-space:nowrap}
+.report-entry{border-bottom:1px solid #ddd;padding:8px 0;font-size:12.5px;line-height:1.5}.report-entry .re-h{margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -727,7 +783,7 @@ var WD = (function () {
     'plans', 'publications', 'collaborations', 'conferences', 'reviews', 'contacts', 'metrics',
     'projects',
     'responsibilities', 'committees', 'meetings', 'actions', 'reminders',
-    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank'
+    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank', 'classSlots', 'classExtra', 'classNotices', 'studentRecords', 'perfNotes'
   ];
 
   /* Reminder categories: label, default lead time (days before), default on. */
@@ -751,6 +807,7 @@ var WD = (function () {
     classteacher:{ label: 'Class-teacher follow-ups', lead: 1, on: true },
     achievement: { label: 'Courses & certificates — course exam / end date, certificate to download, renewal', lead: 7, on: true },
     qbank:       { label: 'Question banks & papers — question bank entries, question papers, answer keys and scrutiny due', lead: 5, on: true },
+    remedial:    { label: 'Student performance — remedial follow-ups and messages to follow up', lead: 1, on: true },
     followup:    { label: 'Follow-ups — emails, calls and contacts to follow up (researchers, proposals, funding calls, collaborations)', lead: 1, on: true },
     makeup:      { label: 'Make-up classes — owed for classes not held / skipped, and upcoming make-up classes', lead: 2, on: true },
     repeat:      { label: 'CIA repeats & exceptions — date assured to students, marks deadline, date still to be fixed', lead: 3, on: true },
@@ -946,7 +1003,14 @@ var WD = (function () {
     });
     list(data, 'conferences').forEach(function (c) {
       if (['Cancelled', 'Not attending', 'Withdrawn', 'Rejected'].indexOf(c.status) !== -1 || !covers(c.start, c.end)) return;
-      if ((c.location || (c.mode === 'Online' ? 'Online' : 'Outside campus')) === 'Outside campus') add(null, null, true, (c.kind || 'Conference') + ': ' + (c.title || c.name || ''), 'conference', { coll: 'conferences', id: c.id });
+      var cnm = (c.kind || 'Conference') + ': ' + (c.title || c.name || '');
+      if ((c.location || (c.mode === 'Online' ? 'Online' : 'Outside campus')) === 'Outside campus') add(null, null, true, cnm, 'conference', { coll: 'conferences', id: c.id });
+      else if (c.time) { var s1 = toIst(d, c.time, c.tz), s2 = toIst(d, c.endTime, c.tz); if (s1) { var a1 = minutes(s1.time), b1 = s2 ? minutes(s2.time) : a1 + 180; add(a1, b1 > a1 ? b1 : 1440, false, cnm + (c.mode === 'Online' ? ' (online)' : ''), 'conference', { coll: 'conferences', id: c.id }); } }
+    });
+    list(data, 'conferences').forEach(function (c) {
+      if (['Cancelled', 'Not attending', 'Withdrawn'].indexOf(c.status) !== -1 || !c.talkTime) return;
+      var s = toIst(c.talkDate || c.start, c.talkTime, c.tz); if (!s || s.date !== d) return;
+      var a = minutes(s.time); add(a, a + (+c.talkMins || 20), false, 'Your talk: ' + (c.title || ''), 'conference', { coll: 'conferences', id: c.id });
     });
     list(data, 'repeatExams').forEach(function (x) { var a = minutes(x.start); if (a !== null && x.date === d && ['Cancelled', 'Conducted', 'Evaluated', 'Marks submitted'].indexOf(x.status) === -1) add(a, tm(x.end, 60, a), false, (x.kind || 'CIA repeat') + (x.courseId ? ' — ' + ((byId(data, 'courses', x.courseId) || {}).code || '') : ''), 'repeat', { coll: 'repeatExams', id: x.id }); });
     list(data, 'schedule').forEach(function (e) { var a = minutes(e.start); if (a !== null && covers(e.date, e.endDate)) add(a, tm(e.end, 90, a), false, e.title + (e.category ? ' (' + e.category + ')' : ''), 'academic', { coll: 'schedule', id: e.id }); });
@@ -989,6 +1053,16 @@ var WD = (function () {
     });
     L.push('END:VCALENDAR');
     return L.map(function (l) { var out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = ' ' + l.slice(74); } out.push(l); return out.join('\r\n'); }).join('\r\n') + '\r\n';
+  }
+  /* conference times are entered in the organiser's time zone; this gives the date and time in IST */
+  var TZ_OFFSETS = { 'IST (India, UTC+5:30)': 330, 'UTC / GMT (UTC+0)': 0, 'UK summer — BST (UTC+1)': 60, 'Central Europe — CET (UTC+1)': 60, 'Central Europe summer — CEST (UTC+2)': 120, 'Eastern Europe — EET (UTC+2)': 120, 'Gulf — GST (UTC+4)': 240, 'Bangladesh (UTC+6)': 360, 'Thailand / Vietnam / Indonesia W (UTC+7)': 420, 'China / Singapore / Malaysia / Taiwan (UTC+8)': 480, 'Japan / Korea (UTC+9)': 540, 'Australia East — AEST (UTC+10)': 600, 'Australia East summer — AEDT (UTC+11)': 660, 'New Zealand summer — NZDT (UTC+13)': 780, 'Brazil / Argentina / Chile summer (UTC−3)': -180, 'Chile winter (UTC−4)': -240, 'US Eastern — EST (UTC−5)': -300, 'US Eastern summer — EDT (UTC−4)': -240, 'US Central — CST (UTC−6)': -360, 'US Central summer — CDT (UTC−5)': -300, 'US Pacific — PST (UTC−8)': -480, 'US Pacific summer — PDT (UTC−7)': -420 };
+  function toIst(date, time, tz) {
+    var m = minutes(time); if (!validDate(date) || m === null) return null;
+    var off = TZ_OFFSETS[tz]; if (off === undefined) off = 330;
+    var x = m - off + 330, d = date;
+    while (x < 0) { x += 1440; d = addDays(d, -1); }
+    while (x >= 1440) { x -= 1440; d = addDays(d, 1); }
+    return { date: d, time: (x < 600 ? '0' : '') + Math.floor(x / 60) + ':' + (x % 60 < 10 ? '0' : '') + (x % 60) };
   }
   function diaryIndex(data) {
     var idx = {};
@@ -1196,6 +1270,14 @@ var WD = (function () {
       var nm = (q.kind || 'Question bank') + ': ' + (q.courseId ? cname(q.courseId) : (q.subject || '')) + (q.exam ? ' — ' + q.exam : '');
       push('qbank', q.dueDate, q.dueTime || '', (q.status === 'Returned for revision' ? 'Revise & resubmit — ' : 'Due — ') + nm, [req ? done + '/' + req + ' questions' : '', q.submitMode ? 'submit via ' + q.submitMode : '', q.requestedBy].filter(Boolean).join(' · '), { coll: 'qbank', id: q.id }, true);
     });
+    // student performance: remedial measures due, follow-up meetings, messages awaiting a reply
+    if (on('remedial')) list(data, 'perfNotes').forEach(function (n) {
+      if (['Resolved', 'Closed'].indexOf(n.status) !== -1) return;
+      var st = byId(data, 'students', n.studentId) || {}, who = (st.name || 'Student') + ' — ' + cname(n.courseId), ref = { coll: 'perfNotes', id: n.id };
+      if (validDate(n.followUp)) push('remedial', n.followUp, '', 'Remedial follow-up: ' + who, [n.band, n.pct !== '' && n.pct != null ? n.pct + '%' : ''].filter(Boolean).join(' · '), ref, true);
+      (n.remedial || []).forEach(function (t, k) { if (!t.done && validDate(t.due)) push('remedial', t.due, '', 'Remedial: ' + t.text + ' — ' + who, n.band || '', { coll: 'perfNotes', id: n.id, sub: 'm' + k }, true); });
+      (n.comms || []).forEach(function (m, k) { if (!m.done && validDate(m.followUp)) push('remedial', m.followUp, '', 'Check response: ' + who + (m.summary ? ' — ' + m.summary : ''), m.mode || '', { coll: 'perfNotes', id: n.id, sub: 'comm' + k }, true); });
+    });
     // follow-ups from the correspondence logs (researchers, projects, calls, collaborations)
     if (on('followup')) {
       [['contacts', 'name'], ['projects', 'title'], ['fundingCalls', 'title'], ['collaborations', 'name']].forEach(function (cw) {
@@ -1233,6 +1315,31 @@ var WD = (function () {
       list(data, 'classAdjust').forEach(function (a) {
         if (!validDate(a.makeupDate) || a.makeupDate <= today) return;
         push('makeup', a.makeupDate, a.makeupStart || '', 'Make-up class: ' + cname(a.courseId), [a.makeupStart && a.makeupEnd ? a.makeupStart + '–' + a.makeupEnd : '', a.makeupRoom, 'for the class of ' + short(a.date)].filter(Boolean).join(' · '), { coll: 'classAdjust', id: a.id }, false, { end: a.makeupEnd || '' });
+      });
+    }
+    // class-teacher monitoring: changes to your class's timetable and instructions with a deadline
+    if (on('classteacher')) {
+      list(data, 'classExtra').forEach(function (x) {
+        if (!validDate(x.date) || (!ignoreLead && x.date < today)) return;
+        var cg = byId(data, 'classGroups', x.classId) || {};
+        push('classteacher', x.date, x.start || '', (x.kind || 'Extra class') + ' — ' + (cg.name || 'your class') + (x.subject ? ': ' + x.subject : ''), [x.start && x.end ? x.start + '–' + x.end : '', x.teacher, x.room].filter(Boolean).join(' · '), { coll: 'classExtra', id: x.id }, false, { end: x.end || '' });
+      });
+      list(data, 'classNotices').forEach(function (n) {
+        if (n.status === 'Closed') return;
+        var cg = byId(data, 'classGroups', n.classId) || {}, imp = n.priority === 'Important' ? '★ ' : '';
+        if (validDate(n.deadline)) push('classteacher', n.deadline, '', imp + 'Check compliance: ' + (n.title || 'instruction') + ' — ' + (cg.name || 'class'), [n.from ? 'from ' + n.from : '', n.audience, n.pending ? 'pending: ' + n.pending : ''].filter(Boolean).join(' · '), { coll: 'classNotices', id: n.id }, true);
+        // remind the class: once on a date, or weekly on that weekday until the deadline
+        if (validDate(n.remindOn)) {
+          var lastR = validDate(n.deadline) ? n.deadline : n.remindOn;
+          var rDates = n.remindRepeat === 'Weekly until the deadline' ? occurrencesBetween({ date: n.remindOn, repeat: 'Weekly', until: lastR }, ignoreLead ? from : today, ignoreLead ? to : addDays(today, R.classteacher.lead)) : [n.remindOn];
+          rDates.forEach(function (d) { push('classteacher', d, '', imp + 'Remind the class: ' + (n.title || '') + ' — ' + (cg.name || 'class'), [n.deadline ? 'due ' + short(n.deadline) : '', n.sharedVia].filter(Boolean).join(' · '), { coll: 'classNotices', id: n.id, sub: 'r' + d }, false); });
+        }
+      });
+      // follow-ups from student records (discipline, warnings, counselling…)
+      list(data, 'studentRecords').forEach(function (x) {
+        if (x.status === 'Closed' || !validDate(x.followUp)) return;
+        var names = (x.studentIds || []).map(function (id) { return (byId(data, 'students', id) || {}).name; }).filter(Boolean).join(', ');
+        push('classteacher', x.followUp, '', 'Student record follow-up: ' + (x.kind || 'note') + (names ? ' — ' + names : ''), x.summary || '', { coll: 'studentRecords', id: x.id }, true);
       });
     }
     // CIA repeats, make-up tests and other exceptions allotted to you
@@ -1326,7 +1433,10 @@ var WD = (function () {
       if (['Registered', 'Attended', 'Presented'].indexOf(cSt) === -1 || ignoreLead) push('conference', c.fullPaperDeadline, '', 'Full paper deadline: ' + t, c.organiser || '', { coll: 'conferences', id: c.id }, false);
       if (!cReg || ignoreLead) push('conference', c.registrationDeadline, '', 'Registration / fee deadline: ' + t, [c.regFee, c.organiser].filter(Boolean).join(' · '), { coll: 'conferences', id: c.id }, false);
       var cOut = (c.location || (c.mode === 'Online' ? 'Online' : 'Outside campus')) === 'Outside campus';
-      pushSpan('conference', c.start, c.end, '', (c.kind || 'Event') + ': ' + t, [cOut ? 'Outside campus — arrange OD / travel' : '', c.role, c.venue, c.end && c.end > c.start ? 'till ' + short(c.end) : ''].filter(Boolean).join(' · '), { coll: 'conferences', id: c.id }, { lead: cOut && R.outside.on ? Math.max(R.conference.lead, R.outside.lead) : R.conference.lead, outside: cOut });
+      var cS = c.time ? toIst(c.start, c.time, c.tz) : null, cE = c.endTime ? toIst(c.start, c.endTime, c.tz) : null;
+      var cTime = cS ? (c.tz && c.tz.indexOf('IST') !== 0 ? cS.time + '–' + (cE ? cE.time : '') + ' IST (' + c.time + (c.endTime ? '–' + c.endTime : '') + ' ' + String(c.tz).split(' (')[0].split(' — ').pop() + ')' : '') : '';
+      pushSpan('conference', c.start, c.end, cS ? cS.time : '', (c.kind || 'Event') + ': ' + t, [c.mode === 'Online' ? 'Online' + (c.joinLink ? ' — join link in the record' : '') : '', cOut ? 'Outside campus — arrange OD / travel' : '', cTime, c.role, c.venue, c.end && c.end > c.start ? 'till ' + short(c.end) : ''].filter(Boolean).join(' · '), { coll: 'conferences', id: c.id }, { lead: cOut && R.outside.on ? Math.max(R.conference.lead, R.outside.lead) : R.conference.lead, outside: cOut, end: cE ? cE.time : '' });
+      if (c.talkTime && ['Not attending', 'Cancelled'].indexOf(cSt) === -1) { var tk = toIst(c.talkDate || c.start, c.talkTime, c.tz); if (tk) push('conference', tk.date, tk.time, 'Your ' + (/poster/i.test(c.role || '') ? 'poster' : 'talk') + ': ' + t, [c.paperTitle, c.mode === 'Online' ? 'online' : c.venue, c.tz && c.tz.indexOf('IST') !== 0 ? c.talkTime + ' ' + String(c.tz).split(' (')[0].split(' — ').pop() + ' local' : ''].filter(Boolean).join(' · '), { coll: 'conferences', id: c.id, sub: 'talk' }, false, { lead: Math.max(1, R.conference.lead) }); }
     });
     list(data, 'publications').forEach(function (p) {
       if (['Revision requested', 'Major revision', 'Minor revision'].indexOf(p.status) !== -1) push('publication', p.revisionDue, '', 'Revision due: ' + (p.title || ''), p.venue || '', { coll: 'publications', id: p.id }, true);
@@ -1505,7 +1615,7 @@ var WD = (function () {
     validDate: validDate, inRange: inRange, minutes: minutes, hoursBetween: hoursBetween, eachDay: eachDay,
     mergeSettings: mergeSettings, list: list, byId: byId,
     semesterFor: semesterFor, holidayOn: holidayOn, eventsOn: eventsOn, dayStatus: dayStatus, dayKeyFor: dayKeyFor,
-    sessionsOn: sessionsOn, toIcs: toIcs, busyBlocks: busyBlocks, classClashes: classClashes, diaryIndex: diaryIndex, pendingDiary: pendingDiary, resetCache: resetCache,
+    sessionsOn: sessionsOn, toIcs: toIcs, toIst: toIst, TZ_OFFSETS: TZ_OFFSETS, busyBlocks: busyBlocks, classClashes: classClashes, diaryIndex: diaryIndex, pendingDiary: pendingDiary, resetCache: resetCache,
     parseUnits: parseUnits, entryHours: entryHours, courseCoverage: courseCoverage,
     nextOccurrence: nextOccurrence, meetingTitle: meetingTitle, hasSession: hasSession, leaveDays: leaveDays, occurrencesBetween: occurrencesBetween, linkTarget: linkTarget, linkName: linkName, buildAgenda: buildAgenda, nudges: nudges
   };
@@ -1543,6 +1653,7 @@ const STANDARD_OFFICES = p => [
 ];
 const SCHEDULE_CATS = ['CIA-I','CIA-II','CIA-III / other internal assessment','CIA / Internal assessment','Mid-semester exam','End-semester exam','Practical exam','Invigilation (department / school)','Viva / project review','Results','Registration / Admission','Orientation / Induction','Department event (in campus)','Institutional event (in campus)','Fest / Event','Meeting','Deadline','Other'];
 const QB_KINDS = ['Question bank entry','Question paper setting','Answer key / scheme of evaluation','Question paper scrutiny / moderation','Lab exam questions / viva questions','Assignment / quiz questions','Other'];
+const PERF_BANDS = ['Excellent','Good','Average','Below average','At risk'];
 const REPEAT_KINDS = ['CIA-I repeat','CIA-II repeat','CIA-III repeat','Make-up test (absent with reason)','Repeat practical / lab exam','Improvement test','Assignment / project in lieu of CIA','Viva / presentation (exception)','Re-evaluation / re-totalling','Special / supplementary exam','Other exception'];
 const STU_REASONS = ['Medical','On duty (OD)','Absent','Failed — repeat','Improvement','Late admission','Sports / cultural','Other'];
 const STU_STATUS = ['Pending','Appeared','Absent again','Marks entered','Exempted'];
@@ -1628,6 +1739,8 @@ const SCHEMA = {
       {k:'syllabusLink', label:'Syllabus document', type:'url', ph:'Drive / OneDrive / university page'},
       {k:'coursePage', label:'Course page / website', type:'url'},
       {k:'units', label:'Syllabus units (one per line: Title | hours)', type:'textarea', full:true, rows:6, ph:'Unit 1: Crystal structure | 12\nUnit 2: Lattice dynamics | 12\nUnit 3: Band theory | 12'},
+      {k:'cos', label:'Course outcomes (one per line: CO1: statement)', type:'textarea', full:true, rows:4, ph:'CO1: Describe crystal structures and lattices\nCO2: Explain lattice vibrations and thermal properties\nCO3: Apply band theory to solids', help:'Used for CO-wise marks division and CO attainment under Marks.'},
+      {k:'coTarget', label:'CO target (% marks a student should score)', type:'number', def:'60', help:'A student “attains” a CO on scoring at least this % of its marks.'},
       {k:'notes', label:'Notes', type:'textarea'}
 ,
       {k:'docs', label:'Documents & links (Google Drive / OneDrive)', type:'links', full:true}
@@ -1782,7 +1895,14 @@ const SCHEMA = {
       {k:'batch', label:'Batch', type:'text', ph:'2025–27'},
       {k:'semesterId', label:'Semester', type:'ref', ref:'semesters'},
       {k:'role', label:'My role', type:'select', opts:['Class teacher','Co-class teacher','Batch coordinator','Programme coordinator'], def:'Class teacher'},
+      {k:'section', label:'Section', type:'text', ph:'A'},
+      {k:'semNo', label:'Semester no.', type:'text', ph:'III'},
       {k:'room', label:'Home room', type:'text'},
+      {k:'coTeacher', label:'Co-class teacher', type:'text'},
+      {k:'hod', label:'HoD / programme coordinator', type:'text'},
+      {k:'mentors', label:'Mentors of this class', type:'text', full:true},
+      {k:'timetableLink', label:'Class timetable (file / link)', type:'url'},
+      {k:'classroomLink', label:'Class group / Classroom link', type:'url', help:'WhatsApp group, Google Classroom, Moodle…'},
       {k:'strength', label:'Class strength', type:'number', help:'Leave blank to count the students you add.'},
       {k:'rep', label:'Class representative(s)', type:'text'},
       {k:'attendanceMin', label:'Attendance requirement (%)', type:'number', def:'75', min:0, max:100},
@@ -1799,6 +1919,7 @@ const SCHEMA = {
       {k:'email', label:'Email', type:'email'},
       {k:'phone', label:'Phone', type:'text'},
       {k:'guardian', label:'Parent / guardian contact', type:'text'},
+      {k:'classRole', label:'Role in the class', type:'select', opts:['','Class representative','Assistant class representative','Lab representative','Student council member','Sports representative','Cultural representative','Department association member'], def:'', help:'Representatives show on the class overview with their phone and email.'},
       {k:'attendance', label:'Attendance (%)', type:'number', min:0, max:100, step:'0.1', help:'Update from the attendance portal now and then.'},
       {k:'attendanceAsOn', label:'Attendance as on', type:'date'},
       {k:'watch', label:'Needs follow-up', type:'select', opts:['No','Yes'], def:'No'},
@@ -1807,6 +1928,84 @@ const SCHEMA = {
       {k:'notes', label:'Notes', type:'textarea', full:true}
     ], cols:['name','regNo','classId','attendance','watch','concern','lastFollow'], sort:['name','asc'] },
 
+  classSlots: { label:'Class timetable', one:'class timetable period',
+    fields:[
+      {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
+      {k:'day', label:'Day', type:'select', opts:()=>DAY_OPTIONS(), req:true},
+      {k:'start', label:'From', type:'time', req:true},
+      {k:'end', label:'To', type:'time', req:true},
+      {k:'subject', label:'Course / subject', type:'text', req:true, ph:'PHY231 Solid State Physics'},
+      {k:'teacher', label:'Teacher', type:'text'},
+      {k:'kind', label:'Type', type:'select', opts:['Theory','Lab','Tutorial','Elective','Library / self-study','Mentoring','Holistic education','Sports / other'], def:'Theory'},
+      {k:'room', label:'Room', type:'text'},
+      {k:'batch', label:'Batch (for labs)', type:'text'},
+      {k:'notes', label:'Notes', type:'text', full:true}
+    ], cols:['day','start','end','subject','teacher','kind','room'], sort:['day','asc'] },
+  classExtra: { label:'Class timetable changes', one:'extra class / change for the class',
+    fields:[
+      {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
+      {k:'date', label:'Date', type:'date', req:true},
+      {k:'start', label:'From', type:'time'},
+      {k:'end', label:'To', type:'time'},
+      {k:'kind', label:'What', type:'select', opts:['Extra class','Remedial class','Make-up class','Substitution','Guest lecture','Class test / CIA','Lab / practical','Class cancelled','Day off for the class','Other'], def:'Extra class'},
+      {k:'subject', label:'Course / subject', type:'text'},
+      {k:'teacher', label:'Teacher', type:'text'},
+      {k:'room', label:'Room', type:'text'},
+      {k:'informed', label:'Students informed?', type:'select', opts:['','Yes','No'], def:''},
+      {k:'notes', label:'Notes', type:'text', full:true}
+    ], cols:['date','start','classId','kind','subject','teacher','room'], sort:['date','desc'] },
+  classNotices: { label:'Class instructions & circulars', one:'instruction / circular',
+    fields:[
+      {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
+      {k:'date', label:'Date', type:'date', req:true},
+      {k:'title', label:'Instruction / reminder', type:'text', req:true, full:true, ph:'Submit scholarship forms · Fee due · CIA-2 timetable · Dress code · Lab record every Friday'},
+      {k:'kind', label:'Type', type:'select', opts:['Instruction','Circular','Reminder to the class','Important notice','Exam / CIA instruction','Fee / documents','Event / programme'], def:'Instruction'},
+      {k:'from', label:'From', type:'select', opts:['Me (class teacher)','HoD / department','Dean / school','COE / exam office','Office / administration','Student welfare','Other'], def:'Me (class teacher)'},
+      {k:'audience', label:'For', type:'select', opts:['Whole class','Selected students','Class representatives','Parents'], def:'Whole class'},
+      {k:'studentIds', label:'Students (if selected)', type:'multiref', ref:'students', full:true},
+      {k:'sharedVia', label:'Shared through', type:'select', opts:['','Class WhatsApp group','In class','Email','Google Classroom / Moodle','Notice board','Parents group'], def:''},
+      {k:'details', label:'Details', type:'textarea', full:true},
+      {k:'priority', label:'Priority', type:'select', opts:['Normal','Important'], def:'Normal', help:'Important ones stay pinned at the top of the class overview.'},
+      {k:'deadline', label:'Students to act by', type:'date', help:'You are reminded on this date to check that everyone has complied.'},
+      {k:'remindOn', label:'Remind the class on', type:'date', help:'You get a reminder to re-announce it to the class.'},
+      {k:'remindRepeat', label:'Repeat the reminder', type:'select', opts:['Once','Weekly until the deadline'], def:'Once'},
+      {k:'pending', label:'Still pending (names)', type:'text', full:true},
+      {k:'status', label:'Status', type:'select', opts:['Shared','Partly done','Closed'], def:'Shared'},
+      {k:'docs', label:'Circular / form (Drive / OneDrive link)', type:'links', full:true}
+    ], cols:['date','title','kind','priority','from','deadline','pending','status'], sort:['date','desc'] },
+  perfNotes: { label:'Performance & remedial', one:'performance remark',
+    fields:[
+      {k:'courseId', label:'Course', type:'ref', ref:'courses', req:true},
+      {k:'studentId', label:'Student', type:'ref', ref:'students', req:true},
+      {k:'date', label:'Date', type:'date', req:true},
+      {k:'basis', label:'Based on', type:'text', full:true, ph:'CIA-1 18/50, CIA-2 22/50'},
+      {k:'pct', label:'Overall % at this time', type:'number'},
+      {k:'band', label:'Performance', type:'select', opts:PERF_BANDS, def:'Average'},
+      {k:'remark', label:'Performance remark (analysis)', type:'textarea', full:true, req:true},
+      {k:'remedial', label:'Remedial measures (tick when done; dated ones are reminded)', type:'checklist', full:true, addLabel:'+ Add remedial measure'},
+      {k:'response', label:'Student response / commitment', type:'textarea', full:true, ph:'Agreed to attend Saturday doubt-clearing sessions and submit 2 problem sets a week'},
+      {k:'parentInformed', label:'Parent / guardian informed?', type:'select', opts:['','Yes','No','Not needed'], def:''},
+      {k:'followUp', label:'Review / follow-up on', type:'date'},
+      {k:'status', label:'Status', type:'select', opts:['Open','In progress','Improving','Resolved','No response'], def:'Open'},
+      {k:'outcome', label:'Outcome after remedial', type:'textarea', full:true, ph:'CIA-2 improved from 36% to 58%'},
+      {k:'comms', label:'Messages & communication (to student / parent)', type:'commlog', full:true},
+      {k:'docs', label:'Documents & links', type:'links', full:true}
+    ], cols:['date','studentId','courseId','pctBand','status','followUp','comms'], sort:['date','desc'] },
+  studentRecords: { label:'Student records', one:'student record',
+    fields:[
+      {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
+      {k:'date', label:'Date', type:'date', req:true},
+      {k:'studentIds', label:'Student(s)', type:'multiref', ref:'students', full:true},
+      {k:'kind', label:'Type', type:'select', opts:['Note','Discipline / misconduct','Warning (oral)','Warning letter issued','Apology / undertaking letter','Parent informed / meeting','Counselling referral','Medical / leave note','Appreciation / achievement','Other'], def:'Note'},
+      {k:'severity', label:'Seriousness', type:'select', opts:['','Minor','Moderate','Serious'], def:''},
+      {k:'summary', label:'What happened / note', type:'textarea', full:true, req:true},
+      {k:'actionTaken', label:'Action taken', type:'textarea', full:true},
+      {k:'reportedTo', label:'Reported to', type:'select', opts:['','Not reported','HoD','Dean','Discipline committee','Counsellor','Student welfare','Parents'], def:''},
+      {k:'parentInformed', label:'Parent / guardian informed?', type:'select', opts:['','Yes','No'], def:''},
+      {k:'followUp', label:'Follow up on', type:'date'},
+      {k:'status', label:'Status', type:'select', opts:['Open','Closed'], def:'Open'},
+      {k:'docs', label:'Scanned copy / letter (Google Drive / OneDrive link)', type:'links', full:true, help:'Scan the letter or note, then “⬆ Upload file” puts it in your Drive folder and adds the link — or paste a Drive link.'}
+    ], cols:['date','studentsNamed','kind','severity','reportedTo','docs','status'], sort:['date','desc'] },
   classLog: { label:'Class follow-ups', one:'class follow-up',
     fields:[
       {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
@@ -1870,6 +2069,7 @@ const SCHEMA = {
       {k:'date', label:'Date', type:'date'},
       {k:'max', label:'Maximum marks', type:'number', req:true, def:'50'},
       {k:'pass', label:'Pass mark', type:'number', def:'20', help:'Students below this are flagged for follow-up.'},
+      {k:'components', label:'Sub-components / questions with CO (optional)', type:'complist', full:true},
       {k:'weight', label:'Weight in internal total (%)', type:'number', help:'Optional — used for the weighted internal total.'},
       {k:'notes', label:'Notes', type:'textarea', full:true}
     ], cols:['date','courseId','title','kind','max','marksDone'], sort:['date','desc'] },
@@ -1963,6 +2163,14 @@ const SCHEMA = {
       {k:'location', label:'Where', type:'select', opts:['Outside campus','On campus','Online'], def:'Outside campus', help:'Outside-campus events are alerted at least 3 days ahead.'},
       {k:'start', label:'From', type:'date'},
       {k:'end', label:'To', type:'date'},
+      {k:'time', label:'Daily start time', type:'time', help:'As announced by the organiser — set the time zone below; IST is worked out for you.'},
+      {k:'endTime', label:'Daily end time', type:'time'},
+      {k:'tz', label:'Time zone of these times', type:'select', opts:()=>Object.keys(WD.TZ_OFFSETS), def:'IST (India, UTC+5:30)'},
+      {k:'talkDate', label:'Your presentation — date', type:'date', help:'Your talk / poster slot, if allotted.'},
+      {k:'talkTime', label:'Your presentation — time (same time zone)', type:'time'},
+      {k:'talkMins', label:'Presentation length (minutes)', type:'number', ph:'15'},
+      {k:'joinLink', label:'Join link (Zoom / Meet / Teams)', type:'url', help:'For online or hybrid events.'},
+      {k:'joinInfo', label:'Meeting ID / passcode', type:'text'},
       {k:'abstractDeadline', label:'Abstract submission deadline', type:'date'},
       {k:'fullPaperDeadline', label:'Full paper deadline (if any)', type:'date'},
       {k:'registrationDeadline', label:'Registration / fee payment deadline', type:'date'},
@@ -2007,7 +2215,9 @@ const SCHEMA = {
       {k:'facilities', label:'Facilities / instruments they can offer', type:'text', full:true, ph:'XPS, HRTEM, glovebox, battery cycler'},
       {k:'relation', label:'Relation', type:'select', opts:['Potential collaborator','Collaborator','Co-PI / co-investigator','Mentor','Potential reviewer / examiner','Former colleague','Industry contact','Funding agency officer','Resource person','Other'], def:'Potential collaborator'},
       {k:'howMet', label:'Met at / introduced by', type:'text'},
-      {k:'profileLink', label:'Profile (Scholar / ORCID / page)', type:'url'},
+      {k:'scholarLink', label:'Google Scholar profile', type:'url', ph:'https://scholar.google.com/citations?user=…'},
+      {k:'webLink', label:'Web page (lab / faculty / personal)', type:'url'},
+      {k:'profileLink', label:'Other profile (ResearchGate, LinkedIn, Scopus…)', type:'url'},
       {k:'orcid', label:'ORCID / Scopus ID', type:'text'},
       {k:'hIndex', label:'h-index (approx.)', type:'number'},
       {k:'projectIds', label:'Connected proposals / projects', type:'multiref', ref:'projects', full:true},
@@ -2017,7 +2227,7 @@ const SCHEMA = {
       {k:'comms', label:'Emails & follow-up log', type:'commlog', full:true},
       {k:'notes', label:'Notes', type:'textarea', full:true},
       {k:'docs', label:'Documents & links (Google Drive / OneDrive)', type:'links', full:true}
-    ], cols:['name','institution','instShort','expertise','relation','lastComm','nextFu'], sort:['name','asc'] },
+    ], cols:['name','institution','instShort','expertise','relation','resLinks','lastComm','nextFu'], sort:['name','asc'] },
 
   metrics: { label:'Metrics history', one:'metrics snapshot',
     fields:[
@@ -2134,10 +2344,12 @@ const SCHEMA = {
       {k:'status', label:'Status', type:'select', opts:['Active','Completed'], def:'Active'},
       {k:'duties', label:'Routine duties', type:'textarea', full:true, ph:'Stock register every month; AMC follow-up…'},
       {k:'paperwork', label:'Paperwork & submissions (with due dates — these are reminded)', type:'checklist', full:true, addLabel:'+ Add paperwork item'},
+      {k:'volunteers', label:'Student volunteers', type:'vollist', full:true},
+      {k:'activities', label:'Activity documentation', type:'actlog', full:true},
       {k:'notes', label:'Notes', type:'textarea', full:true}
 ,
       {k:'docs', label:'Documents & links (Google Drive / OneDrive)', type:'links', full:true}
-    ], cols:['title','role','level','paperworkProg','linkedSum','nextMeeting','docs','status'], sort:['since','desc'] },
+    ], cols:['title','role','level','paperworkProg','volCount','linkedSum','nextMeeting','docs','status'], sort:['since','desc'] },
 
   offices: { label:'Units & offices', one:'unit / office',
     fields:[
@@ -2225,7 +2437,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -2287,7 +2499,7 @@ function toast(msg, bad, action){
 }
 function chip(status){ if(!status) return ''; return `<span class="chip ${STATUS_TONE[status] || ''}">${esc(status)}</span>`; }
 function catDot(c){ return `<span class="cat" style="color:var(--c-${c})"><i style="background:var(--c-${c})"></i>${esc(CAT_SHORT[c] || c)}</span>`; }
-const CAT_SHORT = { classes:'Class', diary:'Diary', academic:'Calendar', exam:'Exam duty', evaluation:'Evaluation', mentoring:'Mentoring', meeting:'Meeting', action:'Action', reminder:'Reminder', review:'Review', conference:'Conference', project:'Project', publication:'Publication', plan:'Research plan', event:'Event', funding:'Funding call', classteacher:'Class follow-up', outside:'Outside campus', leave:'Leave & OD', minutes:'Minutes pending', achievement:'Course / certificate', adjust:'Class adjustment', repeat:'CIA repeat / exception', makeup:'Make-up class', followup:'Follow-up', qbank:'Question bank / paper' };
+const CAT_SHORT = { classes:'Class', diary:'Diary', academic:'Calendar', exam:'Exam duty', evaluation:'Evaluation', mentoring:'Mentoring', meeting:'Meeting', action:'Action', reminder:'Reminder', review:'Review', conference:'Conference', project:'Project', publication:'Publication', plan:'Research plan', event:'Event', funding:'Funding call', classteacher:'Class follow-up', outside:'Outside campus', leave:'Leave & OD', minutes:'Minutes pending', achievement:'Course / certificate', adjust:'Class adjustment', repeat:'CIA repeat / exception', makeup:'Make-up class', followup:'Follow-up', qbank:'Question bank / paper', remedial:'Student performance' };
 function bar(pct, tone){ pct = Math.max(0, Math.min(100, pct || 0)); return `<div class="bar ${tone || ''}"><i style="width:${pct}%"></i></div>`; }
 async function sha(s){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -2660,7 +2872,7 @@ async function showInstallHelp(){
 /* ============================ SHELL ============================ */
 const NAV = [
   ['dashboard','Dashboard'], ['notes','Notepad'], ['calendar','Calendar'], ['events','Events'], ['actions','Action items'], ['reminders','Reminders'], ['agenda','Alerts'], ['weekReview','Weekly review'],
-  { g:'Teaching', items:[['academic','Academic calendar'],['timetable','Timetable'],['diary','Work diary'],['classAdjust','Class adjustments'],['courses','Courses'],['assessments','Marks']] },
+  { g:'Teaching', items:[['academic','Academic calendar'],['timetable','Timetable'],['diary','Work diary'],['classAdjust','Class adjustments'],['courses','Courses'],['assessments','Marks'],['performance','Performance & remedial']] },
   { g:'Examinations', items:[['examDuties','Exam duties'],['evaluations','Evaluations'],['qbank','Question banks & papers'],['repeatExams','CIA repeats & exceptions']] },
   { g:'Students', items:[['classTeacher','Class teacher'],['mentees','Mentees'],['mentorMeetings','Mentoring meetings']] },
   { g:'Research', items:[['plans','Research plans'],['publications','Publications'],['collaborations','Collaborations'],['conferences','Conferences'],['reviews','Peer review & editorial'],['researcher','Researcher database']] },
@@ -2669,7 +2881,7 @@ const NAV = [
   { g:'Profile', items:[['achievements','Achievements']] },
   ['reports','Reports'], ['settings','Settings'], ['backup','Backup & restore']
 ];
-const NAV_DOT = { qbank:'qbank', repeatExams:'repeat', dashboard:'navy', calendar:'academic', agenda:'action', academic:'academic', timetable:'classes', diary:'diary', courses:'classes', examDuties:'exam', evaluations:'evaluation', mentees:'mentoring', mentorMeetings:'mentoring', plans:'plan', publications:'publication', collaborations:'review', conferences:'conference', reviews:'review', researcher:'publication', projects:'project', responsibilities:'meeting', committees:'meeting', meetings:'meeting', classTeacher:'mentoring', weekReview:'classes', assessments:'evaluation', leaves:'leave', achievements:'achievement', classAdjust:'adjust', repeatExams:'repeat', qbank:'qbank', offices:'meeting', notes:'reminder', events:'conference', fundingCalls:'project', actions:'action', reminders:'reminder', reports:'classes', settings:'academic', backup:'academic' };
+const NAV_DOT = { qbank:'qbank', repeatExams:'repeat', dashboard:'navy', calendar:'academic', agenda:'action', academic:'academic', timetable:'classes', diary:'diary', courses:'classes', examDuties:'exam', evaluations:'evaluation', mentees:'mentoring', mentorMeetings:'mentoring', plans:'plan', publications:'publication', collaborations:'review', conferences:'conference', reviews:'review', researcher:'publication', projects:'project', responsibilities:'meeting', committees:'meeting', meetings:'meeting', classTeacher:'mentoring', weekReview:'classes', assessments:'evaluation', leaves:'leave', achievements:'achievement', classAdjust:'adjust', repeatExams:'repeat', qbank:'qbank', classExtra:'classteacher', classNotices:'classteacher', studentRecords:'classteacher', perfNotes:'remedial', performance:'remedial', offices:'meeting', notes:'reminder', events:'conference', fundingCalls:'project', actions:'action', reminders:'reminder', reports:'classes', settings:'academic', backup:'academic' };
 const NAV_ICON = {
   dashboard:'<path d="M3 3h6v8H3zM11 3h6v5h-6zM11 10h6v7h-6zM3 13h6v4H3z"/>',
   calendar:'<rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/>',
@@ -2738,8 +2950,29 @@ function renderNav(){
     const act = n.items.some(i => i[0] === state.view);
     return `<div class="ngrp ${open ? 'open' : ''}"><button class="nav ghead ${act ? 'has-active' : ''}" aria-expanded="${open}" onclick="toggleGroup('${n.g}')">${navIcon(n.g)}<span class="nl">${titleCase(n.g)}</span>${!open && sum ? `<span class="cnt">${sum}</span>` : ''}<svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5l3 3 3-3"/></svg></button>
       <div class="gitems">${n.items.map(i => item(i, true)).join('')}</div></div>`;
-  }).join('') + `<div class="side-foot">${esc(state.settings.profile.name || '')}</div>`;
+  }).join('') + linkedAppsNav() + `<div class="side-foot">${esc(state.settings.profile.name || '')}</div>`;
 }
+/* ---------- linked apps (UG Research, Research Group Logbook…) ---------- */
+const DEFAULT_APPS = [{ name: 'UG Research', sub: 'Internal Monitoring and Management System', url: '' }];
+function linkedApps(){ return Array.isArray(state.settings.apps) ? state.settings.apps : DEFAULT_APPS; }
+function linkedAppsNav(){
+  const A = linkedApps(); if(!A.length) return '';
+  return `<div class="nav-apps"><div class="nav-apps-h">Linked apps</div>${A.map(a => a.url
+    ? `<a class="nav sub app-link" href="${esc(/^https?:/i.test(a.url) ? a.url : 'https://' + a.url)}" target="_blank" rel="noopener" title="${esc(a.name + (a.sub ? ' — ' + a.sub : ''))}"><span class="nl">${esc(a.name)}</span><span class="app-ext">↗</span></a>`
+    : `<button class="nav sub app-link pending" onclick="go('settings','general');setTimeout(() => { const el = document.getElementById('appsCard'); if(el) el.scrollIntoView({behavior:'smooth'}); }, 120)" title="Add the link in Settings"><span class="nl">${esc(a.name)}</span><span class="app-ext">add link</span></button>`).join('')}</div>`;
+}
+function appsCardHtml(){
+  const A = linkedApps();
+  return `<div class="card" id="appsCard" style="margin-top:14px"><h3>Linked apps</h3><p class="muted" style="font-size:13.5px;margin-top:0">Your other apps — UG Research, the Research Group Logbook, … — open from the menu (under <b>Linked apps</b>). Paste each one's web address once it is published.</p>
+    <div id="appsRows" class="apps-rows">${A.map(appRow).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn ghost sm" onclick="$('#appsRows').insertAdjacentHTML('beforeend', appRow({}))">+ Add app</button><button type="button" class="btn sm" onclick="saveApps()">Save linked apps</button></div></div>`;
+}
+function appRow(a){ return `<div class="app-row"><input class="inp" placeholder="Name (shown in the menu)" value="${esc(a.name || '')}"><input class="inp" placeholder="Subtitle (optional)" value="${esc(a.sub || '')}"><input class="inp" type="url" placeholder="https://…github.io/…" value="${esc(a.url || '')}"><button type="button" class="iconbtn" title="Remove" onclick="this.parentNode.remove()">✕</button></div>`; }
+const saveApps = guard(async () => {
+  const apps = $$('#appsRows .app-row').map(r => { const i = $$('input', r); let u = i[2].value.trim(); if(u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return { name: i[0].value.trim(), sub: i[1].value.trim(), url: u }; }).filter(a => a.name || a.url).map(a => Object.assign(a, { name: a.name || a.url.replace(/^https?:\/\//, '').split('/')[0] }));
+  await store.saveSettings(Object.assign({}, state.settings, { apps }));
+  renderNav(); toast('Linked apps saved');
+});
 function toggleGroup(g){ state.navOpen = state.navOpen === g ? null : g; renderNav(); }
 function go(view, tab){
   state.view = view; if(tab) state.tab[view] = tab;
@@ -2881,6 +3114,29 @@ function fieldHtml(coll, f, rec){
       input = `<div class="ck-list" id="lk_${f.k}">${items.map(linkRow).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ghost sm" onclick="$('#lk_${f.k}').insertAdjacentHTML('beforeend', linkRow({}))">+ Add link</button><label class="btn ghost sm" style="cursor:pointer">⬆ Upload file<input type="file" hidden multiple onchange="uploadToDrive(this, '${coll}', '${f.k}')"></label><span class="upl-status faint" style="font-size:12px;align-self:center"></span></div><div class="help">Paste a share link from Google Drive, OneDrive / SharePoint, Dropbox or any website — or upload a file (up to 10 MB) and it is saved to your Drive folder “Faculty Workdesk files”.</div>`;
       break;
     }
+    case 'complist': {
+      const items = Array.isArray(v) ? v : [];
+      input = `<datalist id="coList">${coOptions(rec && rec.courseId).map(c => `<option value="${esc(c.code)}">${esc(c.text || '')}</option>`).join('')}</datalist>
+        <div class="cp-list" id="cp_${f.k}">${items.map(compRow).join('')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><button type="button" class="btn ghost sm" onclick="$('#cp_${f.k}').insertAdjacentHTML('beforeend', compRow({}));compSum()">+ Add part / question</button><button type="button" class="btn ghost sm" onclick="compQuick('${f.k}')">Quick split…</button><span id="cpSum" class="faint" style="font-size:12.5px"></span></div>
+        <div class="help">For a CIA with parts (Part A / B / C, Q1, Q2 …) give each part its marks and the course outcome it tests. Marks are then entered part-wise, the total is added for you, and CO-wise attainment is worked out. A question covering two COs can be entered as two rows (Q3a → CO2, Q3b → CO3). Leave empty for a single total mark.</div>`;
+      break;
+    }
+    case 'vollist': {
+      const items = Array.isArray(v) ? v : [];
+      input = `<datalist id="volNames">${state.data.students.map(p => `<option value="${esc(p.name)}">${esc([p.regNo, (WD.byId(state.data, 'classGroups', p.classId) || {}).name].filter(Boolean).join(' · '))}</option>`).join('')}</datalist>
+        <div class="vol-list" id="vl_${f.k}">${items.map(volRow).join('')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn ghost sm" onclick="$('#vl_${f.k}').insertAdjacentHTML('beforeend', volRow({}))">+ Add volunteer</button><button type="button" class="btn ghost sm" onclick="pasteVolunteers('${f.k}')">Paste a list</button></div>
+        <div class="help">Your class students are suggested as you type. “Paste a list”: one per line — name, class / reg. no., task, phone.</div>`;
+      break;
+    }
+    case 'actlog': {
+      const items = Array.isArray(v) ? v : [];
+      input = `<div class="act-list" id="al_${f.k}">${items.map(actRow).join('')}</div>
+        <button type="button" class="btn ghost sm" style="margin-top:6px" onclick="$('#al_${f.k}').insertAdjacentHTML('afterbegin', actRow({date:today()}))">+ Add activity</button>
+        <div class="help">Each activity done under this responsibility — what, when, how many took part — with its Drive folder or file (photos, report, attendance, geo-tagged pictures). ⬆ uploads a file straight to your Drive.</div>`;
+      break;
+    }
     case 'commlog': {
       const items = Array.isArray(v) ? v : [];
       input = `<div class="cm-list" id="cm_${f.k}">${items.map(commRow).join('')}</div><button type="button" class="btn ghost sm" style="margin-top:6px" onclick="$('#cm_${f.k}').insertAdjacentHTML('afterbegin', commRow({date:today(), mode:'Email sent'}))">+ Log email / call</button><div class="help">Give a follow-up date and you are reminded on it until you tick it done.</div>`;
@@ -2949,6 +3205,31 @@ function linksHtml(v, max){
   const a = (Array.isArray(v) ? v : []).filter(x => x.url); if(!a.length) return '';
   return `<span class="links">${a.slice(0, max || 9).map(x => `<a class="lk ${linkKind(x.url).toLowerCase()}" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(x.url)}"><b>${linkKind(x.url)}</b>${esc(x.label || 'Open')}</a>`).join('')}${a.length > (max || 9) ? `<span class="faint">+${a.length - max}</span>` : ''}</span>`;
 }
+function volRow(m){ return `<div class="vol-row" data-sid="${esc(m.studentId || '')}"><input class="inp" list="volNames" placeholder="Student name" value="${esc(m.name || '')}" onchange="volPick(this)"><input class="inp" placeholder="Class / reg. no." value="${esc(m.cls || '')}"><input class="inp" placeholder="Task / role" value="${esc(m.task || '')}"><input class="inp" placeholder="Phone" value="${esc(m.phone || '')}"><select class="inp" title="Status">${['Active','Past'].map(x => `<option ${x === (m.status || 'Active') ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="iconbtn" onclick="this.parentNode.remove()" title="Remove">✕</button></div>`; }
+function volPick(inp){ const row = inp.closest('.vol-row'), p = state.data.students.find(x => x.name.toLowerCase() === inp.value.trim().toLowerCase()); if(!p){ row.dataset.sid = ''; return; } row.dataset.sid = p.id; const i = row.querySelectorAll('input'); if(!i[1].value) i[1].value = [(WD.byId(state.data, 'classGroups', p.classId) || {}).name, p.regNo].filter(Boolean).join(' · '); if(!i[3].value) i[3].value = p.phone || ''; }
+function pasteVolunteers(k){
+  const box = $('#vl_' + k); let ta = $('#vlp_' + k);
+  if(ta){ ta.parentNode.remove(); return; }
+  box.insertAdjacentHTML('afterend', `<div style="margin-top:6px"><textarea class="inp" id="vlp_${k}" rows="4" placeholder="One per line: name, class / reg. no., task, phone (copy columns from Excel)"></textarea><button type="button" class="btn sm" style="margin-top:6px" onclick="addPastedVolunteers('${k}')">Add these volunteers</button></div>`);
+  $('#vlp_' + k).focus();
+}
+function addPastedVolunteers(k){
+  const ta = $('#vlp_' + k), box = $('#vl_' + k); if(!ta) return;
+  ta.value.split(/\n/).map(l => l.trim()).filter(Boolean).forEach(l => { const [name, cls, task, phone] = l.split(/\t|,/).map(x => (x || '').trim()); if(!name) return; const p = state.data.students.find(x => x.name.toLowerCase() === name.toLowerCase()); box.insertAdjacentHTML('beforeend', volRow({ name: p ? p.name : name, cls: cls || (p ? [(WD.byId(state.data, 'classGroups', p.classId) || {}).name, p.regNo].filter(Boolean).join(' · ') : ''), task, phone: phone || (p && p.phone) || '', studentId: p ? p.id : '' })); });
+  ta.parentNode.remove();
+}
+let _actSeq = 0;
+function actRow(m){ const id = 'act' + (++_actSeq); return `<div class="act-row"><input class="inp" type="date" value="${esc(m.date || '')}" title="Date"><input class="inp act-t" placeholder="Activity (e.g. Lab safety drill, Science Day exhibition)" value="${esc(m.title || '')}"><input class="inp" placeholder="No. took part" value="${esc(m.count || '')}" inputmode="numeric"><input class="inp act-n" placeholder="Short note / outcome" value="${esc(m.note || '')}"><div class="act-link"><input class="inp" id="${id}" type="url" placeholder="Drive folder / file link" value="${esc(m.link || '')}"><label class="btn ghost sm" title="Upload a file to Drive">⬆<input type="file" hidden onchange="uploadActFile(this,'${id}')"></label>${m.link ? `<a class="lk" href="${esc(m.link)}" target="_blank" rel="noopener" title="Open">↗</a>` : ''}</div><button type="button" class="iconbtn" onclick="this.parentNode.remove()" title="Remove">✕</button></div>`; }
+async function uploadActFile(input, targetId){
+  const f = input.files[0]; input.value = ''; if(!f) return;
+  if(!REMOTE) return toast('Uploading needs the Google Sheet backend (SETUP.md). In local mode, paste the Drive link instead.', true);
+  if(f.size > 10 * 1024 * 1024) return toast(`${f.name} is larger than 10 MB — upload it to Drive yourself and paste the link.`, true);
+  toast(`Uploading ${f.name}…`);
+  try{ const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+    const j = await store.api({ action: 'upload', name: f.name, mimeType: f.type || 'application/octet-stream', data: b64, section: 'Responsibilities — activities' });
+    const el = document.getElementById(targetId); if(el) el.value = j.url; toast(`${f.name} uploaded`);
+  }catch(e){ toast('Upload failed: ' + e.message, true); }
+}
 function commRow(m){ return `<div class="cm-row"><input class="inp" type="date" value="${esc(m.date || '')}" title="Date"><select class="inp" title="How">${COMM_MODES.map(x => `<option ${x === (m.mode || 'Email sent') ? 'selected' : ''}>${x}</option>`).join('')}</select><input class="inp cm-sum" placeholder="Subject / what was said" value="${esc(m.summary || '')}"><input class="inp" type="url" placeholder="Email / thread link" value="${esc(m.link || '')}"><input class="inp" type="date" value="${esc(m.followUp || '')}" title="Follow up on"><label class="cm-done" title="Follow-up done"><input type="checkbox" ${m.done ? 'checked' : ''}> done</label><button type="button" class="iconbtn" onclick="this.parentNode.remove()" title="Remove">✕</button></div>`; }
 function logRow(m){ return `<div class="log-row"><input class="inp" type="date" value="${esc(m.date || '')}"><input class="inp" placeholder="What progressed" value="${esc(m.note || '')}"><button type="button" class="iconbtn" onclick="this.parentNode.remove()" title="Remove">✕</button></div>`; }
 
@@ -2961,14 +3242,19 @@ function readForm(coll, form, base){
     else if(f.type === 'sessions') rec[f.k] = $$(`#ss_${f.k} .ss-row`, form).map(r => { const i = $$('input,select,textarea', r); let u = (i[3] && i[3].value || '').trim(); const notes = r.querySelector('textarea').value.trim(); const url = r.querySelector('input[type=url]').value.trim(); return { date: i[0].value, status: i[1].value, notes, url: url && !/^https?:/i.test(url) ? 'https://' + url : url }; }).filter(m => m.date || m.notes).sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
     else if(f.type === 'people') rec[f.k] = $$(`#pp_${f.k} .pp-row`, form).map(r => { const i = $$('input,select', r); return { name: i[0].value.trim(), role: i[1].value, institution: i[2].value.trim(), email: i[3].value.trim() }; }).filter(m => m.name);
     else if(f.type === 'links') rec[f.k] = $$(`#lk_${f.k} .lk-row`, form).map(r => { const i = $$('input', r); let u = i[1].value.trim(); if(u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return { label: i[0].value.trim(), url: u }; }).filter(m => m.url);
+    else if(f.type === 'complist') rec[f.k] = $$(`#cp_${f.k} .cp-row`, form).map(r => { const i = $$('input', r); return { id: r.dataset.cid || ('p' + Math.random().toString(36).slice(2, 8)), name: i[0].value.trim(), max: i[1].value.trim(), co: i[2].value.trim().toUpperCase().replace(/\s+/g, '') }; }).filter(m => m.name || m.max);
+    else if(f.type === 'vollist') rec[f.k] = $$(`#vl_${f.k} .vol-row`, form).map(r => { const i = $$('input,select', r); return { name: i[0].value.trim(), cls: i[1].value.trim(), task: i[2].value.trim(), phone: i[3].value.trim(), status: i[4].value, studentId: r.dataset.sid || '' }; }).filter(m => m.name);
+    else if(f.type === 'actlog') rec[f.k] = $$(`#al_${f.k} .act-row`, form).map(r => { const i = $$('input', r).filter(x => x.type !== 'file'); let u = i[4].value.trim(); if(u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return { date: i[0].value, title: i[1].value.trim(), count: i[2].value.trim(), note: i[3].value.trim(), link: u }; }).filter(m => m.title || m.link).sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
     else if(f.type === 'commlog') rec[f.k] = $$(`#cm_${f.k} .cm-row`, form).map(r => { const i = $$('input,select', r); return { date: i[0].value, mode: i[1].value, summary: i[2].value.trim(), link: i[3].value.trim(), followUp: i[4].value, done: i[5].checked }; }).filter(m => m.summary || m.link).sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
     else if(f.type === 'log') rec[f.k] = $$(`#lg_${f.k} .log-row`, form).map(r => { const i = $$('input', r); return { date: i[0].value, note: i[1].value.trim() }; }).filter(m => m.note).sort((a, b) => a.date < b.date ? 1 : -1);
     else { const el = form.elements[f.k]; if(el) rec[f.k] = el.value.trim ? el.value.trim() : el.value; }
   });
+  if(coll === 'assessments' && (rec.components || []).length){ const t = rec.components.reduce((x, c) => x + (+c.max || 0), 0); if(t > 0) rec.max = String(Math.round(t * 100) / 100); }
   return rec;
 }
 
 function validate(coll, rec){
+  if(coll === 'assessments' && (rec.components || []).some(c => !c.name || !(+c.max > 0))) return 'Each part / question needs a name and its maximum marks.';
   for(const f of SCHEMA[coll].fields){
     const v = rec[f.k];
     if(f.req && (v === '' || v == null || (Array.isArray(v) && !v.length))) return `“${f.label}” is required.`;
@@ -3030,13 +3316,14 @@ function addActionFrom(src, link){ closeModal(); editRecord('actions', null, { s
 // [first date, last date, from time, to time, default length in minutes when no "to" time]
 const DATE_SPEC = {
   events: ['start', 'end', 'time', 'endTime', 120], meetings: ['date', null, 'time', 'endTime', 60], examDuties: ['date', null, 'start', 'end', 180],
-  leaves: ['from', 'to', null, null], conferences: ['start', 'end', null, null], schedule: ['date', 'endDate', 'start', 'end', 90],
+  leaves: ['from', 'to', null, null], conferences: ['start', 'end', 'time', 'endTime', 180], schedule: ['date', 'endDate', 'start', 'end', 90],
   extraClasses: ['date', null, 'start', 'end', 60], mentorMeetings: ['date', null, 'time', null, 60], actions: ['due', null, 'time', null, 30],
-  reminders: ['date', null, 'time', null, 30], qbank: ['dueDate', null, 'dueTime', null, 30], repeatExams: ['date', null, 'start', 'end', 60], classAdjust: ['makeupDate', null, 'makeupStart', 'makeupEnd', 60], diary: ['date', null, 'start', 'end', 60]
+  reminders: ['date', null, 'time', null, 30], classExtra: ['date', null, 'start', 'end', 60], qbank: ['dueDate', null, 'dueTime', null, 30], repeatExams: ['date', null, 'start', 'end', 60], classAdjust: ['makeupDate', null, 'makeupStart', 'makeupEnd', 60], diary: ['date', null, 'start', 'end', 60]
 };
 function recTitle(coll, r){ return coll === 'meetings' ? WD.meetingTitle(state.data, r) : coll === 'examDuties' ? (r.dutyType || 'Exam duty') + (r.exam ? ' — ' + r.exam : '') : coll === 'leaves' ? (r.type || 'Leave') : (r.title || r.name || r.reason || SCHEMA[coll].one); }
 function specRange(coll, r){
   const sp = DATE_SPEC[coll]; if(!sp || !WD.validDate(r[sp[0]])) return null;
+  if(coll === 'conferences' && r.time && r.tz && r.tz.indexOf('IST') !== 0){ const a = WD.toIst(r.start, r.time, r.tz), b = r.endTime ? WD.toIst(r.start, r.endTime, r.tz) : null; r = Object.assign({}, r, { time: a ? a.time : r.time, endTime: b ? b.time : '' }); }
   const d1 = r[sp[0]], d2 = sp[1] && WD.validDate(r[sp[1]]) && r[sp[1]] > d1 ? r[sp[1]] : d1;
   const a = sp[2] ? WD.minutes(r[sp[2]]) : null;
   const b = a === null ? null : (sp[3] && WD.minutes(r[sp[3]]) !== null ? WD.minutes(r[sp[3]]) : a + (sp[4] || 60));
@@ -3226,12 +3513,34 @@ function linkedItems(coll, id){
   if(coll === 'classGroups'){ L.classLog = state.data.classLog.filter(x => x.classId === id); L.students = state.data.students.filter(x => x.classId === id); }
   return L;
 }
+/* A researcher opens as a read-only profile; Edit opens the form */
+function viewContact(id){
+  const c = WD.byId(state.data, 'contacts', id); if(!c) return;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const url = u => esc(/^https?:/i.test(u) ? u : 'https://' + u);
+  const gs = !c.scholarLink && /scholar\.google\./i.test(c.profileLink || '');
+  const links = [[c.scholarLink || (gs ? c.profileLink : ''), 'Google Scholar'], [c.webLink, 'Web page'], [gs ? '' : c.profileLink, 'Other profile'], [c.orcid && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(c.orcid.trim()) ? 'https://orcid.org/' + c.orcid.trim() : '', 'ORCID']].filter(x => x[0]);
+  const projs = (c.projectIds || []).map(pid => WD.byId(state.data, 'projects', pid)).filter(Boolean), calls = (c.callIds || []).map(x => WD.byId(state.data, 'fundingCalls', x)).filter(Boolean);
+  const comms = (c.comms || []).slice().sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
+  const fu = [c.nextFollowUp, ...(c.comms || []).filter(m => !m.done).map(m => m.followUp)].filter(x => WD.validDate(x)).sort()[0];
+  openModal(`<div class="mh"><div><h2 style="margin:0">${esc(c.name)}</h2><div class="faint" style="font-size:13px">${esc([c.designation, c.department, c.institution].filter(Boolean).join(' · '))}</div></div><button class="iconbtn" onclick="closeModal()">✕</button></div>
+  <div class="mb cv-view">
+    <div class="cv-chips">${c.instType ? `<span class="chip navy">${esc(INST_SHORT[c.instType] || c.instType)}</span>` : ''}${c.relation ? chip(c.relation) : ''}${fu ? `<span class="chip ${fu < today() ? 'bad' : 'warn'}">Follow up ${fdate(fu, 'short')}</span>` : ''}</div>
+    ${links.length ? `<div class="cv-links">${links.map(([u, l]) => `<a class="btn ghost sm" href="${url(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>` : ''}
+    <dl class="kv">${row('Expertise', esc(c.expertise))}${row('Facilities', esc(c.facilities))}${row('Place', esc([c.city, c.country].filter(Boolean).join(', ')))}${row('Email', c.email ? `<a class="lk" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '')}${row('Phone', esc(c.phone))}${row('Met at / via', esc(c.howMet))}${row('ORCID / Scopus', esc(c.orcid))}${row('h-index', esc(c.hIndex))}${row('Proposals / projects', projs.map(p => `<a class="lk" href="#" onclick="event.preventDefault();closeModal();editRecord('projects','${p.id}')">${esc(p.title)}</a>`).join(' '))}${row('Funding calls', calls.map(p => `<a class="lk" href="#" onclick="event.preventDefault();closeModal();editRecord('fundingCalls','${p.id}')">${esc(p.title)}</a>`).join(' '))}${row('Next follow-up about', esc(c.followUpNote))}</dl>
+    ${c.notes ? `<h3 class="cv-h">Notes</h3><div style="white-space:pre-wrap;font-size:13.5px">${esc(c.notes)}</div>` : ''}
+    <h3 class="cv-h">Emails & follow-up log <span class="faint" style="font-weight:400">${comms.length}</span></h3>
+    ${comms.length ? `<div class="tl">${comms.map(m => `<div class="tli"><div class="tm">${m.date ? fdate(m.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(m.summary || m.mode)}</div><div class="dt">${esc(m.mode)}${m.followUp ? ' · follow up ' + fdate(m.followUp, 'short') + (m.done ? ' ✓' : '') : ''}</div></div><div class="rt">${m.link ? `<a class="lk" href="${url(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ''}</div></div>`).join('')}</div>` : '<div class="faint" style="font-size:13px">Nothing logged yet.</div>'}
+    ${(c.docs || []).length ? `<h3 class="cv-h">Documents</h3>${linksHtml(c.docs, 9)}` : ''}
+  </div>
+  <div class="mf"><button class="btn ghost" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();editRecord('contacts','${c.id}')">✎ Edit</button></div>`);
+}
 function researchersPanel(coll, id){
   const key = coll === 'projects' ? 'projectIds' : 'callIds';
   const L = state.data.contacts.filter(c => (c[key] || []).includes(id));
   const others = state.data.contacts.filter(c => !(c[key] || []).includes(id)).sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="connected"><div class="cn-title">Researchers connected to this ${coll === 'projects' ? 'proposal / project' : 'call'} <span class="faint">${L.length}</span></div>
-    ${L.length ? L.map(c => { const m = (c.comms || []).filter(x => x.date).sort((a, b) => a.date < b.date ? 1 : -1)[0]; return `<button type="button" class="cn-item" onclick="closeModal();editRecord('contacts','${c.id}')"><span>${esc(INST_SHORT[c.instType] || '')}</span><span class="cn-t">${esc(c.name)}${c.institution ? ' — ' + esc(c.institution) : ''}${c.expertise ? ` <span class="faint">· ${esc(c.expertise)}</span>` : ''}</span>${m ? `<span class="faint" style="font-size:12px">${fdate(m.date, 'short')}</span>` : ''}</button>`; }).join('') : '<div class="faint" style="font-size:12.5px">None linked yet.</div>'}
+    ${L.length ? L.map(c => { const m = (c.comms || []).filter(x => x.date).sort((a, b) => a.date < b.date ? 1 : -1)[0]; return `<button type="button" class="cn-item" onclick="closeModal();viewContact('${c.id}')"><span>${esc(INST_SHORT[c.instType] || '')}</span><span class="cn-t">${esc(c.name)}${c.institution ? ' — ' + esc(c.institution) : ''}${c.expertise ? ` <span class="faint">· ${esc(c.expertise)}</span>` : ''}</span>${m ? `<span class="faint" style="font-size:12px">${fdate(m.date, 'short')}</span>` : ''}</button>`; }).join('') : '<div class="faint" style="font-size:12.5px">None linked yet.</div>'}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${others.length ? `<select class="inp" style="max-width:280px" id="rpPick"><option value="">Link a researcher from your database…</option>${others.map(c => `<option value="${c.id}">${esc(c.name + (c.institution ? ' — ' + c.institution : ''))}</option>`).join('')}</select><button type="button" class="btn ghost sm" onclick="linkResearcher('${coll}','${id}')">Link</button>` : ''}<button type="button" class="btn ghost sm" onclick="closeModal();editRecord('contacts', null, {${key}:['${id}']})">+ New researcher</button></div></div>`;
 }
 const linkResearcher = guard(async (coll, id) => {
@@ -3261,12 +3570,16 @@ function studentHistory(coll, r){
   const mids = mentees.map(m => m.id);
   const meets = state.data.mentorMeetings.filter(m => (m.menteeIds || []).some(id => mids.includes(id))).sort((a, b) => a.date < b.date ? 1 : -1);
   const logs = s ? state.data.classLog.filter(l => (l.studentIds || []).includes(s.id)).sort((a, b) => a.date < b.date ? 1 : -1) : [];
+  const pnotes = s ? state.data.perfNotes.filter(x => x.studentId === s.id).sort((a, b) => a.date < b.date ? 1 : -1) : [];
+  const srecs = s ? state.data.studentRecords.filter(x => (x.studentIds || []).includes(s.id)).sort((a, b) => a.date < b.date ? 1 : -1) : [];
   const marks = s ? state.data.assessments.filter(a => a.marks && a.marks[s.id] !== undefined && a.marks[s.id] !== '').sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1) : [];
   const row = (when, text, extra, onclick) => `<button type="button" class="cn-item" onclick="closeModal();${onclick}"><span>${when}</span><span class="cn-t">${text}</span>${extra || ''}</button>`;
   return `<div class="connected"><div class="cn-title">${esc(s ? s.name : r.name)} — history</div>
     ${coll === 'mentees' && !s ? `<div class="faint" style="font-size:12.5px;margin-bottom:6px">Pick this mentee’s class student record above to also see class follow-ups and marks.</div>` : ''}
     ${coll === 'students' && !mentees.length ? `<div class="faint" style="font-size:12.5px;margin-bottom:6px">Not a mentee. <button type="button" class="linkbtn" onclick="closeModal();editRecord('mentees', null, {studentId:'${r.id}', name:'${esc(r.name).replace(/'/g, '&#39;')}', regNo:'${esc(r.regNo || '')}'})">Add as mentee</button></div>` : ''}
     <div class="cn-grid">
+    ${pnotes.length ? `<div class="cn-sec"><div class="cn-head"><b>Performance remarks</b> <span class="faint">${pnotes.length}</span></div>${pnotes.map(x => row(fdate(x.date, 'short'), esc(courseName(x.courseId, true) + ' — ' + (x.band || '') + (x.pct ? ' ' + x.pct + '%' : '')), chip(x.status), `editRecord('perfNotes','${x.id}')`)).join('')}</div>` : ''}
+    ${srecs.length ? `<div class="cn-sec"><div class="cn-head"><b>Student records</b> <span class="faint">${srecs.length}</span></div>${srecs.map(x => row(fdate(x.date, 'short'), esc(x.kind + (x.severity ? ' (' + x.severity.toLowerCase() + ')' : '') + ' — ' + String(x.summary || '').slice(0, 60)) + ((x.docs || []).length ? ' 📎' : ''), chip(x.status), `editRecord('studentRecords','${x.id}')`)).join('')}</div>` : ''}
     ${(() => { const nm = String((s ? s.name : r.name) || '').toLowerCase(), reg = (s && s.regNo) || r.regNo || ''; const rx = state.data.repeatExams.filter(x => (x.students || []).some(p => (s && p.studentId === s.id) || (reg && p.regNo === reg) || (nm && p.name.toLowerCase() === nm))); return rx.length ? `<div class="cn-sec"><div class="cn-head"><b>CIA repeats & exceptions</b> <span class="faint">${rx.length}</span></div>${rx.map(x => { const p = x.students.find(p => (s && p.studentId === s.id) || (reg && p.regNo === reg) || p.name.toLowerCase() === nm) || {}; return row(x.date ? fdate(x.date, 'short') : 'no date', esc((x.kind || '') + ' — ' + (x.courseId ? courseName(x.courseId, true) : x.subject || '')), chip(p.status || 'Pending'), `editRecord('repeatExams','${x.id}')`); }).join('')}</div>` : ''; })()}
     <div class="cn-sec"><div class="cn-head"><b>Class follow-ups</b> <span class="faint">${logs.length}</span>${s ? `<button type="button" class="btn ghost sm" onclick="closeModal();editRecord('classLog', null, {classId:'${s.classId}', date:'${today()}', studentIds:['${s.id}'], kind:'Student issue'})">+ Add</button>` : ''}</div>${logs.slice(0, 6).map(l => row(fdate(l.date, 'short'), esc(l.kind + ': ' + String(l.summary || '').slice(0, 60)), chip(l.status), `editRecord('classLog','${l.id}')`)).join('')}</div>
     <div class="cn-sec"><div class="cn-head"><b>Mentoring meetings</b> <span class="faint">${meets.length}</span>${mentees[0] ? `<button type="button" class="btn ghost sm" onclick="closeModal();editRecord('mentorMeetings', null, {menteeIds:['${mentees[0].id}'], date:'${today()}', kind:'Individual'})">+ Add</button>` : ''}</div>${meets.slice(0, 6).map(m => row(fdate(m.date, 'short'), esc((m.kind || 'Meeting') + (m.notes ? ': ' + m.notes.slice(0, 50) : '')), chip(m.status), `editRecord('mentorMeetings','${m.id}')`)).join('')}</div>
@@ -3307,6 +3620,9 @@ const clearBrokenLinks = guard(async () => {
 
 /* ============================ GENERIC LIST ============================ */
 const VIRTUAL = {
+  pctBand: (coll, r) => `${r.pct !== '' && r.pct != null ? esc(r.pct) + '% · ' : ''}<span class="chip ${PERF_TONE[r.band] || ''}">${esc(r.band || '—')}</span>`,
+  volCount: (coll, r) => { const v = (r.volunteers || []).filter(m => m.status !== 'Past').length, a = (r.activities || []).length; return v || a ? esc([v ? v + ' volunteer' + (v > 1 ? 's' : '') : '', a ? a + ' activit' + (a > 1 ? 'ies' : 'y') : ''].filter(Boolean).join(' · ')) : '<span class="faint">—</span>'; },
+  resLinks: (coll, r) => { const gs = !r.scholarLink && /scholar\.google\./i.test(r.profileLink || ''); const L = [[r.scholarLink || (gs ? r.profileLink : ''), 'Scholar'], [r.webLink, 'Web page'], [gs ? '' : r.profileLink, 'Profile'], [r.orcid && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(r.orcid.trim()) ? 'https://orcid.org/' + r.orcid.trim() : '', 'ORCID']].filter(x => x[0]); return L.length ? `<span class="links">${L.map(([u, l]) => `<a class="lk" href="${esc(/^https?:/i.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${l} ↗</a>`).join('')}</span>` : '<span class="faint">—</span>'; },
   qProg: (coll, r) => { const req = +r.questionsRequired || 0, d = Math.min(+r.questionsDone || 0, req || 1e9); if(['Submitted','Approved'].includes(r.status)) return '<span class="chip ok">✓ ' + (req ? req + ' done' : 'done') + '</span>'; if(!req) return '<span class="faint">—</span>'; const p = Math.round(d * 100 / req); return `<div style="min-width:110px"><div style="font-size:12px">${d}/${req} questions</div>${bar(p)}</div>`; },
   nextFu: (coll, r) => { const d = [r.nextFollowUp, ...(r.comms || []).filter(m => !m.done).map(m => m.followUp)].filter(x => WD.validDate(x)).sort()[0]; return d ? `<span style="${d < today() ? 'color:var(--bad);font-weight:600' : d === today() ? 'color:var(--warn);font-weight:600' : ''}">${fdate(d, 'short')}</span>` : '<span class="faint">—</span>'; },
   instShort: (coll, r) => r.instType ? `<span class="chip ${({ 'Premier':'navy', 'National lab':'warn', 'International':'ok' })[INST_SHORT[r.instType]] || ''}">${esc(INST_SHORT[r.instType] || r.instType)}</span>` : '<span class="faint">—</span>',
@@ -3352,7 +3668,7 @@ const VIRTUAL = {
   next: (coll, r) => { const d = WD.nextOccurrence(r, (r.repeat || 'None') === 'None' ? r.date : today()); return d ? `${fdate(d, 'dow')}${r.time ? ' ' + ftime(r.time) : ''}` : ''; },
   done: (coll, r) => (r.repeat || 'None') === 'None' ? (r.done ? chip('Done') : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')">Mark done</button>`) : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')" title="Skip to the next occurrence">Done for this time</button>`
 };
-const VIRTUAL_LABEL = { qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
+const VIRTUAL_LABEL = { pctBand:'Performance', volCount:'Volunteers & activities', resLinks:'Links', qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
 function lastMetDate(menteeId){ let d = null; state.data.mentorMeetings.forEach(m => { if(m.status === 'Held' && (m.menteeIds || []).includes(menteeId) && (!d || m.date > d)) d = m.date; }); return d; }
 
 function cellHtml(coll, k, r){
@@ -3373,6 +3689,9 @@ function cellHtml(coll, k, r){
     case 'sessions': { const a = v || []; return a.length ? a.length + ' recorded' : '<span class="faint">—</span>'; }
     case 'people': { const a = v || []; return a.length ? esc(a.map(p => p.name + (p.role ? ' (' + p.role + ')' : '')).join(', ')) : '<span class="faint">—</span>'; }
     case 'stulist': { const a = v || []; if(!a.length) return '<span class="faint">—</span>'; const pend = a.filter(p => !p.status || p.status === 'Pending').length; return `${a.length} student${a.length > 1 ? 's' : ''}${pend && pend < a.length ? ` · <span style="color:var(--warn)">${pend} pending</span>` : ''}<div class="faint" style="font-size:12px">${esc(a.slice(0, 3).map(p => p.name).join(', ') + (a.length > 3 ? '…' : ''))}</div>`; }
+    case 'complist': { const a = v || []; if(!a.length) return '<span class="faint">—</span>'; const cos = [...new Set(a.map(c => c.co).filter(Boolean))]; return `${a.length} part${a.length > 1 ? 's' : ''}${cos.length ? ' · ' + esc(cos.join(', ')) : ''}`; }
+    case 'vollist': { const a = (v || []).filter(m => m.status !== 'Past'); return a.length ? `${a.length} volunteer${a.length > 1 ? 's' : ''}` : '<span class="faint">—</span>'; }
+    case 'actlog': { const a = v || []; return a.length ? `${a.length} activit${a.length > 1 ? 'ies' : 'y'}${a.filter(m => m.link).length ? ' · ' + a.filter(m => m.link).length + ' with Drive link' : ''}` : '<span class="faint">—</span>'; }
     case 'commlog': { const a = v || []; if(!a.length) return '<span class="faint">—</span>'; const open = a.filter(m => !m.done && m.followUp).length; return `${a.length} entr${a.length > 1 ? 'ies' : 'y'}${open ? ` · <span style="color:var(--warn)">${open} to follow up</span>` : ''}`; }
     case 'checklist': { const a = v || []; return a.length ? `${a.filter(x => x.done).length}/${a.length} done` : '<span class="faint">—</span>'; }
     case 'url': return `<a href="${esc(v)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>`;
@@ -3448,6 +3767,9 @@ function rowsForExport(coll, rows){
       else if(f.type === 'multiref') v = (v || []).map(id => refLabel(f.ref, WD.byId(state.data, f.ref, id))).join(', ');
       else if(f.type === 'checklist') v = (v || []).map(m => `${m.done ? '[x]' : '[ ]'} ${m.text}${m.due ? ' (' + m.due + ')' : ''}`).join('\n');
       else if(f.type === 'log') v = (v || []).map(m => `${m.date}: ${m.note}`).join('\n');
+      else if(f.type === 'complist') v = (v || []).map(c => `${c.name} /${c.max}${c.co ? ' (' + c.co + ')' : ''}`).join('; ');
+      else if(f.type === 'vollist') v = (v || []).map(m => [m.name, m.cls, m.task, m.phone, m.status === 'Past' ? 'past' : ''].filter(Boolean).join(', ')).join('\n');
+      else if(f.type === 'actlog') v = (v || []).map(m => [m.date, m.title, m.count && m.count + ' took part', m.note, m.link].filter(Boolean).join(' · ')).join('\n');
       else if(f.type === 'commlog') v = (v || []).map(m => [m.date, m.mode, m.summary, m.followUp && 'follow up ' + m.followUp + (m.done ? ' (done)' : ''), m.link].filter(Boolean).join(' · ')).join('\n');
       else if(f.type === 'links') v = (v || []).map(m => `${m.label ? m.label + ': ' : ''}${m.url}`).join('\n');
       else if(f.type === 'parent') v = WD.linkName(state.data, v);
@@ -3548,7 +3870,9 @@ const followDone = guard(async (coll, id, sub) => {
   await store.upsert(coll, upd);
   toast('Follow-up marked done', false, { label: 'Undo', fn: () => store.upsert(coll, copy) });
 });
-function openRef(coll, id){ closeDrawer(); if(coll === 'slots'){ go('timetable'); return; }
+function openRef(coll, id){ if(coll === 'contacts' && id && !String(id).startsWith('new:')){ closeDrawer(); return viewContact(id); }
+  return openRef2(coll, id); }
+function openRef2(coll, id){ closeDrawer(); if(coll === 'slots'){ go('timetable'); return; }
   if(coll === 'extraClasses' && String(id).startsWith('new:mk:')){ const [cid, d] = String(id).slice(7).split('|'); scheduleMakeup(cid, d); return; } if(coll === 'classAdjust' && String(id).startsWith('new:')){ newAdjustment(String(id).slice(4)); return; } editRecord(coll, id); }
 function openDrawer(){
   closeDrawer();
@@ -4078,6 +4402,14 @@ function confDateBox(label, d, done, extra, t){
   const note = done ? '✓ done' : n < 0 ? 'passed' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`;
   return `<div class="cf-d ${cls}"><span class="k">${label}</span><b>${fdate(d, 'short')}</b><span class="x">${note}${extra ? ' · ' + extra : ''}</span></div>`;
 }
+function confTimeLine(c){
+  if(!c.time && !c.talkTime) return '';
+  const tzs = c.tz && c.tz.indexOf('IST') !== 0 ? String(c.tz).split(' (')[0].split(' — ').pop() : '';
+  const a = c.time ? WD.toIst(c.start, c.time, c.tz) : null, b = c.endTime ? WD.toIst(c.start, c.endTime, c.tz) : null;
+  const k = c.talkTime ? WD.toIst(c.talkDate || c.start, c.talkTime, c.tz) : null;
+  const shift = x => x && c.start && x.date !== (c.talkDate && x === k ? c.talkDate : c.start) ? ` <span class="chip warn">${fdate(x.date, 'short')} in India</span>` : '';
+  return `<div class="cf-time">${a ? `<div><span class="k">${c.mode === 'Online' ? 'Online' : c.mode === 'Hybrid' ? 'Hybrid' : 'Time'}</span><b>${ftime(a.time)}${b ? '–' + ftime(b.time) : ''} IST</b>${tzs ? ` <span class="faint">(${esc(c.time + (c.endTime ? '–' + c.endTime : '') + ' ' + tzs)})</span>` : ''}${shift(a)}</div>` : ''}${k ? `<div><span class="k">Your ${/poster/i.test(c.role || '') ? 'poster' : 'talk'}</span><b>${fdate(k.date, 'short')}, ${ftime(k.time)} IST</b>${tzs ? ` <span class="faint">(${esc(c.talkTime + ' ' + tzs)})</span>` : ''}${c.talkMins ? ` <span class="faint">· ${esc(c.talkMins)} min</span>` : ''}</div>` : ''}</div>`;
+}
 function confCard(c, t){
   const st = c.status || 'Planned', absDone = ['Abstract submitted','Registered','Attended','Presented'].includes(st), regDone = c.feePaid === 'Paid' || c.feePaid === 'Waived / sponsored' || ['Registered','Attended','Presented'].includes(st);
   const end = WD.validDate(c.end) ? c.end : c.start, live = !['Not attending','Cancelled'].includes(st);
@@ -4091,8 +4423,9 @@ function confCard(c, t){
     ${overlapDetail(ovi, uid)}
     <div class="cf-dates">${confDateBox('Abstract', c.abstractDeadline, absDone, '', t)}${confDateBox('Full paper', c.fullPaperDeadline, ['Registered','Attended','Presented'].includes(st) && !!c.fullPaperDeadline, '', t)}${confDateBox('Reg. & fee', c.registrationDeadline, regDone, '', t)}${ev}</div>
     ${fee ? `<div class="cf-paper"><span class="faint">Registration fee:</span> ${esc(c.regFee || '—')}${c.feePaid ? ` <span class="chip ${c.feePaid === 'Paid' || c.feePaid === 'Waived / sponsored' ? 'ok' : 'warn'}">${esc(c.feePaid)}</span>` : ''}</div>` : ''}
+    ${confTimeLine(c)}
     ${c.paperTitle ? `<div class="cf-paper"><span class="faint">Paper / talk:</span> ${esc(c.paperTitle)}</div>` : ''}
-    <div class="cf-links" onclick="event.stopPropagation()">${c.link ? `<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">Event website ↗</a>` : '<span class="faint" style="font-size:12px">No link added</span>'}${(c.docs || []).length ? linksHtml(c.docs, 3) : ''}</div>
+    <div class="cf-links" onclick="event.stopPropagation()">${c.joinLink ? `<a class="btn sm" href="${esc(c.joinLink)}" target="_blank" rel="noopener">Join online ↗</a>${c.joinInfo ? `<span class="faint" style="font-size:12px">${esc(c.joinInfo)}</span>` : ''}` : ''}${c.link ? `<a class="lk" href="${esc(c.link)}" target="_blank" rel="noopener">Event website ↗</a>` : c.joinLink ? '' : '<span class="faint" style="font-size:12px">No link added</span>'}${(c.docs || []).length ? linksHtml(c.docs, 3) : ''}</div>
   </div>`;
 }
 VIEWS.conferences = () => {
@@ -4179,7 +4512,7 @@ VIEWS.researcher = () => {
     const fu = C.filter(c => (c.comms || []).some(m => !m.done && m.followUp) || c.nextFollowUp).length;
     body = `<div class="ctype-bar">${cats.map(([k, l]) => `<button class="chipbtn ${cur === k ? 'on' : ''}" onclick="state.filters.instType='${k.replace(/'/g, "\\'")}';rerender()">${esc(l)} <span>${n(k)}</span></button>`).join('')}</div>`
       + (fu ? `<div class="muted" style="font-size:13px;margin:0 0 10px">${fu} researcher${fu > 1 ? 's' : ''} with a follow-up pending</div>` : '')
-      + listTable('contacts', Object.assign({ preset: cur === 'all' ? {} : { instType: cur }, emptyHint: '<div>People you may collaborate with, invite as resource persons, suggest as reviewers / examiners, or bring into a proposal — with their category (academic, premier institution, national lab, international, industry), the proposals and funding calls they are connected to, and your emails and follow-ups.</div>' }, cur === 'all' ? {} : { filter: c => (c.instType || 'Academic — university / college') === cur }));
+      + listTable('contacts', Object.assign({ onRow: r => `viewContact('${r.id}')`, preset: cur === 'all' ? {} : { instType: cur }, emptyHint: '<div>People you may collaborate with, invite as resource persons, suggest as reviewers / examiners, or bring into a proposal — with their category (academic, premier institution, national lab, international, industry), the proposals and funding calls they are connected to, and your emails and follow-ups.</div>' }, cur === 'all' ? {} : { filter: c => (c.instType || 'Academic — university / college') === cur }));
   }
   return pageHead("Researcher database", 'Your research identity, metrics over time, and a contact book of researchers') + tb.html + body;
 };
@@ -4500,7 +4833,7 @@ VIEWS.settings = () => {
         <div><label class="f">Number of day orders</label><input class="inp" type="number" min="2" max="10" name="dayOrders" value="${esc(tt.dayOrders)}"></div>
         <div class="full"><label class="f">Working days</label><div style="display:flex;gap:12px;flex-wrap:wrap">${[1,2,3,4,5,6,0].map(d => `<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" name="wd" value="${d}" ${(tt.workingDays || []).includes(d) ? 'checked' : ''}>${WD.DOW[d]}</label>`).join('')}</div></div></div>
         <div class="help" style="margin-top:10px">Changing the pattern does not move existing slots: switch first, then enter the timetable.</div></div>
-      <div class="full"><button class="btn" type="submit">Save</button> <button type="button" class="btn ghost" onclick="toggleTheme()">Switch light/dark theme</button></div></form>`;
+      <div class="full"><button class="btn" type="submit">Save</button> <button type="button" class="btn ghost" onclick="toggleTheme()">Switch light/dark theme</button></div></form>` + appsCardHtml();
   } else if(tb.cur === 'reminders'){
     const g = s.digest;
     body = `<form id="setRem" class="grid g2"><div class="card"><h3>What to remind about, and how early</h3>
@@ -4631,14 +4964,18 @@ VIEWS.classTeacher = () => {
   const openF = log.filter(l => l.status !== 'Closed');
   const t = today(), dueF = openF.filter(l => l.followUp && l.followUp <= WD.addDays(t, 7));
   const L = linkedItems('classGroups', cur.id);
-  const tb = tabs('classTeacher', [['overview','Overview'],['students',`Students (${studs.length})`],['log',`Follow-up log (${log.length})`]]);
+  const cSlots = state.data.classSlots.filter(x => x.classId === cur.id), cExtra = state.data.classExtra.filter(x => x.classId === cur.id), cNot = state.data.classNotices.filter(x => x.classId === cur.id);
+  const openN = cNot.filter(n => n.status !== 'Closed'), impN = openN.filter(n => n.priority === 'Important');
+  const recs = state.data.studentRecords.filter(x => x.classId === cur.id), openR = recs.filter(x => x.status !== 'Closed');
+  const reps = studs.filter(s => s.classRole);
+  const tb = tabs('classTeacher', [['overview','Overview'],['timetable',`Timetable (${cSlots.length})`],['changes',`Changes (${cExtra.filter(x => x.date >= t).length})`],['students',`Students (${studs.length})`],['notices',`Instructions (${openN.length})`],['records',`Records (${recs.length})`],['log',`Log (${log.length})`],['details','Details']]);
   const sel = classes.length > 1 ? `<select class="inp" style="width:auto" onchange="state.filters.ctClass=this.value;rerender()">${classes.map(c => `<option value="${c.id}" ${c.id === cur.id ? 'selected' : ''}>${esc(c.name)}${c.status === 'Completed' ? ' (completed)' : ''}</option>`).join('')}</select>` : '';
   let body = '';
   if(tb.cur === 'overview'){
     const tile = (n, l, s, color, tab) => `<button class="tile" style="--tc:var(--c-${color})" onclick="state.tab.classTeacher='${tab}';rerender()"><div class="n">${n}</div><div class="l">${l}</div><div class="s">${s}</div></button>`;
     const row = l => `<div class="tli click" onclick="editRecord('classLog','${l.id}')"><div class="tm">${fdate(l.followUp || l.date, 'short')}</div><div class="bd"><div class="tt">${esc(l.kind)}${(l.studentIds || []).length ? ' — ' + esc((l.studentIds || []).map(id => (WD.byId(state.data, 'students', id) || {}).name).filter(Boolean).join(', ')) : ''}</div><div class="dt">${esc(String(l.action || l.summary || '').slice(0, 140))}</div></div><div class="rt">${l.followUp && l.followUp < t ? '<span class="chip bad">Overdue</span>' : chip(l.status)}</div></div>`;
-    body = `<div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-        ${tile(studs.length + (cur.strength ? '<span style="font-size:15px;color:var(--ink-faint)"> / ' + esc(cur.strength) + '</span>' : ''), 'Students', esc(cur.rep ? 'Rep: ' + cur.rep : 'Add students under the Students tab'), 'classes', 'students')}
+    body = (impN.length ? `<div class="card ct-imp"><h3>★ Important for the class<span class="r"><button class="linkbtn" onclick="state.tab.classTeacher='notices';rerender()">All instructions →</button></span></h3>${impN.map(n => `<div class="tli click" onclick="editRecord('classNotices','${n.id}')"><div class="tm ${n.deadline && n.deadline < t ? 'od' : ''}">${n.deadline ? fdate(n.deadline, 'short') : ''}</div><div class="bd"><div class="tt">${esc(n.title)}</div><div class="dt">${esc([n.kind, n.from, n.remindOn ? 'remind ' + (n.remindRepeat === 'Weekly until the deadline' ? 'weekly from ' : 'on ') + fdate(n.remindOn, 'short') : '', n.pending ? 'pending: ' + n.pending : ''].filter(Boolean).join(' · '))}</div></div><div class="rt">${chip(n.status)}</div></div>`).join('')}</div>` : '') + `<div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        ${tile(studs.length + (cur.strength ? '<span style="font-size:15px;color:var(--ink-faint)"> / ' + esc(cur.strength) + '</span>' : ''), 'Students', esc(reps.length ? 'Rep: ' + reps.map(x => x.name).join(', ') : cur.rep ? 'Rep: ' + cur.rep : 'Add students under the Students tab'), 'classes', 'students')}
         ${tile(low.length, `Below ${min}% attendance`, low.length ? esc(low.slice(0, 3).map(s => s.name).join(', ')) : 'None', low.length ? 'action' : 'project', 'students')}
         ${tile(watch.length, 'On follow-up list', watch.length ? esc(watch.slice(0, 3).map(s => s.name).join(', ')) : 'None', 'reminder', 'students')}
         ${tile(openF.length, 'Open follow-ups', dueF.length ? dueF.length + ' due within a week' : 'Nothing due this week', 'classteacher', 'log')}</div>
@@ -4648,13 +4985,59 @@ VIEWS.classTeacher = () => {
         <div class="faint" style="font-size:12.5px;margin-bottom:6px">Anything linked to this class — parent meetings, class events, action items, reminders.</div>
         ${['meetings','events','actions','reminders'].map(c => L[c].length ? `<div style="margin-top:6px"><b style="font-size:13px">${SCHEMA[c].label}</b> <span class="faint">${L[c].length}</span>${L[c].slice(0, 4).map(r => `<div class="tli click" onclick="editRecord('${c}','${r.id}')"><div class="tm">${fdate(r.date || r.start || r.due, 'short')}</div><div class="bd"><div class="tt">${esc(c === 'meetings' ? WD.meetingTitle(state.data, r) : r.title)}</div></div><div class="rt">${chip(c === 'actions' || c === 'reminders' ? { pending:'Pending', overdue:'Overdue', completed:'Completed', archived:'Archived' }[itemBucket(c, r)] : r.status)}</div></div>`).join('')}</div>` : '').join('') || '<div class="empty" style="padding:10px">Nothing linked yet.</div>'}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${['meetings','events','actions','reminders'].map(c => `<button class="btn ghost sm" onclick="addLinked('${c}','classGroups','${cur.id}')">+ ${SCHEMA[c].one[0].toUpperCase() + SCHEMA[c].one.slice(1)}</button>`).join('')}</div></div>
+      <div class="card"><h3>Class representatives<span class="r"><button class="linkbtn" onclick="state.tab.classTeacher='students';rerender()">Students →</button></span></h3>${reps.length ? `<div class="tl">${reps.map(s => `<div class="tli click" onclick="editRecord('students','${s.id}')"><div class="bd"><div class="tt">${esc(s.name)} <span class="faint" style="font-weight:400">${esc(s.regNo || '')}</span></div><div class="dt">${esc(s.classRole)}</div></div><div class="rt" style="flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px">${s.phone ? `<a class="lk" href="tel:${esc(s.phone)}" onclick="event.stopPropagation()">${esc(s.phone)}</a>` : ''}${s.email ? `<a class="lk" href="mailto:${esc(s.email)}" onclick="event.stopPropagation()">${esc(s.email)}</a>` : ''}</div></div>`).join('')}</div>` : `<div class="empty" style="padding:10px">${cur.rep ? esc(cur.rep) + ' — ' : ''}Open a student and set “Role in the class” to list representatives here with their phone and email.</div>`}</div>
+      <div class="card"><h3>Student records<span class="r"><button class="btn sm" onclick="editRecord('studentRecords', null, {classId:'${cur.id}', date:'${t}'})">+ Record</button></span></h3>${recs.length ? `<div class="tl">${recs.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5).map(x => `<div class="tli click" onclick="editRecord('studentRecords','${x.id}')"><div class="tm">${fdate(x.date, 'short')}</div><div class="bd"><div class="tt">${esc(x.kind)} — ${esc((x.studentIds || []).map(id => (WD.byId(state.data, 'students', id) || {}).name).filter(Boolean).join(', ') || 'class')}</div><div class="dt">${esc(String(x.summary || '').slice(0, 90))}${(x.docs || []).length ? ' · 📎 scanned copy' : ''}</div></div><div class="rt">${chip(x.status)}</div></div>`).join('')}</div>${openR.length ? `<div class="faint" style="font-size:12.5px;margin-top:6px">${openR.length} open</div>` : ''}` : '<div class="empty" style="padding:10px">No records. Add notes, discipline matters or letters — with the scanned copy in Drive.</div>'}</div>
+      <div class="card"><h3>The class today<span class="r"><button class="linkbtn" onclick="state.tab.classTeacher='timetable';rerender()">Timetable →</button></span></h3>${classTodayHtml(cur, cSlots, cExtra, t)}</div>
+      <div class="card"><h3>Coming up for the class<span class="r"><button class="btn sm" onclick="editRecord('classExtra', null, {classId:'${cur.id}', date:'${t}'})">+ Extra class / change</button></span></h3>${classUpcomingHtml(cur, cExtra, t)}</div>
+      <div class="card"><h3>Instructions awaiting compliance<span class="r"><button class="btn sm" onclick="editRecord('classNotices', null, {classId:'${cur.id}', date:'${t}'})">+ Instruction</button></span></h3>${openN.length ? `<div class="tl">${openN.slice().sort((a, b) => (a.deadline || '9') < (b.deadline || '9') ? -1 : 1).slice(0, 6).map(n => `<div class="tli click" onclick="editRecord('classNotices','${n.id}')"><div class="tm ${n.deadline && n.deadline < t ? 'od' : ''}">${n.deadline ? fdate(n.deadline, 'short') : '—'}</div><div class="bd"><div class="tt">${esc(n.title)}</div><div class="dt">${esc([n.from, n.audience, n.pending ? 'pending: ' + n.pending : ''].filter(Boolean).join(' · '))}</div></div><div class="rt">${chip(n.status)}</div></div>`).join('')}</div>` : '<div class="empty" style="padding:10px">No open instructions.</div>'}</div>
       <div class="card"><h3>Recent log</h3>${log.length ? `<div class="tl">${log.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 6).map(l => `<div class="tli click" onclick="editRecord('classLog','${l.id}')"><div class="tm">${fdate(l.date, 'short')}</div><div class="bd"><div class="tt">${esc(l.kind)}</div><div class="dt">${esc(String(l.summary || '').slice(0, 140))}</div></div><div class="rt">${chip(l.status)}</div></div>`).join('')}</div>` : '<div class="empty" style="padding:12px">No entries yet.</div>'}</div></div>`;
   } else if(tb.cur === 'students'){
     body = `<div class="toolbar"><span class="muted" style="font-size:13.5px;flex:1">Attendance below ${min}% is flagged automatically. Mark <b>Needs follow-up</b> for any other concern.</span><button class="btn ghost sm" onclick="bulkStudents('${cur.id}')">Paste a list</button></div>` + listTable('students', { filter: s => s.classId === cur.id, preset: { classId: cur.id } });
-  } else body = listTable('classLog', { filter: l => l.classId === cur.id, preset: { classId: cur.id, date: today() } });
+  } else if(tb.cur === 'timetable') body = classTimetableGrid(cur, cSlots)
+      + `<div class="toolbar" style="margin-top:12px"><span class="muted" style="font-size:13px;flex:1">The whole class's timetable — every course and teacher, not only yours.${cur.timetableLink ? ` <a class="lk" href="${esc(cur.timetableLink)}" target="_blank" rel="noopener">Official timetable ↗</a>` : ''}</span></div>`
+      + listTable('classSlots', { filter: x => x.classId === cur.id, preset: { classId: cur.id } });
+  else if(tb.cur === 'changes') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Extra, remedial and make-up classes, substitutions, guest lectures, class tests, cancelled classes and days off for this class — upcoming ones are on your calendar and alerts.</div>` + listTable('classExtra', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
+  else if(tb.cur === 'notices') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Instructions and circulars given to the class — who sent them, how they were shared, the date students must act by, and who is still pending. You are reminded on the deadline to check compliance.</div>` + listTable('classNotices', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
+  else if(tb.cur === 'details') body = classDetailsCard(cur, studs);
+  else if(tb.cur === 'records') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Notes about students — discipline, warnings, apology letters, parent meetings, counselling, appreciation — with the action taken and the scanned letter or note kept in Drive. Each also shows in that student's history.</div>`
+      + listTable('studentRecords', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
+  else body = listTable('classLog', { filter: l => l.classId === cur.id, preset: { classId: cur.id, date: today() } });
   return pageHead('Class teacher', `${esc(cur.name)}${cur.batch ? ' · ' + esc(cur.batch) : ''} · ${esc(cur.role || 'Class teacher')}`, `${sel}<button class="btn ghost sm" onclick="editRecord('classGroups','${cur.id}')">Class details</button><button class="btn ghost sm" onclick="editRecord('classGroups', null, {semesterId:'${(currentSemester() || {}).id || ''}'})">+ Add class</button>`) + tb.html + body;
 };
 VIRTUAL.attendanceFlag = null;
+/* the class's whole week, as a grid */
+function classTimetableGrid(cur, slots){
+  if(!slots.length) return `<div class="card empty"><b>No class timetable yet</b>Add each period of the class's week — every course and teacher — or import it from Excel. Today's periods then show on the overview.<div style="margin-top:12px"><button class="btn sm" onclick="editRecord('classSlots', null, {classId:'${cur.id}'})">+ Add period</button></div></div>`;
+  const days = DAY_OPTIONS().filter(d => slots.some(x => x.day === d));
+  const times = [...new Set(slots.map(x => x.start + '–' + x.end))].sort();
+  const mine = new Set(state.data.slots.map(x => (WD.byId(state.data, 'courses', x.courseId) || {}).code).filter(Boolean));
+  return `<div class="card" style="overflow-x:auto"><table class="t cls-tt"><thead><tr><th>Time</th>${days.map(d => `<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${times.map(tm => `<tr><td class="faint" style="white-space:nowrap">${esc(tm.split('–').map(ftime).join('–'))}</td>${days.map(d => { const L = slots.filter(x => x.day === d && x.start + '–' + x.end === tm); return `<td>${L.map(x => `<div class="cls-p ${[...mine].some(c => String(x.subject).includes(c)) ? 'mine' : ''}" onclick="editRecord('classSlots','${x.id}')"><b>${esc(x.subject)}</b><span>${esc([x.teacher, x.room, x.batch && 'B' + x.batch].filter(Boolean).join(' · '))}</span></div>`).join('')}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function classTodayHtml(cur, slots, extra, t){
+  const st = WD.dayStatus(state.data, state.settings, t), key = WD.dayKeyFor(state.data, state.settings, t) || '';
+  const off = extra.filter(x => x.date === t && ['Day off for the class'].includes(x.kind));
+  const ch = extra.filter(x => x.date === t);
+  const reg = !st.teaching || off.length ? [] : slots.filter(x => x.day === key);
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  if(!st.teaching && !ch.length) return `<div class="empty" style="padding:10px">${esc(st.reason || 'No classes today')}.</div>`;
+  const rows = [...reg.map(x => ({ s: x.start, e: x.end, t: x.subject, d: [x.teacher, x.room].filter(Boolean).join(' · '), cancelled: ch.some(c => c.kind === 'Class cancelled' && c.start === x.start) })), ...ch.filter(x => x.kind !== 'Class cancelled').map(x => ({ s: x.start || '', e: x.end || '', t: x.kind + (x.subject ? ': ' + x.subject : ''), d: [x.teacher, x.room].filter(Boolean).join(' · '), extra: 1 }))].sort((a, b) => (a.s || '') < (b.s || '') ? -1 : 1);
+  if(!rows.length) return `<div class="empty" style="padding:10px">${slots.length ? 'No periods for the class today.' : 'Add the class timetable to see today’s periods here.'}</div>`;
+  return `<div class="tl">${rows.map(r => { const a = WD.minutes(r.s), b = WD.minutes(r.e), live = a !== null && b !== null && a <= nm && nm < b; return `<div class="tli"><div class="tm">${r.s ? ftime(r.s) : ''}</div><div class="bd"><div class="tt" style="${r.cancelled ? 'text-decoration:line-through;color:var(--ink-faint)' : ''}">${esc(r.t)}${live ? ' <span class="chip ok">now</span>' : ''}${r.extra ? ' <span class="chip warn">change</span>' : ''}${r.cancelled ? ' <span class="chip bad">cancelled</span>' : ''}</div><div class="dt">${esc(r.d)}</div></div></div>`; }).join('')}</div>`;
+}
+function classUpcomingHtml(cur, extra, t){
+  const sch = state.data.schedule.filter(e => (e.endDate || e.date) >= t && e.date <= WD.addDays(t, 21)).map(e => ({ date: e.date, t: e.title + (e.category ? ' (' + e.category + ')' : ''), coll: 'schedule', id: e.id }));
+  const ex = extra.filter(x => x.date >= t && x.date <= WD.addDays(t, 21)).map(x => ({ date: x.date, t: x.kind + (x.subject ? ': ' + x.subject : '') + (x.start ? ' · ' + ftime(x.start) : ''), coll: 'classExtra', id: x.id }));
+  const L = [...ex, ...sch].sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 8);
+  return L.length ? `<div class="tl">${L.map(x => `<div class="tli click" onclick="editRecord('${x.coll}','${x.id}')"><div class="tm">${fdate(x.date, 'short')}</div><div class="bd"><div class="tt">${esc(x.t)}</div><div class="dt">${x.coll === 'schedule' ? 'Academic calendar' : 'Change for the class'}</div></div></div>`).join('')}</div>` : '<div class="empty" style="padding:10px">Nothing in the next three weeks.</div>';
+}
+function classDetailsCard(cur, studs){
+  const kv = [['Class', cur.name], ['Programme', cur.programme], ['Batch', cur.batch], ['Semester', [cur.semNo, (WD.byId(state.data, 'semesters', cur.semesterId) || {}).name].filter(Boolean).join(' · ')], ['Section', cur.section], ['My role', cur.role], ['Co-class teacher', cur.coTeacher], ['HoD / coordinator', cur.hod], ['Mentors', cur.mentors], ['Home room', cur.room], ['Strength', (cur.strength || studs.length) + (cur.strength && +cur.strength !== studs.length ? ` (${studs.length} in the list)` : '')], ['Class representative(s)', studs.filter(s => s.classRole).map(s => s.name + ' (' + s.classRole.replace('representative', 'rep') + (s.phone ? ', ' + s.phone : '') + ')').join('; ') || cur.rep], ['Attendance requirement', (cur.attendanceMin || 75) + '%']].filter(([, v]) => v);
+  const myCourses = state.data.courses.filter(c => c.classId === cur.id);
+  return `<div class="grid g2"><div class="card"><h3>Class details<span class="r"><button class="btn ghost sm" onclick="editRecord('classGroups','${cur.id}')">Edit</button></span></h3><dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${cur.timetableLink ? `<a class="lk" href="${esc(cur.timetableLink)}" target="_blank" rel="noopener">Timetable ↗</a>` : ''}${cur.classroomLink ? `<a class="lk" href="${esc(cur.classroomLink)}" target="_blank" rel="noopener">Class group / Classroom ↗</a>` : ''}${linksHtml(cur.docs || [], 4)}</div></div>
+    <div class="card"><h3>Your courses for this class</h3>${myCourses.length ? `<div class="tl">${myCourses.map(c => `<div class="tli click" onclick="editRecord('courses','${c.id}')"><div class="bd"><div class="tt">${esc(c.code + ' · ' + c.title)}</div><div class="dt">${courseLinks(c, true)}</div></div></div>`).join('')}</div>` : '<div class="empty" style="padding:10px">None — set “Class” on a course to show it here.</div>'}
+    ${cur.notes ? `<h3 style="margin-top:14px">Notes</h3><div style="white-space:pre-wrap;font-size:13.5px">${esc(cur.notes)}</div>` : ''}</div></div>`;
+}
 function bulkStudents(classId){
   openModal(`<div class="mh"><h2>Add students from a list</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb"><p class="muted">One per line: <span class="mono">Name, Register no., Email, Phone, Attendance %</span> (only the name is required). You can paste straight from Excel.</p><textarea class="inp" id="sBulk" rows="10"></textarea></div><div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="addStudentsBulk('${classId}')">Add</button></div>`);
 }
@@ -4741,7 +5124,7 @@ function buildSample(){
     out.qbank.push(mk({ kind: 'Question bank entry', courseId: out.courses[0].id, exam: 'End-semester', units: 'All units', questionsRequired: '40', questionsDone: '18', pattern: 'Section A 10 × 2, Section B 5 × 8, Section C 2 × 15 · CO-mapped', coMapping: 'Pending', requestedBy: 'COE', receivedOn: D(-10), dueDate: D(5), submitMode: 'Exam portal', status: 'In progress' }));
     out.qbank.push(mk({ kind: 'Question paper setting', courseId: out.courses[0].id, exam: 'CIA-II', units: 'Units 3–4', pattern: '50 marks · 2 sections', requestedBy: 'HoD', receivedOn: D(-3), dueDate: D(2), dueTime: '17:00', submitMode: 'Hard copy (sealed cover)', status: 'Draft ready' }));
   }
-  out.contacts.push(mk({ name: 'Dr. S. Rao', designation: 'Associate Professor', institution: 'NIT Trichy', city: 'Tiruchirappalli', country: 'India', instType: 'Premier institution (IIT / IISc / IISER / NIT)', expertise: 'DFT, cathode modelling', relation: 'Potential collaborator', comms: [{ date: D(-6), mode: 'Email sent', summary: 'Asked about DFT support for the cathode proposal', link: '', followUp: D(2), done: false }] }));
+  out.contacts.push(mk({ name: 'Dr. S. Rao', designation: 'Associate Professor', institution: 'NIT Trichy', city: 'Tiruchirappalli', country: 'India', instType: 'Premier institution (IIT / IISc / IISER / NIT)', scholarLink: 'https://scholar.google.com/citations?user=EXAMPLE1', webLink: 'https://www.nitt.edu/', expertise: 'DFT, cathode modelling', relation: 'Potential collaborator', comms: [{ date: D(-6), mode: 'Email sent', summary: 'Asked about DFT support for the cathode proposal', link: '', followUp: D(2), done: false }] }));
   out.contacts.push(mk({ name: 'Dr. A. Fernandes', designation: 'Scientist', institution: 'CSIR-CECRI', city: 'Karaikudi', country: 'India', instType: 'National lab / R&D (CSIR, DRDO, BARC, ISRO…)', expertise: 'Na-ion pouch cells', facilities: 'Pouch-cell line, glovebox', relation: 'Potential reviewer / examiner' }));
   out.contacts.push(mk({ name: 'Prof. M. Tanaka', designation: 'Professor', institution: 'Kyoto University', city: 'Kyoto', country: 'Japan', instType: 'International', expertise: 'Solid electrolytes, NMR', relation: 'Potential collaborator', howMet: 'ICEM 2025, Chennai' }));
   [[-365, 210, 7, 6], [-180, 268, 8, 7], [-20, 331, 9, 8]].forEach(([n, c, h, i10]) => out.metrics.push(mk({ date: D(n), source: 'Scopus', citations: String(c), hIndex: String(h), i10: String(i10), documents: String(14 + Math.round((n + 365) / 120)) })));
@@ -4773,6 +5156,8 @@ function buildSample(){
   out.projects.push(mk({ title: 'MnO2 supercapacitors from battery waste', agency: 'DST', scheme: 'TDP', role: 'Co-PI', pi: 'Dr. R. Menon (KARE)', amount: '1850000', status: 'Ongoing', start: D(-500), end: D(230), nextReportDue: D(55), progress: '60', milestones: [{ text: 'Prototype device', due: D(100), done: false }] }));
   out.projects.push(mk({ title: 'Biomass carbons for aqueous supercapacitors', agency: 'SERB', scheme: 'SRG', role: 'PI', pi: me, amountRequested: '2800000', status: 'Rejected', submitted: D(-400) }));
   out.responsibilities.push(mk({ title: 'Materials Lab in-charge', role: 'In-charge', level: 'Department', since: D(-700), status: 'Active', duties: 'Stock register monthly; chemical inventory; AMC follow-up for glovebox', paperwork: [{ text: 'Annual stock verification report', due: D(-40), done: true }, { text: 'Glovebox AMC renewal file to purchase dept', due: D(8), done: false }, { text: 'Chemical inventory update (Sep)', due: D(-2), done: false }], docs: [{ label: 'Stock register 2026–27', url: 'https://docs.google.com/spreadsheets/d/EXAMPLE' }, { label: 'AMC quotation', url: 'https://1drv.ms/b/s!EXAMPLE' }] }));
+  Object.assign(out.responsibilities[out.responsibilities.length - 1], { volunteers: [{ name: 'Ananya R', cls: 'II M.Sc. Physics A', task: 'Chemical inventory', phone: '98450 11223', status: 'Active' }, { name: 'Joel Thomas', cls: 'II M.Sc. Physics A', task: 'Glovebox log & safety checklist', status: 'Active' }, { name: 'Meera K', cls: 'I M.Sc. Physics', task: 'Lab website photos', status: 'Active' }],
+    activities: [{ date: D(-40), title: 'Lab safety drill', count: '24', note: 'Fire extinguisher & spill-kit demo; attendance taken', link: 'https://drive.google.com/drive/folders/EXAMPLE-safety' }, { date: D(-12), title: 'Chemical inventory audit', count: '3', note: 'Expired stock listed for disposal', link: 'https://drive.google.com/file/d/EXAMPLE-audit/view' }] });
   out.responsibilities.push(mk({ title: 'Class teacher — II M.Sc. Physics A', role: 'Class teacher', level: 'Department', since: D(-75), status: 'Active' }));
   out.responsibilities.push(mk({ title: 'NAAC Criterion III data coordinator', role: 'Coordinator', level: 'School', since: D(-300), status: 'Active', paperwork: [{ text: 'Criterion 3.3 publication data sheet', due: D(10), done: false }], docs: [{ label: 'AQAR 2025–26 folder', url: 'https://drive.google.com/drive/folders/EXAMPLE' }] }));
   const cm1 = mk({ name: 'Board of Studies — Physics', role: 'Member', level: 'Department', chair: 'HoD', frequency: 'Every semester', status: 'Active' });
@@ -4789,9 +5174,26 @@ function buildSample(){
   // class teacher
   const cls = mk({ name: 'II M.Sc. Physics A', programme: 'M.Sc. Physics', batch: '2025–27', semesterId: sem.id, role: 'Class teacher', room: 'Room 812', strength: '32', rep: 'Ananya R, Joel Thomas', attendanceMin: '75', status: 'Active' });
   out.classGroups.push(cls);
+  Object.assign(cls, { section: 'A', semNo: 'III', hod: 'Dr. R. Menon (HoD)', mentors: 'Dr. P. Nair, Dr. S. Thomas', coTeacher: 'Dr. S. Thomas' });
+  const dk = state.settings.timetable.mode === 'dayorder' ? ['D1','D2','D3','D4','D5','D6'] : ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  [[0,'09:00','10:00','PHY231 Solid State Physics','You','Room 812','Theory'],[0,'10:00','11:00','PHY232 Quantum Mechanics II','Dr. P. Nair','Room 812','Theory'],[0,'11:15','12:15','PHY233 Electrodynamics','Dr. A. Joseph','Room 812','Theory'],
+   [1,'09:00','10:00','PHY233 Electrodynamics','Dr. A. Joseph','Room 812','Theory'],[1,'14:00','17:00','PHY281 Materials Characterisation Lab','You','Materials Lab','Lab'],[2,'09:00','10:00','PHY232 Quantum Mechanics II','Dr. P. Nair','Room 812','Theory'],
+   [2,'11:00','12:00','PHY231 Solid State Physics','You','Room 812','Theory'],[3,'10:00','11:00','Holistic Education','Dr. M. Rao','Room 812','Holistic education'],[3,'14:00','17:00','PHY281 Materials Characterisation Lab','You','Materials Lab','Lab'],
+   [4,'10:00','11:00','PHY231 Solid State Physics','You','Room 812','Theory'],[4,'11:15','12:15','PHY234 Numerical Methods','Dr. S. Thomas','Computer Lab','Theory'],[5,'09:00','11:00','Library / self-study','','Library','Library / self-study']]
+    .forEach(([d, a, b, subject, teacher, room, kind]) => out.classSlots.push(mk({ classId: cls.id, day: dk[d], start: a, end: b, subject, teacher, room, kind })));
+  out.classExtra.push(mk({ classId: cls.id, date: D(3), start: '16:00', end: '17:00', kind: 'Remedial class', subject: 'PHY233 Electrodynamics', teacher: 'Dr. A. Joseph', room: 'Room 812', informed: 'Yes' }));
+  out.classExtra.push(mk({ classId: cls.id, date: D(6), start: '10:00', end: '12:00', kind: 'Guest lecture', subject: 'Industry talk — battery materials', teacher: 'Guest (via HoD)', room: 'Seminar hall' }));
+  out._perfSample = true;
+  out.classNotices.push(mk({ classId: cls.id, date: D(-2), title: 'Bring lab record for signature every Friday', kind: 'Reminder to the class', priority: 'Important', from: 'Me (class teacher)', audience: 'Whole class', sharedVia: 'In class', remindOn: D(2), remindRepeat: 'Weekly until the deadline', deadline: D(30), status: 'Shared' }));
+  out.classNotices.push(mk({ classId: cls.id, date: D(-3), title: 'Submit scholarship renewal forms', from: 'Office / administration', audience: 'Whole class', sharedVia: 'Class WhatsApp group', deadline: D(4), pending: '6 students', status: 'Partly done' }));
+  out.classNotices.push(mk({ classId: cls.id, date: D(-1), title: 'CIA-2 timetable and seating — read and confirm', from: 'COE / exam office', audience: 'Whole class', sharedVia: 'Google Classroom / Moodle', status: 'Shared' }));
   const sNames = [['Ananya R', 92], ['Rahul Menon', 71], ['Fathima S', 88], ['Karthik N', 68], ['Divya Prakash', 95], ['Joel Thomas', 84], ['Meera K', 79], ['Siddharth Rao', 90], ['Aisha Khan', 73], ['Vikram Shetty', 86]];
   const studs = sNames.map(([name, att], i) => mk({ name, regNo: '2531' + WD.pad(i + 1), classId: cls.id, attendance: String(att), attendanceAsOn: D(-3), watch: name === 'Fathima S' ? 'Yes' : 'No', concern: name === 'Fathima S' ? 'Academic performance' : '', active: 'Yes' }));
   out.students.push(...studs);
+  if(studs[0]) Object.assign(studs[0], { classRole: 'Class representative', phone: '98450 11223' });
+  if(studs[2]) Object.assign(studs[2], { classRole: 'Assistant class representative', phone: '98860 44556' });
+  if(studs[5]) out.studentRecords.push(mk({ classId: cls.id, date: D(-12), studentIds: [studs[5].id], kind: 'Warning letter issued', severity: 'Moderate', summary: 'Used mobile phone during CIA-1; paper retained by the invigilator.', actionTaken: 'Warning letter issued; student counselled.', reportedTo: 'HoD', parentInformed: 'Yes', followUp: D(5), status: 'Open', docs: [{ label: 'Scanned warning letter', url: 'https://drive.google.com/file/d/EXAMPLE/view' }] }));
+  if(studs[7]) out.studentRecords.push(mk({ classId: cls.id, date: D(-6), studentIds: [studs[7].id], kind: 'Appreciation / achievement', summary: 'First prize in the inter-collegiate physics quiz.', status: 'Closed' }));
   out.classLog.push(mk({ classId: cls.id, date: D(-20), kind: 'Class meeting', summary: 'Discussed CIA-1 results and lab record submission schedule.', action: 'Share revised lab schedule', followUp: D(-10), status: 'Closed' }));
   out.classLog.push(mk({ classId: cls.id, date: D(-4), kind: 'Attendance review', studentIds: [studs[1].id, studs[3].id, studs[8].id], summary: 'Three students below 75%. Spoke to them individually.', action: 'Inform parents and recheck attendance after two weeks', followUp: D(3), status: 'Open' }));
   out.classLog.push(mk({ classId: cls.id, date: D(-2), kind: 'Student issue', studentIds: [studs[2].id], summary: 'Struggling with Solid State numericals.', action: 'Arrange two tutorial sessions', followUp: D(6), status: 'Open' }));
@@ -4821,8 +5223,12 @@ function buildSample(){
     ssp.classId = cl.id;
     const sts = out.students.filter(x => x.classId === cl.id);
     const m1 = {}, m2 = {}; sts.forEach((x, k) => { m1[x.id] = String([38, 22, 15, 31, 45, 29, 18, 40, 26, 34][k] ?? 30); if(k < 6) m2[x.id] = String([41, 25, 17, 33, 46, 30][k]); });
-    out.assessments.push(mk({ courseId: ssp.id, title: 'CIA-1', kind: 'CIA / internal test', date: D(-33), max: '50', pass: '20', weight: '20', marks: m1 }));
+    ssp.cos = 'CO1: Describe crystal structures, lattices and X-ray diffraction\nCO2: Explain lattice vibrations and thermal properties of solids\nCO3: Apply free-electron and band theory to solids'; ssp.coTarget = '60';
+    const parts = [{ id: 'pa', name: 'Part A (short answers)', max: '10', co: 'CO1' }, { id: 'pb', name: 'Part B Q1', max: '20', co: 'CO2' }, { id: 'pc', name: 'Part C Q2', max: '20', co: 'CO3' }];
+    const cm1 = {}; sts.forEach(x => { const t = +m1[x.id], a = Math.min(10, Math.round(t * 0.24)), b = Math.min(20, Math.round((t - a) * (t < 25 ? 0.62 : 0.5))), c = Math.max(0, Math.min(20, t - a - b)); cm1[x.id] = { pa: String(a), pb: String(b), pc: String(c) }; m1[x.id] = String(a + b + c); });
+    out.assessments.push(mk({ courseId: ssp.id, title: 'CIA-1', kind: 'CIA / internal test', date: D(-33), max: '50', pass: '20', weight: '20', components: parts, cmarks: cm1, marks: m1 }));
     out.assessments.push(mk({ courseId: ssp.id, title: 'Assignment 1', kind: 'Assignment', date: D(-10), max: '50', pass: '20', weight: '10', marks: m2 }));
+    if(sts[2]) out.perfNotes.push(mk({ courseId: ssp.id, studentId: sts[2].id, date: D(-8), basis: 'CIA-1 15/50, Assignment 1 17/50', pct: '32.7', band: 'At risk', remark: 'Performance is at risk — overall 32.7% (CIA-1 15/50, Assignment 1 17/50). Below the pass mark in CIA-1, Assignment 1.', remedial: [{ text: 'One-to-one discussion to identify difficulties', due: D(-6), done: true }, { text: 'Remedial / doubt-clearing classes (weekly)', due: D(-1), done: true }, { text: 'Graded practice problem sets with feedback', due: D(4), done: false }, { text: 'Re-test after remedial work', due: D(12), done: false }], response: 'Finds band theory and structure-factor problems hard; agreed to attend Saturday sessions and submit two problem sets a week.', parentInformed: 'Yes', followUp: D(6), status: 'Improving', comms: [{ date: D(-7), mode: 'WhatsApp / message', summary: 'To student: remark and remedial plan shared', link: '', followUp: D(-5), done: true }, { date: D(-6), mode: 'Call', summary: 'To parent: informed about performance and the plan', link: '', followUp: '', done: true }] }));
     const stu = sts.find(x => x.name === 'Karthik N'), men = out.mentees.find(x => x.name === 'Karthik N');
     if(stu && men) men.studentId = stu.id;
   }
@@ -4860,7 +5266,11 @@ const RS = {
   mentorMeetings:  { label:'Mentoring meetings', date:r => r.date, title:r => (r.kind || 'Meeting') + ' — ' + menteeNames(r), status:r => r.status, detail:r => [r.agenda, r.notes, r.actions && 'Actions: ' + r.actions].filter(Boolean).join(' | ') },
   classLog:        { label:'Class-teacher follow-ups', date:r => r.date, title:r => ((WD.byId(state.data, 'classGroups', r.classId) || {}).name || 'Class') + ' — ' + (r.kind || ''), status:r => r.status, detail:r => [(r.studentIds || []).map(id => (WD.byId(state.data, 'students', id) || {}).name).filter(Boolean).join(', '), r.summary, r.action && 'Action: ' + r.action].filter(Boolean).join(' | ') },
   achievements:    { label:'Achievements & certificates', date:r => r.date || r.end || r.start, title:r => r.title, status:r => r.status, detail:r => [r.kind, r.issuer, r.level, r.duration, r.grade && 'Grade: ' + r.grade, r.certNo && 'No. ' + r.certNo].filter(Boolean).join(' · ') },
+  classNotices:    { label:'Class instructions & reminders', date:r => r.date, title:r => r.title + ' — ' + ((WD.byId(state.data, 'classGroups', r.classId) || {}).name || ''), status:r => r.status, detail:r => [r.kind, r.priority === 'Important' ? 'important' : '', r.from && 'from ' + r.from, r.deadline && 'act by ' + fdate(r.deadline), r.pending && 'pending: ' + r.pending].filter(Boolean).join(' · ') },
+  classExtra:      { label:'Class timetable changes', date:r => r.date, title:r => (r.kind || '') + (r.subject ? ': ' + r.subject : '') + ' — ' + ((WD.byId(state.data, 'classGroups', r.classId) || {}).name || ''), status:r => r.informed ? 'informed: ' + r.informed : '', detail:r => [r.start && r.start + (r.end ? '–' + r.end : ''), r.teacher, r.room].filter(Boolean).join(' · ') },
+  studentRecords:  { label:'Student records', date:r => r.date, title:r => (r.kind || '') + ' — ' + ((r.studentIds || []).map(id => (WD.byId(state.data, 'students', id) || {}).name).filter(Boolean).join(', ') || 'class'), status:r => r.status, detail:r => [r.severity, r.summary, r.actionTaken && 'action: ' + r.actionTaken, r.reportedTo && 'reported to ' + r.reportedTo, r.parentInformed === 'Yes' ? 'parents informed' : ''].filter(Boolean).join(' · ') },
   qbank:           { label:'Question banks & papers', date:r => r.submittedOn || r.dueDate, title:r => (r.kind || '') + ' — ' + (r.courseId ? courseName(r.courseId, true) : r.subject || '') + (r.exam ? ' (' + r.exam + ')' : ''), status:r => r.status, detail:r => [r.questionsRequired && (r.questionsDone || 0) + '/' + r.questionsRequired + ' questions', r.units, r.requestedBy && 'for ' + r.requestedBy, 'due ' + fdate(r.dueDate)].filter(Boolean).join(' · ') },
+  perfNotes:       { label:'Performance remarks & remedial', date:r => r.date, title:r => ((WD.byId(state.data, 'students', r.studentId) || {}).name || '') + ' — ' + courseName(r.courseId, true), status:r => r.status, detail:r => [r.band, r.pct && r.pct + '%', r.remark, (r.remedial || []).length && 'remedial: ' + r.remedial.map(m => m.text).join('; '), r.response && 'response: ' + r.response, (r.comms || []).length && r.comms.length + ' message(s)'].filter(Boolean).join(' · ') },
   repeatExams:     { label:'CIA repeats & exceptions', date:r => r.date || r.allottedOn, title:r => (r.kind || '') + ' — ' + (r.courseId ? courseName(r.courseId, true) : r.subject || ''), status:r => r.status, detail:r => [(r.students || []).length + ' student(s)' + ((r.students || []).length ? ': ' + r.students.map(p => p.name + (p.reason ? ' (' + p.reason + ')' : '')).join(', ') : ''), r.allottedBy && 'allotted by ' + r.allottedBy, r.deadline && 'marks by ' + fdate(r.deadline)].filter(Boolean).join(' · ') },
   classAdjust:     { label:'Class adjustments', date:r => r.date, title:r => courseName(r.courseId, true) + ' — ' + (r.type || ''), status:r => r.type, detail:r => [r.start && r.start + (r.end ? '–' + r.end : ''), r.colleague, r.clashWith && 'clashed with ' + r.clashWith, r.makeupDate && 'make-up ' + fdate(r.makeupDate)].filter(Boolean).join(' · ') },
   leaves:          { label:'Leave & OD', date:r => r.from, title:r => r.type, status:r => r.status, detail:r => [WD.leaveDays(state.data, r, state.settings) + ' day(s)', r.to && r.to !== r.from ? 'till ' + fdate(r.to) : '', r.reason, WD.linkName(state.data, r.link)].filter(Boolean).join(' · ') },
@@ -4920,21 +5330,63 @@ VIEWS.reports = () => {
   let form = '';
   if(R.type === 'period') form = `<div class="fg">${dates}${quick}</div><label class="chk"><input type="checkbox" id="r_empty" ${R.includeEmpty ? 'checked' : ''} onchange="state.rep.includeEmpty=this.checked;if(state.rep.data)generateReport();"> Include sections with no entries</label>
     <label class="chk"><input type="checkbox" id="r_diary" ${R.fullDiary !== false ? 'checked' : ''} onchange="state.rep.fullDiary=this.checked;if(state.rep.data)generateReport();"> Include every work-diary entry (untick for the teaching summary only)</label>`;
+  else if(R.type === 'perf') form = `<div class="fg"><div class="full"><label class="f" for="r_pcourse">Course</label><select class="inp" id="r_pcourse" onchange="state.rep.courseId=this.value">${state.data.courses.filter(c => c.classId).map(c => `<option value="${c.id}" ${R.courseId === c.id ? 'selected' : ''}>${esc(courseName(c.id))}</option>`).join('')}</select></div><label class="chk full"><input type="checkbox" ${R.perfAll ? 'checked' : ''} onchange="state.rep.perfAll=this.checked;if(state.rep.data)generateReport();"> List every student (untick for only those with a remark)</label><label class="chk full"><input type="checkbox" ${R.perfMsgs !== false ? 'checked' : ''} onchange="state.rep.perfMsgs=this.checked;if(state.rep.data)generateReport();"> Include the communication log</label></div>`;
   else if(R.type === 'course') form = `<div class="fg"><div class="full"><label class="f" for="r_course">Course</label><select class="inp" id="r_course" onchange="state.rep.courseId=this.value">${refOptions('courses').map(c => `<option value="${c.id}" ${R.courseId === c.id ? 'selected' : ''}>${esc(courseName(c.id))}${c.classLabel ? ' — ' + esc(c.classLabel) : ''}</option>`).join('')}</select></div>${dates}</div><div class="faint" style="font-size:12.5px">Leave the dates as they are for the whole semester, or clear them for everything.</div>`;
   else if(R.type === 'appraisal') form = `<div class="fg"><div class="full"><label class="f" for="r_year">Academic year</label><select class="inp" id="r_year" onchange="const y=WD.byId(state.data,'years',this.value);if(y){state.rep.from=y.start;state.rep.to=y.end;}rerender()">${state.data.years.slice().sort((a, b) => a.start < b.start ? 1 : -1).map(y => `<option value="${y.id}" ${R.from === y.start ? 'selected' : ''}>${esc(y.label)}</option>`).join('')}<option value="" ${!state.data.years.some(y => y.start === R.from) ? 'selected' : ''}>Custom dates</option></select></div>${dates}</div><div class="faint" style="font-size:12.5px">Add academic years under Teaching → Academic calendar → Academic years to pick them here.</div>`;
-  else form = `<div class="fg"><div class="full"><label class="f" for="r_section">Section</label><select class="inp" id="r_section" onchange="state.rep.section=this.value">${Object.keys(RS).map(k => `<option value="${k}" ${R.section === k ? 'selected' : ''}>${esc(RS[k].label)}</option>`).join('')}</select></div>${dates}<div class="full"><button class="btn ghost sm" onclick="state.rep.from='';state.rep.to='';rerender()">All dates</button></div></div>`;
+  else form = repPickerHtml(R, dates);
   const has = R.data && R.data.kind === R.type;
   return pageHead('Reports', 'Activity reports for appraisal, IQAC/NAAC and HoD requests — build one for a period, a course, or a single section') +
     `<div class="card" style="margin-bottom:14px"><label class="f">Report type</label><div class="rtypes">
       ${typeBtn('period', 'Activity report', 'Teaching, exams, mentoring, research, projects and administration for a period')}
       ${typeBtn('course', 'By course', 'Syllabus coverage, work diary, extra classes and evaluations of one course')}
-      ${typeBtn('section', 'By section', 'Every entry of one section, e.g. all exam duties or publications')}
+      ${typeBtn('section', 'Choose what to include', 'Only the sections you tick — e.g. only meetings, or meetings + action items — with optional filters')}
+      ${typeBtn('perf', 'Student performance & remedial', 'Per course: marks analysis, remarks, remedial measures, responses, messages and outcome')}
       ${typeBtn('appraisal', 'Annual self-appraisal', 'An academic year grouped as Teaching, Research, Administration and Extension & professional development')}</div></div>
     <div class="card" style="margin-bottom:18px">${form}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="generateReport()">Generate report</button>
       ${has ? `<button class="btn ghost" onclick="printReport()">Print / Save as PDF</button><button class="btn ghost" onclick="downloadReportText()">Download as text</button><button class="btn ghost" onclick="downloadReportCsv()">Download as CSV</button><button class="btn ghost" onclick="downloadReportXlsx()">Download as Excel</button>` : ''}</div></div>
     <div id="reportPrintArea">${has ? renderReport(R.data) : ''}</div>`;
 };
+/* ---------- "Choose what to include" report ---------- */
+function repSectionGroups(){
+  const seen = new Set(), groups = PERIOD_ORDER.map(([g, ks]) => [g, ks.filter(k => RS[k] && !seen.has(k) && seen.add(k))]);
+  const ct = ['classNotices','classExtra','studentRecords'].filter(k => RS[k] && !seen.has(k) && seen.add(k));
+  if(ct.length) groups.push(['Class teacher', ct]);
+  const rest = Object.keys(RS).filter(k => !seen.has(k) && SCHEMA[k]);
+  if(rest.length) groups.push(['Other', rest]);
+  return groups.filter(([, ks]) => ks.length);
+}
+function repSel(){ const R = state.rep; if(!Array.isArray(R.sections)) R.sections = [R.section && RS[R.section] ? R.section : 'meetings']; return R.sections; }
+function repToggle(k, on){ const a = repSel(); const i = a.indexOf(k); if(on && i < 0) a.push(k); if(!on && i >= 0) a.splice(i, 1); state.rep.data = null; rerender(); }
+function repGroupToggle(g){ const ks = (repSectionGroups().find(x => x[0] === g) || [, []])[1], a = repSel(), all = ks.every(k => a.includes(k)); ks.forEach(k => { const i = a.indexOf(k); if(all && i >= 0) a.splice(i, 1); if(!all && i < 0) a.push(k); }); state.rep.data = null; rerender(); }
+function repPickerHtml(R, dates){
+  const sel = repSel();
+  const groups = repSectionGroups().map(([g, ks]) => `<div class="rp-grp"><button type="button" class="rp-gh" onclick="repGroupToggle(${esc(JSON.stringify(g))})">${esc(g)}</button>${ks.map(k => `<label class="rp-chk ${sel.includes(k) ? 'on' : ''}"><input type="checkbox" ${sel.includes(k) ? 'checked' : ''} onchange="repToggle('${k}', this.checked)"> ${esc(RS[k].label)} <span class="faint">${(state.data[k] || []).length}</span></label>`).join('')}</div>`).join('');
+  const linkOpts = PARENT_TYPES.filter(([pc]) => pc !== 'meetings').map(([pc, pl]) => { const L = (state.data[pc] || []); return L.length ? `<optgroup label="${esc(pl)}">${L.map(r => `<option value="${pc}:${r.id}" ${R.linkTo === pc + ':' + r.id ? 'selected' : ''}>${esc(WD.linkName(state.data, pc + ':' + r.id) || '(untitled)')}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const statuses = [...new Set(sel.flatMap(k => (state.data[k] || []).map(r => RS[k].status(r)).filter(Boolean)))].sort();
+  return `<div class="fg"><div class="full"><label class="f">Include <span class="faint" style="font-weight:400">— tick one section for a report of only that (e.g. only meetings); tap a group name to tick or untick the whole group</span></label>
+      <div class="rp-picker">${groups}</div>
+      <div class="faint" style="font-size:12.5px;margin-top:6px">${sel.length ? sel.length + ' selected: ' + esc(sel.map(k => RS[k].label).join(', ')) : 'Nothing selected yet.'} ${sel.length ? `<button type="button" class="linkbtn" onclick="state.rep.sections=[];state.rep.data=null;rerender()">Clear</button>` : ''}</div></div>
+    ${dates}
+    <div><label class="f" for="r_link">Only items linked to</label><select class="inp" id="r_link" onchange="state.rep.linkTo=this.value"><option value="">Anything</option>${linkOpts}</select></div>
+    <div><label class="f" for="r_status">Status</label><select class="inp" id="r_status" onchange="state.rep.status=this.value"><option value="">Any</option>${statuses.map(x => `<option ${R.status === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    <div class="full"><label class="f" for="r_q">Containing the words (optional)</label><input class="inp" id="r_q" value="${esc(R.q || '')}" placeholder="e.g. IQAC, BoS, NAAC" oninput="state.rep.q=this.value"></div>
+    <div class="full" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" onclick="state.rep.from='';state.rep.to='';rerender()">All dates</button>${repQuickRanges().map(([l, f, t]) => `<button class="btn ghost sm" onclick="state.rep.from='${f}';state.rep.to='${t}';rerender()">${l}</button>`).join('')}</div></div>`;
+}
+/* a record belongs to the chosen responsibility / committee / office / class / event / project / course */
+function repLinked(k, r, lk){
+  if(!lk) return true;
+  const [pc, id] = lk.split(':');
+  if(r.link === lk) return true;
+  if(pc === 'committees' && r.committeeId === id) return true;
+  if(pc === 'classGroups' && r.classId === id) return true;
+  if(pc === 'courses' && (r.courseId === id || (r.courseIds || []).includes(id))) return true;
+  if(pc === 'projects' && (r.projectIds || []).includes(id)) return true;
+  if(k === pc && r.id === id) return true;
+  // one step further: an action item made from a meeting belongs to that meeting's committee / responsibility
+  if(String(r.link || '').startsWith('meetings:')){ const m = WD.byId(state.data, 'meetings', r.link.slice(9)); if(m && (m.link === lk || (pc === 'committees' && m.committeeId === id))) return true; }
+  return false;
+}
 function repQuickRanges(){
   const t = today(), y = +t.slice(0, 4), cs = currentSemester(), out = [];
   if(cs) out.push(['This semester', cs.start, cs.end < t ? cs.end : t]);
@@ -4951,6 +5403,9 @@ function generateReport(){
     const sections = {};
     PERIOD_ORDER.forEach(([, keys]) => keys.forEach(k => sections[k] = sectionRows(k, R.from, R.to)));
     R.data = { kind:'period', from:R.from, to:R.to, stamp, profile:p, sections, teaching: teachingSummary(R.from, R.to) };
+  } else if(R.type === 'perf'){
+    const A = perfAnalysis(R.courseId); if(!A) return toast('Choose a course with a student list', true);
+    R.data = { kind:'perf', stamp, profile:p, from:'', to:'', label: 'Student Performance & Remedial — ' + courseName(A.c.id, true), A };
   } else if(R.type === 'course'){
     const c = WD.byId(state.data, 'courses', R.courseId); if(!c) return toast('Choose a course', true);
     const code = (c.code || '').toLowerCase();
@@ -4961,7 +5416,13 @@ function generateReport(){
   } else if(R.type === 'appraisal'){
     R.data = buildAppraisal(R.from, R.to, stamp, p);
   } else {
-    R.data = { kind:'section', from:R.from, to:R.to, stamp, profile:p, key:R.section, label: RS[R.section].label, rows: sectionRows(R.section, R.from, R.to) };
+    const keys = repSel().filter(k => RS[k]); if(!keys.length) return toast('Tick at least one section to include.', true);
+    const q = String(R.q || '').trim().toLowerCase();
+    const sections = {};
+    keys.forEach(k => { sections[k] = sectionRows(k, R.from, R.to, r => repLinked(k, r, R.linkTo) && (!R.status || RS[k].status(r) === R.status)).filter(x => !q || [x.title, x.status, x.detail].join(' ').toLowerCase().includes(q)); });
+    const filt = [R.linkTo ? 'linked to ' + WD.linkName(state.data, R.linkTo) : '', R.status ? 'status ' + R.status : '', q ? '“' + R.q.trim() + '”' : ''].filter(Boolean).join(' · ');
+    const label = keys.length === 1 ? RS[keys[0]].label : keys.length === 2 ? keys.map(k => RS[k].label).join(' & ') : 'Selected Activities';
+    R.data = { kind:'section', from:R.from, to:R.to, stamp, profile:p, keys, key: keys[0], label, filters: filt, sections, rows: keys.length === 1 ? sections[keys[0]] : [].concat(...keys.map(k => sections[k])) };
   }
   rerender();
   setTimeout(() => { const el = $('#reportPrintArea'); if(el) el.scrollIntoView({ behavior:'smooth' }); }, 80);
@@ -5062,7 +5523,30 @@ function buildAppraisal(from, to, stamp, p){
   ];
   return { kind: 'appraisal', from, to, stamp, profile: p, parts, summary, teaching };
 }
+function perfReportHtml(d){
+  const A = d.A, R = state.rep, rows = R.perfAll ? A.rows : A.rows.filter(r => r.notes.length);
+  const bands = PERF_BANDS.map(b => [b, A.rows.filter(r => r.band === b).length]);
+  const sum = `<h3 class="report-section-title">Summary</h3><div class="report-tw"><table class="report-table"><tbody>
+    <tr><td>Course</td><td><b>${esc(courseName(A.c.id))}</b></td><td>Class</td><td><b>${esc(A.cg.name || A.c.classLabel || '')}</b></td></tr>
+    <tr><td>Students</td><td><b>${A.rows.length}</b></td><td>Class average</td><td><b>${A.avg === null ? '—' : A.avg + '%'}</b></td></tr>
+    <tr><td>Assessments</td><td colspan="3">${esc(A.as.map(a => a.title + ' (/' + a.max + ')').join(', '))}</td></tr>
+    <tr><td>Performance bands</td><td colspan="3">${bands.map(([b, n]) => `${b}: <b>${n}</b>`).join(' · ')}</td></tr>
+    <tr><td>Remarks recorded</td><td><b>${A.rows.filter(r => r.notes.length).length}</b></td><td>Responses received</td><td><b>${A.rows.filter(r => r.note && String(r.note.response || '').trim()).length}</b></td></tr>
+    <tr><td>Messages sent</td><td><b>${A.rows.reduce((x, r) => x + r.notes.reduce((y, n) => y + (n.comms || []).length, 0), 0)}</b></td><td>Resolved / improving</td><td><b>${A.rows.filter(r => r.note && ['Resolved','Improving'].includes(r.note.status)).length}</b></td></tr></tbody></table></div>`;
+  const marks = `<h3 class="report-section-title">Marks and analysis</h3><div class="report-tw"><table class="report-table"><thead><tr><th>#</th><th>Reg. no.</th><th>Student</th>${A.as.map(a => `<th>${esc(a.title)}</th>`).join('')}<th>Overall %</th><th>Att. %</th><th>Performance</th></tr></thead><tbody>${A.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.s.regNo || '')}</td><td>${esc(r.s.name)}</td>${r.items.map(x => `<td>${esc(x.v === '' ? '—' : x.v)}</td>`).join('')}<td>${r.pct === null ? '—' : r.pct}</td><td>${r.att === null ? '—' : r.att}</td><td>${esc(r.band || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  const now = r => r.pct === null ? '' : r.pct + '%';
+  const det = rows.length ? rows.map(r => r.notes.length ? r.notes.map(n => `<div class="report-entry"><div class="re-h"><b>${esc(r.s.name)}</b> ${esc(r.s.regNo || '')} · ${fdate(n.date)} · ${esc(n.band || '')}${n.pct ? ' ' + esc(n.pct) + '%' : ''} → now ${now(r) || '—'} · <i>${esc(n.status)}</i></div>
+      <div><b>Remark:</b> ${esc(n.remark || '')}</div>
+      ${(n.remedial || []).length ? `<div><b>Remedial measures:</b> ${n.remedial.map(m => esc(m.text) + (m.done ? ' ✓' : m.due ? ' (by ' + fdate(m.due, 'short') + ')' : '')).join('; ')}</div>` : ''}
+      <div><b>Student response:</b> ${n.response ? esc(n.response) : '<i>not yet</i>'}${n.parentInformed ? ` · Parent informed: ${esc(n.parentInformed)}` : ''}</div>
+      ${n.outcome ? `<div><b>Outcome:</b> ${esc(n.outcome)}</div>` : ''}
+      ${R.perfMsgs !== false && (n.comms || []).length ? `<div><b>Communication:</b><ul style="margin:2px 0 0 18px;padding:0">${n.comms.map(m => `<li>${m.date ? fdate(m.date, 'short') + ' · ' : ''}${esc(m.mode || '')} — ${esc(m.summary || '')}${m.done ? ' (replied)' : ''}</li>`).join('')}</ul></div>` : ''}</div>`).join('')
+    : `<div class="report-entry"><div class="re-h"><b>${esc(r.s.name)}</b> ${esc(r.s.regNo || '')} · ${esc(r.band || '—')} ${now(r)}</div><div><b>Analysis:</b> ${esc(r.remark)}</div><div class="faint">No remark recorded yet.</div></div>`).join('') : '<p class="report-empty">No remarks recorded yet.</p>';
+  const coSec = A.CO ? `<h3 class="report-section-title">Course outcome (CO) attainment — target ${A.CO.target}%</h3>${coTableHtml(A.CO, 'report-table')}` : '';
+  return `<div class="report-doc">${repHead('Student Performance & Remedial Report', d)}${sum}${marks}${coSec}<h3 class="report-section-title">Remarks, remedial measures, responses and communication</h3>${det}${repEnd()}</div>`;
+}
 function renderReport(d){
+  if(d.kind === 'perf') return perfReportHtml(d);
   if(d.kind === 'appraisal'){
     const keep = state.rep.includeEmpty; state.rep.includeEmpty = false;
     const body = `<h3 class="report-section-title">Summary</h3><div class="report-tw"><table class="report-table"><tbody>${d.summary.filter((_, i) => i % 2 === 0).map((r, i) => { const rt = d.summary[i * 2 + 1]; return `<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${rt ? esc(rt[0]) : ''}</td><td><b>${rt ? esc(rt[1]) : ''}</b></td></tr>`; }).join('')}</tbody></table></div>` +
@@ -5087,11 +5571,16 @@ function renderReport(d){
     state.rep.includeEmpty = keepEmpty;
     return `<div class="report-doc">${repHead('Course Report', d)}${body}${repEnd()}</div>`;
   }
-  return `<div class="report-doc">${repHead(d.label + ' Report', d)}${d.rows.length ? repTable(d.rows) : `<p class="report-empty">Nothing recorded${d.from || d.to ? ' in this period' : ''}.</p>`}<div class="report-meta" style="margin-top:8px">${d.rows.length} entr${d.rows.length === 1 ? 'y' : 'ies'}</div>${repEnd()}</div>`;
+  const keys = d.keys || [d.key], fl = d.filters ? `<p class="report-meta">Filtered: ${esc(d.filters)}</p>` : '';
+  if(keys.length > 1){
+    const sum = `<h3 class="report-section-title">Summary</h3><div class="report-tw"><table class="report-table"><tbody>${keys.map(k => `<tr><td>${esc(RS[k].label)}</td><td><b>${d.sections[k].length}</b></td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${d.rows.length}</b></td></tr></tbody></table></div>`;
+    return `<div class="report-doc">${repHead(d.label + ' Report', d)}${fl}${sum}${keys.map(k => `<h3 class="report-section-title">${esc(RS[k].label)} <span class="report-count">${d.sections[k].length}</span></h3>${d.sections[k].length ? repTable(d.sections[k]) : '<p class="report-empty">No entries.</p>'}`).join('')}${repEnd()}</div>`;
+  }
+  return `<div class="report-doc">${repHead(d.label + ' Report', d)}${fl}${d.rows.length ? repTable(d.rows) : `<p class="report-empty">Nothing recorded${d.from || d.to ? ' in this period' : ''}.</p>`}<div class="report-meta" style="margin-top:8px">${d.rows.length} entr${d.rows.length === 1 ? 'y' : 'ies'}</div>${repEnd()}</div>`;
 }
 
 /* ---------- output ---------- */
-function repSubject(d){ if(d.kind === 'appraisal') return 'Self-Appraisal'; return d.kind === 'course' ? (d.course.code || d.course.title) : d.kind === 'section' ? d.label : 'Activity Report'; }
+function repSubject(d){ if(d.kind === 'appraisal') return 'Self-Appraisal'; if(d.kind === 'perf') return 'Performance ' + (d.A.c.code || d.A.c.title); return d.kind === 'course' ? (d.course.code || d.course.title) : d.kind === 'section' ? d.label : 'Activity Report'; }
 function repStamp(){
   const p = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date());
   const g = t => (p.find(x => x.type === t) || {}).value; return `${g('day')}-${g('month')}-${g('year')}-${g('hour')}${g('minute')}`;
@@ -5108,13 +5597,18 @@ function repFlat(d){
     d.parts.forEach(part => part.blocks.forEach(b => { if(b.rows) push(part.title.slice(0, 2) + ' ' + b.label, b.rows); }));
     return out;
   }
+  if(d.kind === 'perf'){
+    d.A.rows.forEach(r => { const n = r.note; const o = { Section: 'Performance', 'Reg. no.': r.s.regNo || '', Student: r.s.name }; d.A.as.forEach(a => o[a.title] = (r.items.find(x => x.a.id === a.id) || {}).v ?? ''); Object.assign(o, { 'Overall %': r.pct ?? '', 'Attendance %': r.att ?? '', Performance: r.band, Remark: n ? n.remark : r.remark, 'Remedial measures': n ? (n.remedial || []).map(m => m.text + (m.done ? ' (done)' : '')).join('; ') : '', 'Student response': n ? n.response || '' : '', Status: n ? n.status : '', 'Messages sent': r.notes.reduce((y, x) => y + (x.comms || []).length, 0), Outcome: n ? n.outcome || '' : '' }); out.push(o); });
+    return out;
+  }
   if(d.kind === 'period'){
     d.teaching.rows.forEach(r => out.push({ Section: 'Teaching summary', Title: r.name, Status: r.kind, Details: `${r.classes} classes, ${+r.hours.toFixed(2)} h, coverage ${r.coverage === null ? '—' : r.coverage + '%'}, attendance ${r.attendance === null ? '—' : r.attendance + '%'}` }));
     PERIOD_ORDER.forEach(([, ks]) => ks.forEach(k => { if(!(k === 'diary' && state.rep.fullDiary === false)) push(RS[k].label, d.sections[k]); }));
   } else if(d.kind === 'course'){
     d.coverage.units.forEach(u => out.push({ Section: 'Syllabus coverage', Title: u.title, Details: `${+u.done.toFixed(2)} of ${u.hours} h` }));
     push('Work diary', d.diary); push('Extra classes', d.extra); push('Evaluations', d.evals);
-  } else push(d.label, d.rows);
+  } else if(d.keys && d.keys.length > 1) d.keys.forEach(k => push(RS[k].label, d.sections[k]));
+  else push(d.label, d.rows);
   return out;
 }
 function downloadReportText(){
@@ -5433,25 +5927,80 @@ VIEWS.assessments = () => {
     return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<span class="faint">${studs.length} students</span>` : `<button class="linkbtn" onclick="editRecord('courses','${c.id}')">Choose student list</button>`}</span></h3>
       ${as.length ? `<div class="tl">${as.map(a => { const m = a.marks || {}; const vals = studs.map(s => m[s.id]).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
         return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button></div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Consolidated marks</button>` : ''}</div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Consolidated marks</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
   }).join('');
   return pageHead('Marks', 'CIA and internal assessment marks per course — students below the pass mark are flagged for follow-up') +
     (noList.length ? `<div class="note">To enter marks, each course needs a <b>student list</b>: open the course and choose the class under “Student list for marks”. Classes and students are set up under Students → Class teacher (add a class even if you only teach it a subject).</div>` : '') +
     (courses.length ? `<div class="grid g2">${cards}</div>` : `<div class="card empty"><b>No courses in this semester</b>Add courses under Teaching → Courses.</div>`);
 };
+/* ---- course outcomes & assessment parts ---- */
+function courseCOs(c){
+  if(!c || !c.cos) return [];
+  return String(c.cos).split(/\n+/).map(x => x.trim()).filter(Boolean).map((x, i) => { const m = x.match(/^\s*(CO\s*\d+)\s*[:.\-–)]?\s*(.*)$/i); return m ? { code: m[1].toUpperCase().replace(/\s+/g, ''), text: m[2].trim() } : { code: 'CO' + (i + 1), text: x }; });
+}
+function coOptions(courseId){
+  const c = courseId ? WD.byId(state.data, 'courses', courseId) : null, L = courseCOs(c), seen = new Set(L.map(x => x.code));
+  for(let i = 1; i <= 8; i++) if(!seen.has('CO' + i)) L.push({ code: 'CO' + i, text: '' });
+  return L;
+}
+function compRow(m){ return `<div class="cp-row" data-cid="${esc(m.id || ('p' + Math.random().toString(36).slice(2, 8)))}"><input class="inp" placeholder="Part / question (Part A, Q1 …)" value="${esc(m.name || '')}"><input class="inp" type="number" min="0" step="any" placeholder="Max" value="${esc(m.max || '')}" oninput="compSum()"><input class="inp" list="coList" placeholder="CO1" value="${esc(m.co || '')}" title="Course outcome this part tests"><button type="button" class="iconbtn" onclick="this.parentNode.remove();compSum()" title="Remove">✕</button></div>`; }
+function compSum(){
+  const rows = $$('.cp-row'), t = rows.reduce((x, r) => x + (+$$('input', r)[1].value || 0), 0), el = $('#cpSum'), f = $('#recForm');
+  if(el) el.textContent = rows.length ? `Parts total ${Math.round(t * 100) / 100} — used as the maximum marks` : '';
+  if(f && f.elements.max && rows.length && t > 0) f.elements.max.value = Math.round(t * 100) / 100;
+}
+function compQuick(k){
+  if($('#cpQuick')) return $('#cpQuick input').focus();
+  $(`#cp_${k}`).insertAdjacentHTML('afterend', `<div id="cpQuick" class="imp-box" style="margin-top:6px"><div class="faint" style="font-size:12.5px;margin-bottom:6px">Type the parts separated by “;” — name, marks and CO. Example: <code>Part A 10 CO1; Part B 20 CO2; Part C 20 CO3</code> or <code>Q1-Q5 10 CO1</code> for five questions of 10 each.</div><div style="display:flex;gap:6px"><input class="inp" placeholder="Part A 10 CO1; Part B 20 CO2; Part C 20 CO3" onkeydown="if(event.key==='Enter'){event.preventDefault();compQuickApply('${k}')}"><button type="button" class="btn sm" onclick="compQuickApply('${k}')">Add</button><button type="button" class="btn ghost sm" onclick="$('#cpQuick').remove()">✕</button></div></div>`);
+  $('#cpQuick input').focus();
+}
+function compQuickApply(k){
+  const txt = $('#cpQuick input').value, L = $(`#cp_${k}`); let n = 0;
+  txt.split(/[;\n]+/).map(x => x.trim()).filter(Boolean).forEach(p => {
+    const co = (p.match(/\bCO\s*\d+\b/i) || [''])[0].toUpperCase().replace(/\s+/g, ''); let rest = p.replace(/\bCO\s*\d+\b/i, '').trim();
+    const mm = rest.match(/(\d+(?:\.\d+)?)\s*(?:marks?)?\s*$/i); if(!mm) return; const max = mm[1]; rest = rest.slice(0, mm.index).trim().replace(/[,:×x*-]+$/, '').trim();
+    const rg = rest.match(/^([A-Za-z]+)\s*(\d+)\s*-\s*(?:[A-Za-z]+)?\s*(\d+)$/);
+    if(rg && +rg[3] > +rg[2] && +rg[3] - +rg[2] < 30){ for(let i = +rg[2]; i <= +rg[3]; i++){ L.insertAdjacentHTML('beforeend', compRow({ name: rg[1] + i, max, co })); n++; } }
+    else { L.insertAdjacentHTML('beforeend', compRow({ name: rest || 'Part ' + (L.children.length + 1), max, co })); n++; }
+  });
+  if(!n) return toast('Could not read that — write each part as: name marks CO, e.g. “Part A 10 CO1”.', true);
+  $('#cpQuick').remove(); compSum(); toast(`${n} part${n > 1 ? 's' : ''} added`);
+}
+const isMark = v => v !== undefined && v !== null && v !== '' && v !== 'AB' && !isNaN(+v);
+
+/* ---- marks entry (total, or part-wise when the assessment has parts) ---- */
 function openMarks(id){
   const a = WD.byId(state.data, 'assessments', id); if(!a) return;
-  const studs = marksStudents(a), m = a.marks || {};
+  const studs = marksStudents(a), m = a.marks || {}, cm = a.cmarks || {}, P = (a.components || []).filter(c => +c.max > 0);
   if(!studs.length){ toast('This course has no student list yet — open the course and choose “Student list for marks”.', true); return; }
+  const pass = a.pass === '' || a.pass == null ? 'null' : +a.pass;
+  const nav = n => `onkeydown="if(event.key==='Enter'){event.preventDefault();const x=document.querySelector('[data-n=&quot;${n + 1}&quot;]');if(x){x.focus();x.select()}else document.getElementById('saveMarksBtn').focus()}"`;
+  const head = P.length ? P.map(c => `<th style="text-align:center">${esc(c.name)}<span class="co">/ ${esc(c.max)}${c.co ? ' · ' + esc(c.co) : ''}</span></th>`).join('') + '<th style="text-align:center">Total<span class="co">/ ' + esc(a.max) + '</span></th>' : '<th style="width:110px">Marks</th>';
+  const row = (s, i) => P.length
+    ? P.map((c, j) => { const n = i * P.length + j, v = (cm[s.id] || {})[c.id]; return `<td style="text-align:center"><input class="inp mkc" data-id="${s.id}" data-c="${esc(c.id)}" data-max="${+c.max}" data-n="${n}" value="${esc(v === undefined ? '' : v)}" inputmode="decimal" oninput="compMark(this, ${pass})" ${nav(n)}></td>`; }).join('') + `<td style="text-align:center"><input class="inp mk" readonly tabindex="-1" data-id="${s.id}" data-orig="${esc(m[s.id] === undefined ? '' : m[s.id])}" value="${esc(m[s.id] === undefined ? '' : m[s.id])}"></td>`
+    : `<td><input class="inp mk" data-id="${s.id}" data-n="${i}" value="${esc(m[s.id] === undefined ? '' : m[s.id])}" inputmode="decimal" oninput="markCheck(this, ${+a.max}, ${pass})" ${nav(i)}></td>`;
   openModal(`<div class="mh"><h2>${esc(courseName(a.courseId, true))} · ${esc(a.title)} <span class="faint" style="font-weight:500;font-size:14px">out of ${esc(a.max)}${a.pass ? ', pass ' + esc(a.pass) : ''}</span></h2><button class="iconbtn" onclick="closeModal()">✕</button></div>
-    <div class="mb"><div class="faint" style="font-size:12.5px;margin-bottom:8px">Type a mark and press Enter to move to the next student. Leave blank if absent / not yet evaluated, or type AB.</div>
-    <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th><th style="width:110px">Marks</th></tr></thead><tbody>
-    ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td><td><input class="inp mk" data-id="${s.id}" data-i="${i}" value="${esc(m[s.id] === undefined ? '' : m[s.id])}" inputmode="decimal" oninput="markCheck(this, ${+a.max}, ${a.pass === '' || a.pass == null ? 'null' : +a.pass})" onkeydown="if(event.key==='Enter'){event.preventDefault();const n=document.querySelector('.mk[data-i=&quot;${i + 1}&quot;]');if(n){n.focus();n.select()}else document.getElementById('saveMarksBtn').focus()}"></td></tr>`).join('')}
+    <div class="mb"><div class="faint" style="font-size:12.5px;margin-bottom:8px">${P.length ? 'Enter marks part by part — Enter moves to the next box and the total is added for you. Type AB in any part for an absentee.' : 'Type a mark and press Enter to move to the next student. Leave blank if absent / not yet evaluated, or type AB.'} <button class="linkbtn" onclick="marksImportBox('${a.id}')">⬆ Import from Excel / paste</button>${P.length ? '' : ` · <button class="linkbtn" onclick="closeModal();editRecord('assessments','${a.id}')">Split into parts with COs</button>`}</div>
+    <div id="impArea"></div>
+    <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th>${head}</tr></thead><tbody>
+    ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${row(s, i)}</tr>`).join('')}
     </tbody></table></div><div id="marksStats" class="faint" style="font-size:13px;margin-top:8px"></div></div>
-    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')">⬇ Excel</button></div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`);
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button></div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`);
+  if(P.length) $$('.mkc').forEach(i => compMark(i, a.pass === '' || a.pass == null ? null : +a.pass, true));
   $$('.mk').forEach(i => markCheck(i, +a.max, a.pass === '' || a.pass == null ? null : +a.pass));
-  const f = $('.mk'); if(f && window.innerWidth > 700) f.focus();
+  const f = $('[data-n="0"]'); if(f && window.innerWidth > 700) f.focus();
 }
+function compMark(inp, pass, quiet){
+  const v = inp.value.trim(), mx = +inp.dataset.max; inp.classList.remove('bad');
+  if(v && !/^ab$/i.test(v) && (isNaN(+v) || +v < 0 || +v > mx)) inp.classList.add('bad');
+  if(quiet) return;
+  const sid = inp.dataset.id, parts = $$(`.mkc[data-id="${sid}"]`), tot = $(`.mk[data-id="${sid}"]`), vals = parts.map(p => p.value.trim());
+  if(vals.some(x => /^ab$/i.test(x))) tot.value = 'AB';
+  else if(vals.some(x => x !== '')) tot.value = String(Math.round(vals.filter(x => x !== '' && !isNaN(+x)).reduce((x, y) => x + +y, 0) * 100) / 100);
+  else tot.value = tot.dataset.orig || '';
+  const a = WD.byId(state.data, 'assessments', modalAssessment()); markCheck(tot, a ? +a.max : 1e9, pass);
+}
+function modalAssessment(){ const b = $('#saveMarksBtn'); const m = b && (b.getAttribute('onclick') || '').match(/saveMarks\('([^']+)'/); return m ? m[1] : ''; }
 function markCheck(inp, max, pass){
   const v = inp.value.trim(); inp.classList.remove('bad', 'low');
   if(v && !/^ab$/i.test(v) && (isNaN(+v) || +v < 0 || +v > max)) inp.classList.add('bad');
@@ -5461,9 +6010,11 @@ function markCheck(inp, max, pass){
 }
 const saveMarks = guard(async (id, flag) => {
   const a = WD.byId(state.data, 'assessments', id); if(!a) return;
-  if($$('.mk.bad').length) return toast(`Some marks are not valid (more than ${a.max} or not a number) — they are outlined in red.`, true);
+  if($$('.mk.bad, .mkc.bad').length) return toast(`Some marks are not valid (more than the maximum or not a number) — they are outlined in red.`, true);
   const marks = {}; $$('.mk').forEach(i => { const v = i.value.trim(); if(v !== '') marks[i.dataset.id] = /^ab$/i.test(v) ? 'AB' : v; });
-  await store.upsert('assessments', Object.assign({}, a, { marks }));
+  const upd = { marks };
+  if($$('.mkc').length){ const cm = {}; $$('.mkc').forEach(i => { const v = i.value.trim(); if(v === '') return; (cm[i.dataset.id] = cm[i.dataset.id] || {})[i.dataset.c] = /^ab$/i.test(v) ? 'AB' : v; }); upd.cmarks = cm; }
+  await store.upsert('assessments', Object.assign({}, a, upd));
   let n = 0;
   if(flag && a.pass !== '' && a.pass != null){
     for(const sid of Object.keys(marks)){ if(marks[sid] !== 'AB' && +marks[sid] < +a.pass){ const s = WD.byId(state.data, 'students', sid); if(s && s.watch !== 'Yes'){ await store.upsert('students', Object.assign({}, s, { watch: 'Yes', concern: s.concern || 'Academic performance' })); n++; } } }
@@ -5471,9 +6022,218 @@ const saveMarks = guard(async (id, flag) => {
   closeModal(); toast('Marks saved' + (flag ? ` · ${n} student${n === 1 ? '' : 's'} added to the follow-up list` : ''));
 });
 function exportMarks(id){
-  const a = WD.byId(state.data, 'assessments', id); const rows = marksStudents(a).map(s => ({ 'Reg. no.': s.regNo || '', Student: s.name, [a.title + ' (/' + a.max + ')']: (a.marks || {})[s.id] ?? '' }));
+  const a = WD.byId(state.data, 'assessments', id), P = (a.components || []).filter(c => +c.max > 0), cm = a.cmarks || {};
+  const rows = marksStudents(a).map(s => { const o = { 'Reg. no.': s.regNo || '', Student: s.name }; if(P.length){ P.forEach(c => o[`${c.name} (/${c.max}${c.co ? ' ' + c.co : ''})`] = (cm[s.id] || {})[c.id] ?? ''); o[`Total (/${a.max})`] = (a.marks || {})[s.id] ?? ''; } else o[a.title + ' (/' + a.max + ')'] = (a.marks || {})[s.id] ?? ''; return o; });
   if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Marks'); XLSX.writeFile(wb, `${courseName(a.courseId, true)}-${a.title}.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+
+/* ---- import marks from an Excel / CSV file or pasted cells ---- */
+function marksImportBox(id){
+  const a = WD.byId(state.data, 'assessments', id), P = (a.components || []).filter(c => +c.max > 0), el = $('#impArea'); if(!el) return;
+  if(el.innerHTML){ el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="imp-box"><div style="font-size:13px;margin-bottom:6px"><b>Import marks</b> — the sheet needs a <b>Reg. no.</b> (or Student name) column and ${P.length ? `a column for each part: <b>${P.map(c => esc(c.name)).join(', ')}</b>` : `a <b>Marks</b> / <b>Total</b> / “${esc(a.title)}” column`}. Header spellings are matched loosely; “⬇ Excel / template” gives a ready sheet.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label class="btn ghost sm" style="cursor:pointer">Choose .xlsx / .csv file<input type="file" hidden accept=".xlsx,.xls,.csv,.ods" onchange="marksImportFile('${a.id}', this.files[0])"></label><span class="faint" style="font-size:12.5px">or copy the cells (with the header row) from Excel / Google Sheets and paste below</span></div>
+    <textarea class="inp" id="impPaste" style="margin-top:6px" placeholder="Reg. no.&#9;Name&#9;${P.length ? P.map(c => esc(c.name)).join('&#9;') : 'Marks'}"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><button class="btn sm" onclick="marksImportPaste('${a.id}')">Fill from pasted cells</button><span id="impMsg" style="font-size:12.5px"></span></div></div>`;
+}
+async function marksImportFile(id, file){
+  if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]]; applyMarksGrid(id, XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false })); }
+  catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+function marksImportPaste(id){
+  const t = ($('#impPaste') || {}).value || ''; if(!t.trim()) return toast('Paste the cells first.', true);
+  const lines = t.replace(/\r/g, '').split('\n').filter(x => x.trim()); const sep = lines.some(l => l.includes('\t')) ? '\t' : ',';
+  applyMarksGrid(id, lines.map(l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''))));
+}
+function applyMarksGrid(id, grid){
+  const a = WD.byId(state.data, 'assessments', id), P = (a.components || []).filter(c => +c.max > 0), studs = marksStudents(a), msg = $('#impMsg');
+  const norm = x => String(x || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, '');
+  const hi = grid.slice(0, 15).findIndex(r => r.some(c => /reg|roll|register|usn|enrol|student|name/i.test(String(c))));
+  if(hi < 0){ const m = 'No header row found — the first row should have column names such as Reg. no., Name and the marks columns.'; if(msg) msg.innerHTML = `<span style="color:var(--bad)">${m}</span>`; return toast(m, true); }
+  const H = grid[hi].map(String), find = re => H.findIndex(h => re.test(h));
+  const regC = find(/reg|roll|register|usn|enrol/i), nameC = H.findIndex((h, i) => i !== regC && /name|student/i.test(h));
+  let map;
+  if(P.length){ map = P.map(c => ({ c, col: H.findIndex(h => norm(h) === norm(c.name) || norm(h).replace(/co\d+$/, '') === norm(c.name)) })); if(!map.some(x => x.col >= 0)){ const m = `None of the columns matched the parts (${P.map(c => c.name).join(', ')}). Rename the sheet headers or use “⬇ Excel / template”.`; if(msg) msg.innerHTML = `<span style="color:var(--bad)">${esc(m)}</span>`; return toast(m, true); } }
+  else { let col = H.findIndex(h => norm(h) === norm(a.title)); if(col < 0) col = find(/total|marks|score|obtained/i); if(col < 0){ const other = H.map((h, i) => i).filter(i => i !== regC && i !== nameC && grid.slice(hi + 1).some(r => r[i] !== '' && !isNaN(+r[i]))); if(other.length === 1) col = other[0]; } if(col < 0){ const m = 'No marks column found — name it Marks, Total or the assessment title.'; if(msg) msg.innerHTML = `<span style="color:var(--bad)">${m}</span>`; return toast(m, true); } map = [{ c: null, col }]; }
+  const keyR = x => String(x || '').toUpperCase().replace(/\s+/g, ''), keyN = x => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+  let ok = 0; const miss = [];
+  grid.slice(hi + 1).forEach(r => {
+    if(!r.some(x => String(x).trim())) return;
+    const s = (regC >= 0 && r[regC] !== '' && studs.find(x => keyR(x.regNo) && keyR(x.regNo) === keyR(r[regC]))) || (nameC >= 0 && studs.find(x => keyN(x.name) === keyN(r[nameC])));
+    if(!s){ miss.push(String((regC >= 0 ? r[regC] : '') || (nameC >= 0 ? r[nameC] : '') || '?')); return; }
+    map.forEach(({ c, col }) => { if(col < 0) return; const v = String(r[col] ?? '').trim(); const inp = c ? $(`.mkc[data-id="${s.id}"][data-c="${c.id}"]`) : $(`.mk[data-id="${s.id}"]`); if(inp){ inp.value = /^(ab|a|absent)$/i.test(v) ? 'AB' : v; inp.dispatchEvent(new Event('input')); } });
+    ok++;
+  });
+  const skipped = P.length ? map.filter(x => x.col < 0).map(x => x.c.name) : [];
+  const out = `Filled ${ok} student${ok === 1 ? '' : 's'}${miss.length ? ` · ${miss.length} row${miss.length > 1 ? 's' : ''} not matched to the class list (${esc(miss.slice(0, 5).join(', '))}${miss.length > 5 ? ' …' : ''})` : ''}${skipped.length ? ` · no column for ${esc(skipped.join(', '))}` : ''}. Check the red / amber boxes and press Save.`;
+  if(msg) msg.innerHTML = out; toast(`Filled ${ok} student${ok === 1 ? '' : 's'} from the sheet — check and Save`);
+}
+
+/* ---- CO-wise marks and attainment ---- */
+function coAnalysis(courseId){
+  const c = WD.byId(state.data, 'courses', courseId); if(!c) return null;
+  const as = state.data.assessments.filter(a => a.courseId === courseId && (a.components || []).some(p => p.co && +p.max > 0)).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
+  if(!as.length) return null;
+  const defs = courseCOs(c), used = [...new Set(as.flatMap(a => a.components.filter(p => p.co && +p.max > 0).map(p => p.co)))];
+  const cos = [...defs.filter(d => used.includes(d.code)), ...used.filter(u => !defs.some(d => d.code === u)).sort().map(code => ({ code, text: '' }))];
+  const target = +c.coTarget > 0 ? +c.coTarget : 60;
+  const studs = c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name))) : [];
+  const src = {}; cos.forEach(k => src[k.code] = []);
+  as.forEach(a => a.components.forEach(p => { if(p.co && +p.max > 0 && src[p.co]) src[p.co].push({ a, p }); }));
+  const stu = {}, raw = {};
+  studs.forEach(s => { stu[s.id] = {}; raw[s.id] = {}; cos.forEach(k => { let got = 0, max = 0; src[k.code].forEach(({ a, p }) => { const v = ((a.cmarks || {})[s.id] || {})[p.id]; if(isMark(v)){ got += +v; max += +p.max; } else if(v === 'AB'){ max += +p.max; } }); if(max){ stu[s.id][k.code] = Math.round(got / max * 1000) / 10; raw[s.id][k.code] = [Math.round(got * 100) / 100, max]; } }); });
+  const sum = cos.map(k => { const ps = studs.map(s => stu[s.id][k.code]).filter(p => p != null); const att = ps.filter(p => p >= target).length; const ap = ps.length ? Math.round(att / ps.length * 1000) / 10 : null;
+    return { k, max: src[k.code].reduce((x, y) => x + +y.p.max, 0), from: [...new Set(src[k.code].map(y => y.a.id))].map(id => { const L = src[k.code].filter(y => y.a.id === id); return `${L[0].a.title}: ${L.map(y => y.p.name).join(', ')}`; }), n: ps.length, avg: ps.length ? Math.round(ps.reduce((x, y) => x + y, 0) / ps.length * 10) / 10 : null, att, ap, level: ap === null ? null : ap >= 70 ? 3 : ap >= 60 ? 2 : ap >= 50 ? 1 : 0 }; });
+  return { c, as, cos, target, studs, stu, raw, sum };
+}
+function coTableHtml(CO, cls){
+  return `<div class="${cls === 'report-table' ? 'report-tw' : 'tw'}"><table class="${cls} co-t"><thead><tr><th>CO</th><th>Statement</th><th>Marks from</th><th>Max</th><th>Class average</th><th>Students ≥ ${CO.target}%</th><th>Attainment</th><th>Level</th></tr></thead><tbody>
+    ${CO.sum.map(x => `<tr style="cursor:default"><td><b>${esc(x.k.code)}</b></td><td>${esc(x.k.text || '')}</td><td style="font-size:12px">${x.from.map(esc).join('<br>')}</td><td>${x.max}</td><td class="${x.avg !== null && x.avg < CO.target ? 'low' : ''}">${x.avg === null ? '—' : x.avg + '%'}</td><td>${x.n ? `${x.att} / ${x.n}` : '—'}</td><td class="${x.ap === null ? '' : x.ap >= 60 ? 'ok' : 'low'}">${x.ap === null ? '—' : x.ap + '%'}</td><td><b>${x.level === null ? '—' : x.level}</b></td></tr>`).join('')}
+  </tbody></table></div><div class="faint" style="font-size:12px;margin-top:4px">Attainment = share of students scoring at least ${CO.target}% of a CO’s marks. Level 3 ≥ 70% of students, 2 ≥ 60%, 1 ≥ 50%, 0 below — change the target in the course (CO target) if your department uses another rule.</div>`;
+}
+function openCOAnalysis(courseId){
+  const CO = coAnalysis(courseId); if(!CO) return toast('No assessment of this course has parts with COs yet — edit an assessment and add its parts.', true);
+  const cell = (s, k) => { const p = CO.stu[s.id][k.code], r = CO.raw[s.id][k.code]; return p == null ? '<td class="faint">—</td>' : `<td class="${p < CO.target ? 'low' : ''}" title="${r[0]} / ${r[1]}">${p}%</td>`; };
+  openModal(`<div class="mh"><h2>${esc(courseName(courseId))} — CO-wise marks</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <h3 style="margin:0 0 6px">CO attainment</h3>${coTableHtml(CO, 't')}
+    <h3 style="margin:16px 0 6px">Students — % of each CO’s marks <span class="faint" style="font-weight:400;font-size:12.5px">(red: below ${CO.target}%; hover for marks)</span></h3>
+    <div class="tw"><table class="t co-t"><thead><tr><th>Reg. no.</th><th>Student</th>${CO.cos.map(k => `<th title="${esc(k.text)}">${esc(k.code)}</th>`).join('')}<th>COs below target</th></tr></thead><tbody>
+    ${CO.studs.map(s => { const low = CO.cos.filter(k => CO.stu[s.id][k.code] != null && CO.stu[s.id][k.code] < CO.target).map(k => k.code); return `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${CO.cos.map(k => cell(s, k)).join('')}<td>${low.length ? esc(low.join(', ')) : '<span class="faint">—</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>
+    <div class="mf"><button class="btn ghost" onclick="exportCO('${courseId}')">⬇ Excel</button><button class="btn ghost" onclick="closeModal();state.filters.perfCourse='${courseId}';go('performance')">Performance & remedial</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+function exportCO(courseId){
+  const CO = coAnalysis(courseId); if(!CO) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(CO.sum.map(x => ({ CO: x.k.code, Statement: x.k.text, 'Marks from': x.from.join('; '), Max: x.max, 'Class average %': x.avg ?? '', [`Students ≥ ${CO.target}%`]: x.att, Students: x.n, 'Attainment %': x.ap ?? '', Level: x.level ?? '' }))), 'CO attainment');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(CO.studs.map(s => { const o = { 'Reg. no.': s.regNo || '', Student: s.name }; CO.cos.forEach(k => { const r = CO.raw[s.id][k.code]; o[k.code + ' marks'] = r ? `${r[0]}/${r[1]}` : ''; o[k.code + ' %'] = CO.stu[s.id][k.code] ?? ''; }); return o; })), 'Students CO-wise');
+  XLSX.writeFile(wb, `${courseName(courseId, true)}-CO-attainment.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+/* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
+const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
+function perfBand(p){ return p === null ? '' : p >= 80 ? 'Excellent' : p >= 65 ? 'Good' : p >= 50 ? 'Average' : p >= 40 ? 'Below average' : 'At risk'; }
+/* per student: % in each assessment, overall (weighted when weights are given), trend, absences, attendance */
+function perfAnalysis(courseId){
+  const c = WD.byId(state.data, 'courses', courseId); if(!c) return null;
+  const as = state.data.assessments.filter(a => a.courseId === courseId && +a.max > 0).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
+  const studs = c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name))) : [];
+  const cg = WD.byId(state.data, 'classGroups', c.classId) || {}, minAtt = +cg.attendanceMin || 75;
+  const wsum = as.reduce((x, a) => x + (+a.weight || 0), 0);
+  const CO = coAnalysis(courseId);
+  const rows = studs.map(s => {
+    const items = as.map(a => { const v = (a.marks || {})[s.id]; const ok = v !== undefined && v !== '' && v !== 'AB' && !isNaN(+v); return { a, v: v === undefined ? '' : v, pct: ok ? Math.round(+v / +a.max * 1000) / 10 : null, absent: v === 'AB', low: ok && a.pass !== '' && a.pass != null && +v < +a.pass }; });
+    const got = items.filter(x => x.pct !== null);
+    let pct = null;
+    if(got.length){ if(wsum){ const w = got.reduce((x, i) => x + (+i.a.weight || 0), 0); pct = w ? Math.round(got.reduce((x, i) => x + i.pct * (+i.a.weight || 0), 0) / w * 10) / 10 : null; } if(pct === null) pct = Math.round(got.reduce((x, i) => x + i.pct, 0) / got.length * 10) / 10; }
+    const trend = got.length >= 2 ? Math.round((got[got.length - 1].pct - got[got.length - 2].pct) * 10) / 10 : null;
+    const att = s.attendance !== '' && s.attendance != null && !isNaN(+s.attendance) ? +s.attendance : null;
+    const notes = state.data.perfNotes.filter(n => n.studentId === s.id && n.courseId === courseId).sort((a, b) => a.date < b.date ? 1 : -1);
+    const r = { s, items, pct, trend, att, attLow: att !== null && att < minAtt, absent: items.filter(x => x.absent).length, lowIn: items.filter(x => x.low).map(x => x.a.title), band: perfBand(pct), note: notes[0] || null, notes };
+    if(CO){ r.co = CO.stu[s.id] || {}; const w = CO.cos.map(k => ({ k, p: r.co[k.code] })).filter(x => x.p != null).sort((x, y) => x.p - y.p); r.weakCO = w.length >= 2 && w[0].p < Math.min(50, CO.target) ? w[0] : null; }
+    r.remark = perfRemark(r, c, minAtt); r.remedial = perfRemedies(r, minAtt);
+    return r;
+  });
+  const done = rows.filter(r => r.pct !== null);
+  return { c, as, rows, cg, minAtt, CO, avg: done.length ? Math.round(done.reduce((x, r) => x + r.pct, 0) / done.length * 10) / 10 : null };
+}
+function perfRemark(r, c, minAtt){
+  if(r.pct === null) return r.absent ? `Absent for ${r.absent} assessment${r.absent > 1 ? 's' : ''}; no marks yet to assess performance.` : 'No marks entered yet.';
+  const sc = r.items.filter(x => x.pct !== null).map(x => `${x.a.title} ${x.v}/${x.a.max}`).join(', ');
+  const lead = { 'Excellent': 'Excellent performance', 'Good': 'Good performance', 'Average': 'Average performance', 'Below average': 'Below-average performance', 'At risk': 'Performance is at risk' }[r.band];
+  const bits = [`${lead} in ${c.code || c.title} — overall ${r.pct}% (${sc}).`];
+  if(r.trend !== null) bits.push(r.trend >= 10 ? `Clear improvement (+${r.trend} percentage points in the latest assessment).` : r.trend <= -10 ? `Declining — down ${Math.abs(r.trend)} percentage points in the latest assessment.` : 'Consistent across assessments.');
+  if(r.lowIn.length) bits.push(`Below the pass mark in ${r.lowIn.join(', ')}.`);
+  if(r.weakCO) bits.push(`Weakest course outcome: ${r.weakCO.k.code}${r.weakCO.k.text ? ' (' + r.weakCO.k.text + ')' : ''} — ${r.weakCO.p}%.`);
+  if(r.absent) bits.push(`Absent for ${r.absent} assessment${r.absent > 1 ? 's' : ''}.`);
+  if(r.att !== null) bits.push(r.attLow ? `Attendance ${r.att}% is below the required ${minAtt}%.` : `Attendance ${r.att}%.`);
+  return bits.join(' ');
+}
+function perfRemedies(r, minAtt){
+  const t = today(), d = n => WD.addDays(t, n), L = [];
+  if(r.pct === null && r.absent) L.push(['Arrange a re-test / make-up assessment', d(7)]);
+  if(r.band === 'At risk') L.push(['One-to-one discussion to identify difficulties', d(3)], ['Remedial / doubt-clearing classes (weekly)', d(7)], ['Graded practice problem sets with feedback', d(10)], ['Peer tutoring with a high-scoring classmate', d(7)], ['Inform parent / guardian and class teacher', d(5)], ['Re-test after remedial work', d(21)]);
+  else if(r.band === 'Below average') L.push(['Discuss weak units and exam-writing approach', d(5)], ['Extra practice problems on weak units', d(10)], ['Attend doubt-clearing sessions', d(7)], ['Review progress before the next assessment', d(14)]);
+  else if(r.band === 'Average') L.push(['Targeted practice on the weakest unit', d(10)], ['Model answers and answer-writing tips', d(7)]);
+  else if(r.band) L.push(['Enrichment reading / advanced problems', ''], ['Encourage quiz, seminar or a mini research project', '']);
+  if(r.trend !== null && r.trend <= -10 && !['At risk'].includes(r.band)) L.push(['Check reasons for the drop in marks', d(3)]);
+  if(r.weakCO) L.push([`Focused practice on ${r.weakCO.k.code}${r.weakCO.k.text ? ' — ' + r.weakCO.k.text : ''}`, d(7)]);
+  if(r.attLow) L.push(['Attendance counselling; inform class teacher', d(3)]);
+  return L.map(([text, due]) => ({ text, due, done: false }));
+}
+function perfMessage(n, toParent){
+  const s = WD.byId(state.data, 'students', n.studentId) || {}, c = WD.byId(state.data, 'courses', n.courseId) || {}, p = state.settings.profile;
+  const steps = (n.remedial || []).filter(x => !x.done).map((x, i) => `${i + 1}. ${x.text}${x.due ? ' (by ' + fdate(x.due) + ')' : ''}`).join('\n');
+  const head = toParent ? `Dear Parent / Guardian of ${s.name},` : `Dear ${s.name},`;
+  return `${head}\n\nThis is regarding ${toParent ? 'your ward’s' : 'your'} performance in ${c.code ? c.code + ' – ' : ''}${c.title || ''}.\n${n.remark || ''}\n${steps ? `\nTo improve, ${toParent ? 'we have planned' : 'please follow'}:\n${steps}\n` : ''}${n.followUp ? `\nWe will review the progress on ${fdate(n.followUp)}.` : ''}\n${toParent ? 'Kindly encourage and support your ward.' : 'Please meet me if you need any help.'}\n\nRegards,\n${[p.name, p.designation, p.department, p.institution].filter(Boolean).join('\n')}`;
+}
+function openPerfNote(courseId, studentId, noteId){
+  if(noteId) return editRecord('perfNotes', noteId);
+  const A = perfAnalysis(courseId), r = A && A.rows.find(x => x.s.id === studentId); if(!r) return;
+  editRecord('perfNotes', null, { courseId, studentId, date: today(), basis: r.items.filter(x => x.v !== '').map(x => `${x.a.title} ${x.v}/${x.a.max}`).join(', '), pct: r.pct === null ? '' : String(r.pct), band: r.band || 'Average', remark: r.remark, remedial: r.remedial, followUp: WD.addDays(today(), 14), status: 'Open' });
+}
+/* message box: ready-to-send text, copy, and record it in the note's communication log */
+function perfMessageBox(noteId, toParent){
+  const n = WD.byId(state.data, 'perfNotes', noteId); if(!n) return;
+  const s = WD.byId(state.data, 'students', n.studentId) || {}, txt = perfMessage(n, toParent);
+  openModal(`<div class="mh"><h2>Message to ${toParent ? 'parent of ' : ''}${esc(s.name || 'student')}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <textarea class="inp" id="pmText" rows="14" style="font-size:13.5px">${esc(txt)}</textarea>
+    <div class="fg" style="margin-top:10px"><div><label class="f">Sent through</label><select class="inp" id="pmMode">${['WhatsApp / message','Email sent','Call','Meeting','Letter'].map(x => `<option>${x}</option>`).join('')}</select></div><div><label class="f">Check for a reply on</label><input class="inp" type="date" id="pmFu" value="${WD.addDays(today(), 3)}"></div></div>
+    <div class="faint" style="font-size:12.5px;margin-top:6px">${s.phone ? 'Student phone: ' + esc(s.phone) + ' · ' : ''}${s.email ? 'Email: ' + esc(s.email) + ' · ' : ''}${toParent && s.guardian ? 'Parent: ' + esc(s.guardian) : ''}</div></div>
+    <div class="mf"><button class="btn ghost" onclick="copyText($('#pmText').value, 'Message copied')">Copy</button><button class="btn" onclick="logPerfMessage('${noteId}', ${toParent ? 'true' : 'false'})">Copy & record as sent</button></div>`);
+}
+const logPerfMessage = guard(async (noteId, toParent) => {
+  const n = WD.byId(state.data, 'perfNotes', noteId); if(!n) return;
+  const txt = $('#pmText').value, mode = $('#pmMode').value, fu = $('#pmFu').value;
+  try { await navigator.clipboard.writeText(txt); } catch(e) {}
+  const entry = { date: today(), mode, summary: (toParent ? 'Message to parent' : 'Message to student') + ' — remark & remedial plan', link: '', followUp: fu, done: false, full: txt };
+  await store.upsert('perfNotes', Object.assign({}, n, { comms: [entry, ...(n.comms || [])], status: n.status === 'Open' ? 'In progress' : n.status }));
+  closeModal(); toast('Message copied and recorded — paste it into WhatsApp / email');
+});
+/* one remark for every student below a level who has none yet */
+const perfBulk = guard(async (courseId, below) => {
+  const A = perfAnalysis(courseId); if(!A) return;
+  const todo = A.rows.filter(r => r.pct !== null && r.pct < below && !r.note);
+  if(!todo.length) return toast('Every student below ' + below + '% already has a remark.');
+  const made = [];
+  for(const r of todo) made.push(await store.upsert('perfNotes', { courseId, studentId: r.s.id, date: today(), basis: r.items.filter(x => x.v !== '').map(x => `${x.a.title} ${x.v}/${x.a.max}`).join(', '), pct: String(r.pct), band: r.band, remark: r.remark, remedial: r.remedial, followUp: WD.addDays(today(), 14), status: 'Open' }));
+  toast(`${made.length} remarks prepared with remedial plans — review each one`, false, { label: 'Undo', fn: async () => { for(const m of made) await store.remove('perfNotes', m.id); } });
+});
+VIEWS.performance = () => {
+  const cs = currentSemester();
+  const courses = state.data.courses.filter(c => (!cs || c.semesterId === cs.id) && c.classId);
+  if(!courses.length) return pageHead('Performance & remedial', 'Marks-based analysis, remarks, remedial plans, responses and messages') + `<div class="card empty"><b>No course with a student list</b>Open a course and choose its class under “Student list for marks”, add the students under Class teacher, and enter marks under Marks.</div>`;
+  const cur = courses.find(c => c.id === state.filters.perfCourse) || courses[0];
+  const A = perfAnalysis(cur.id), t = today();
+  const bands = PERF_BANDS.map(b => [b, A.rows.filter(r => r.band === b).length]);
+  const noted = A.rows.filter(r => r.note), resp = A.rows.filter(r => r.note && String(r.note.response || '').trim()), msgs = A.rows.reduce((x, r) => x + r.notes.reduce((y, n) => y + (n.comms || []).length, 0), 0);
+  const need = A.rows.filter(r => r.pct !== null && r.pct < 50 && !r.note).length;
+  const sel = `<select class="inp" style="width:auto" onchange="state.filters.perfCourse=this.value;rerender()">${courses.map(c => `<option value="${c.id}" ${c.id === cur.id ? 'selected' : ''}>${esc(courseName(c.id, true))}</option>`).join('')}</select>`;
+  const head = pageHead('Performance & remedial', `${esc(courseName(cur.id))}${A.cg.name ? ' · ' + esc(A.cg.name) : ''} — analysis from the marks entered, with remarks, remedial measures, student responses and messages`, `${sel}<button class="btn ghost sm" onclick="state.rep.type='perf';state.rep.courseId='${cur.id}';generateReport();go('reports')">Report</button>`);
+  if(!A.as.length) return head + `<div class="card empty"><b>No marks yet</b>Enter marks under Teaching → Marks; the analysis appears here.</div>`;
+  const coBtn = A.CO ? `<button class="btn ghost sm" onclick="openCOAnalysis('${cur.id}')">CO-wise analysis</button>` : '';
+  const tiles = (coBtn ? `<div style="display:flex;justify-content:flex-end;margin-bottom:8px">${coBtn}</div>` : '') + `<div class="perf-bands">${bands.map(([b, n]) => `<div class="pb ${PERF_TONE[b]}"><b>${n}</b><span>${b}</span></div>`).join('')}<div class="pb"><b>${A.avg === null ? '—' : A.avg + '%'}</b><span>Class average</span></div><div class="pb"><b>${noted.length}</b><span>Remarks</span></div><div class="pb"><b>${resp.length}</b><span>Responses</span></div><div class="pb"><b>${msgs}</b><span>Messages</span></div></div>`;
+  const tools = `<div class="toolbar" style="margin:12px 0"><span class="muted" style="font-size:13px;flex:1">Bands: Excellent ≥ 80% · Good 65–79 · Average 50–64 · Below average 40–49 · At risk &lt; 40. Remarks and remedial plans are suggested from the marks, trend and attendance — edit before saving.</span>${need ? `<button class="btn sm" onclick="perfBulk('${cur.id}', 50)">Prepare remarks for ${need} below 50%</button>` : ''}</div>`;
+  const trendTxt = r => r.trend === null ? '' : r.trend >= 5 ? `<span style="color:var(--ok)">▲ ${r.trend}</span>` : r.trend <= -5 ? `<span style="color:var(--bad)">▼ ${Math.abs(r.trend)}</span>` : '<span class="faint">▬</span>';
+  const tbl = `<div class="card" style="padding:0"><div class="tw"><table class="t perf-t"><thead><tr><th>Reg. no.</th><th>Student</th>${A.as.map(a => `<th title="${esc(a.title)}">${esc(a.title)}<div class="faint" style="font-weight:400">/ ${esc(a.max)}</div></th>`).join('')}<th>Overall</th><th>Trend</th><th>Att.</th><th>Performance</th><th>Remark</th><th>Response</th><th>Msgs</th><th></th></tr></thead><tbody>
+    ${A.rows.map(r => { const n = r.note; return `<tr class="${r.band === 'At risk' ? 'risk' : ''}" onclick="openPerfNote('${cur.id}','${r.s.id}','${n ? n.id : ''}')">
+      <td>${esc(r.s.regNo || '')}</td><td><b>${esc(r.s.name)}</b></td>
+      ${r.items.map(x => `<td class="num ${x.low ? 'low' : ''}">${x.v === '' ? '<span class="faint">—</span>' : esc(x.v)}</td>`).join('')}
+      <td class="num"><b>${r.pct === null ? '—' : r.pct + '%'}</b></td><td class="num">${trendTxt(r)}</td><td class="num ${r.attLow ? 'low' : ''}">${r.att === null ? '—' : r.att + '%'}</td>
+      <td>${r.band ? `<span class="chip ${PERF_TONE[r.band]}">${r.band}</span>` : ''}</td>
+      <td>${n ? `<span class="chip ${['Resolved','Improving'].includes(n.status) ? 'ok' : n.status === 'No response' ? 'bad' : 'warn'}">${esc(n.status)}</span>${n.followUp && !['Resolved'].includes(n.status) ? `<div class="faint" style="font-size:11.5px">review ${fdate(n.followUp, 'short')}</div>` : ''}` : '<span class="faint">—</span>'}</td>
+      <td>${n && String(n.response || '').trim() ? '✓' : '<span class="faint">—</span>'}</td><td class="num">${r.notes.reduce((y, x) => y + (x.comms || []).length, 0) || '<span class="faint">0</span>'}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap">${n ? `<button class="btn ghost sm" onclick="perfMessageBox('${n.id}', false)" title="Message to the student">✉ Student</button> <button class="btn ghost sm" onclick="perfMessageBox('${n.id}', true)" title="Message to the parent">✉ Parent</button>` : `<button class="btn ghost sm" onclick="openPerfNote('${cur.id}','${r.s.id}','')">+ Remark</button>`}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+  return head + tiles + tools + tbl + `<div class="faint" style="font-size:12.5px;margin-top:8px">Tap a student to see or write the remark, remedial measures, response and outcome. ✉ prepares a message from the remark and remedial plan — copy it into WhatsApp or email, and it is recorded in the communication log.</div>`;
+};
+FORM_EXTRAS.perfNotes = rec => rec.id ? `<button type="button" class="btn ghost sm" onclick="closeModal();perfMessageBox('${rec.id}', false)">✉ Message student</button><button type="button" class="btn ghost sm" onclick="closeModal();perfMessageBox('${rec.id}', true)">✉ Message parent</button>` : `<button type="button" class="btn ghost sm" onclick="perfRefill()">↻ Suggest from marks</button>`;
+function perfRefill(){
+  const f = $('#recForm'); if(!f) return; const cid = f.elements.courseId.value, sid = f.elements.studentId.value; if(!cid || !sid) return toast('Choose the course and student first.', true);
+  const A = perfAnalysis(cid), r = A && A.rows.find(x => x.s.id === sid); if(!r) return toast('That student is not in this course’s student list.', true);
+  const cur = readForm('perfNotes', f, modalState.base); closeModal();
+  editRecord('perfNotes', null, Object.assign(cur, { basis: r.items.filter(x => x.v !== '').map(x => `${x.a.title} ${x.v}/${x.a.max}`).join(', '), pct: r.pct === null ? '' : String(r.pct), band: r.band || cur.band, remark: r.remark, remedial: r.remedial }));
 }
 function marksSummary(courseId){
   const as = state.data.assessments.filter(a => a.courseId === courseId).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
