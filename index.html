@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-03-3">
-<meta name="app-version" content="1.32">
+<meta name="app-build" content="2026-12-03-5">
+<meta name="app-version" content="1.34">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -1738,7 +1738,7 @@ const SCHEMA = {
       {k:'kind', label:'Type', type:'select', opts:['Theory','Lab','Tutorial','Project / Seminar'], def:'Theory'},
       {k:'classLabel', label:'Class / section', type:'text', ph:'II M.Sc. Physics A'},
       {k:'semesterId', label:'Semester', type:'ref', ref:'semesters', req:true},
-      {k:'classId', label:'Student list for marks', type:'ref', ref:'classGroups', help:'The class whose student list is used for CIA / internal marks.'},
+      {k:'classId', label:'Student list for marks', type:'ref', ref:'classGroups', help:'The class whose student list is used for CIA / internal marks. Easiest: Marks → 👥 Add student list on this course (paste or upload the names).'},
       {k:'credits', label:'Credits', type:'number'},
       {k:'students', label:'No. of students', type:'number'},
       {k:'lms', label:'Online classroom', type:'select', opts:['','Google Classroom','Moodle','Microsoft Teams','Canvas','Other LMS'], def:''},
@@ -1904,7 +1904,7 @@ const SCHEMA = {
       {k:'programme', label:'Programme', type:'text', ph:'M.Sc. Physics'},
       {k:'batch', label:'Batch', type:'text', ph:'2025–27'},
       {k:'semesterId', label:'Semester', type:'ref', ref:'semesters'},
-      {k:'role', label:'My role', type:'select', opts:['Class teacher','Co-class teacher','Batch coordinator','Programme coordinator'], def:'Class teacher'},
+      {k:'role', label:'My role', type:'select', opts:['Class teacher','Co-class teacher','Batch coordinator','Programme coordinator','Subject teacher (student list only)'], def:'Class teacher', help:'“Subject teacher” lists hold the students of a class you only teach — they are used for marks and are not shown in the class teacher section.'},
       {k:'section', label:'Section', type:'text', ph:'A'},
       {k:'semNo', label:'Semester no.', type:'text', ph:'III'},
       {k:'room', label:'Home room', type:'text'},
@@ -2447,7 +2447,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -2884,7 +2884,8 @@ const NAV = [
   ['dashboard','Dashboard'], ['notes','Notepad'], ['calendar','Calendar'], ['events','Events'], ['actions','Action items'], ['reminders','Reminders'], ['agenda','Alerts'], ['weekReview','Weekly review'],
   { g:'Teaching', items:[['academic','Academic calendar'],['timetable','Timetable'],['diary','Work diary'],['classAdjust','Class adjustments'],['courses','Courses'],['assessments','Marks'],['performance','Performance & remedial']] },
   { g:'Examinations', items:[['examDuties','Exam duties'],['evaluations','Evaluations'],['qbank','Question banks & papers'],['repeatExams','CIA repeats & exceptions']] },
-  { g:'Students', items:[['classTeacher','Class teacher'],['mentees','Mentees'],['mentorMeetings','Mentoring meetings']] },
+  { g:'Class Teacher', items:[['classTeacher:overview','My class'],['classTeacher:students','Students'],['classTeacher:timetable','Class timetable'],['classTeacher:changes','Extra classes & changes'],['classTeacher:notices','Instructions & reminders'],['classTeacher:records','Student records'],['classTeacher:log','Class log'],['classTeacher:details','Class details']] },
+  { g:'Mentor', items:[['mentees','Mentees'],['mentorMeetings','Mentoring meetings']] },
   { g:'Research', items:[['plans','Research plans'],['publications','Publications'],['collaborations','Collaborations'],['conferences','Conferences'],['reviews','Peer review & editorial'],['researcher','Researcher database']] },
   { g:'Projects & funding', items:[['projects','Projects & grants'],['fundingCalls','Funding calls']] },
   { g:'Administration', items:[['responsibilities','Responsibilities'],['meetings','Meetings'],['committees','Committees'],['offices','Units & offices'],['leaves','Leave & OD']] },
@@ -2902,7 +2903,8 @@ const NAV_ICON = {
   actions:'<path d="M4 10l4 4 8-9"/>',
   weekReview:'<path d="M4 4h12v13H4zM4 8h12M8 11l1.5 1.5L12 10"/>',
   reminders:'<circle cx="10" cy="11" r="6"/><path d="M10 8v3l2 2M4 4l2-1.5M16 4l-2-1.5"/>',
-  Students:'<circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.4"/><path d="M2 17c0-3 2.2-5 5-5s5 2 5 5M12 17c0-2 1-3.6 3-3.6s3 1.6 3 3.6"/>',
+  'Class Teacher':'<path d="M3 5h14v9H3zM7 17h6M10 14v3"/><path d="M6 8h5M6 11h3"/>',
+  Mentor:'<circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.4"/><path d="M2 17c0-3 2.2-5 5-5s5 2 5 5M12 17c0-2 1-3.6 3-3.6s3 1.6 3 3.6"/>',
   Mentoring:'<circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.4"/><path d="M2 17c0-3 2.2-5 5-5s5 2 5 5M12 17c0-2 1-3.6 3-3.6s3 1.6 3 3.6"/>',
   Research:'<path d="M8 2v6L3 16a1 1 0 001 1.5h12A1 1 0 0017 16l-5-8V2M7 2h6M5.5 12h9"/>',
   events:'<path d="M3 5h14v12H3zM3 9h14M7 3v4M13 3v4M7 12h2v2H7z"/>',
@@ -2917,7 +2919,9 @@ const NAV_ICON = {
 /* Menu names in Title Case — every word capitalised, acronyms (OD, IQAC…) kept as typed. */
 function titleCase(s){ return String(s).split(' ').map(w => w && /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(' '); }
 function navIcon(k){ return `<svg class="ni" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICON[k] || '<circle cx="10" cy="10" r="3"/>'}</svg>`; }
-function groupOf(view){ const g = NAV.find(n => n.g && n.items.some(i => i[0] === view)); return g ? g.g : null; }
+function groupOf(view){ const g = NAV.find(n => n.g && n.items.some(i => i[0] === view || i[0].split(':')[0] === view)); return g ? g.g : null; }
+/* a menu item may open a page on a given tab: 'classTeacher:students' */
+function navActive(id){ const [v, t] = id.split(':'); if(state.view !== v) return false; if(!t) return true; const first = (NAV.find(n => n.g && n.items.some(i => i[0] === id)) || { items: [] }).items.find(i => i[0].startsWith(v + ':')); return (state.tab[v] || (first && first[0].split(':')[1])) === t; }
 function enterApp(){
   $('#login').style.display = 'none'; $('#app').style.display = 'block';
   const p = state.settings.profile;
@@ -2953,11 +2957,11 @@ function navCounts(){
 function renderNav(){
   const cnt = navCounts();
   if(state.navOpen === undefined) state.navOpen = groupOf(state.view);
-  const item = ([id, label], sub) => `<button class="nav ${sub ? 'sub' : ''} ${state.view === id ? 'active' : ''}" onclick="go('${id}')">${sub ? '' : navIcon(id)}<span class="nl">${titleCase(label)}</span>${cnt[id] ? `<span class="cnt">${cnt[id]}</span>` : ''}</button>`;
+  const item = ([id, label], sub) => `<button class="nav ${sub ? 'sub' : ''} ${navActive(id) ? 'active' : ''}" onclick="go('${id.split(':')[0]}'${id.includes(':') ? `,'${id.split(':')[1]}'` : ''})">${sub ? '' : navIcon(id)}<span class="nl">${titleCase(label)}</span>${cnt[id] ? `<span class="cnt">${cnt[id]}</span>` : ''}</button>`;
   $('#sidebar').innerHTML = NAV.map(n => {
     if(!n.g) return item(n);
     const open = state.navOpen === n.g, sum = n.items.reduce((a, i) => a + (cnt[i[0]] || 0), 0);
-    const act = n.items.some(i => i[0] === state.view);
+    const act = n.items.some(i => navActive(i[0]));
     return `<div class="ngrp ${open ? 'open' : ''}"><button class="nav ghead ${act ? 'has-active' : ''}" aria-expanded="${open}" onclick="toggleGroup('${n.g}')">${navIcon(n.g)}<span class="nl">${titleCase(n.g)}</span>${!open && sum ? `<span class="cnt">${sum}</span>` : ''}<svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4.5l3 3 3-3"/></svg></button>
       <div class="gitems">${n.items.map(i => item(i, true)).join('')}</div></div>`;
   }).join('') + linkedAppsNav() + `<div class="side-foot">${esc(state.settings.profile.name || '')}</div>`;
@@ -4972,9 +4976,9 @@ function exportIcs(){
 }
 /* ---------------- CLASS TEACHER ---------------- */
 VIEWS.classTeacher = () => {
-  const classes = state.data.classGroups.slice().sort((a, b) => ((a.status === 'Completed') - (b.status === 'Completed')) || String(a.name).localeCompare(String(b.name)));
+  const classes = state.data.classGroups.filter(g => g.role !== SUBJ_ROLE).sort((a, b) => ((a.status === 'Completed') - (b.status === 'Completed')) || String(a.name).localeCompare(String(b.name)));
   if(!classes.length) return pageHead('Class teacher', 'Your class, its students and every follow-up') + `<div class="card empty"><b>Add the class you are class teacher for</b>Then add its students (paste from Excel) and log class meetings, attendance reviews, parent communication and student issues — each with a follow-up date that is reminded.<div style="margin-top:12px"><button class="btn sm" onclick="editRecord('classGroups', null, {semesterId:'${(currentSemester() || {}).id || ''}'})">+ Add class</button></div></div>`;
-  const cur = WD.byId(state.data, 'classGroups', state.filters.ctClass) || classes.find(c => c.status !== 'Completed') || classes[0];
+  const cur = classes.find(g => g.id === state.filters.ctClass) || classes.find(c => c.status !== 'Completed') || classes[0];
   const studs = state.data.students.filter(s => s.classId === cur.id && s.active !== 'No');
   const log = state.data.classLog.filter(l => l.classId === cur.id);
   const min = +cur.attendanceMin || 75;
@@ -5947,10 +5951,10 @@ VIEWS.assessments = () => {
     return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<span class="faint">${studs.length} students</span>` : `<button class="linkbtn" onclick="editRecord('courses','${c.id}')">Choose student list</button>`}</span></h3>
       ${as.length ? `<div class="tl">${as.map(a => { const vals = studs.map(s => markOf(a, s.id)).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
         return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt" style="display:flex;gap:4px"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button>${vals.length ? `<button class="btn ghost sm" title="Detailed analysis" onclick="event.stopPropagation();openAnalysis('${a.id}')">📊</button><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial${Object.keys(a.remedial || {}).length ? ' (' + Object.keys(a.remedial).length + ')' : ''}</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" onclick="marksUpload('${c.id}')">⬆ Upload marks (Excel)</button><button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Internal total & analysis</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${c.classId ? `<button class="btn ghost sm" onclick="courseStudents('${c.id}')">👥 Student list (${state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').length})</button><button class="btn sm" onclick="marksUpload('${c.id}')">⬆ Upload marks (Excel)</button>` : `<button class="btn sm" onclick="courseStudents('${c.id}')">👥 Add student list</button>`}<button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Internal total & analysis</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
   }).join('');
   return pageHead('Marks', 'CIA and internal assessment marks per course — students below the pass mark are flagged for follow-up') +
-    (noList.length ? `<div class="note">To enter marks, each course needs a <b>student list</b>: open the course and choose the class under “Student list for marks”. Classes and students are set up under Students → Class teacher (add a class even if you only teach it a subject).</div>` : '') +
+    (noList.length ? `<div class="note">To enter marks, each course needs a <b>student list</b> — tap <b>👥 Add student list</b> on the course, then paste the names from Excel / ERP or upload the sheet. One list can be shared by all your courses of the same class.</div>` : '') +
     (courses.length ? `<div class="grid g2">${cards}</div>` : `<div class="card empty"><b>No courses in this semester</b>Add courses under Teaching → Courses.</div>`);
 };
 /* ---- course outcomes & assessment parts ---- */
@@ -5992,7 +5996,7 @@ const isMark = v => v !== undefined && v !== null && v !== '' && v !== 'AB' && !
 function openMarks(id){
   const a = WD.byId(state.data, 'assessments', id); if(!a) return;
   const studs = marksStudents(a), m = a.marks || {}, cm = a.cmarks || {}, P = (a.components || []).filter(c => +c.max > 0);
-  if(!studs.length){ toast('This course has no student list yet — open the course and choose “Student list for marks”.', true); return; }
+  if(!studs.length){ toast('Add the student list for this course first.', true); courseStudents(a.courseId); return; }
   const pass = a.pass === '' || a.pass == null ? 'null' : +a.pass;
   const nav = n => `onkeydown="if(event.key==='Enter'){event.preventDefault();const x=document.querySelector('[data-n=&quot;${n + 1}&quot;]');if(x){x.focus();x.select()}else document.getElementById('saveMarksBtn').focus()}"`;
   const head = P.length ? P.map(c => `<th style="text-align:center">${esc(c.name)}<span class="co">/ ${esc(c.max)}${c.co ? ' · ' + esc(c.co) : ''}</span></th>`).join('') + '<th style="text-align:center">Total<span class="co">/ ' + esc(a.max) + '</span></th>' : '<th style="width:110px">Marks</th>';
@@ -6189,7 +6193,7 @@ function ttExcel(kind, id){
 /* ============ MARKS: one-step upload from Excel (columns → total or parts with marks and CO) ============ */
 function marksUpload(courseId){
   const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
-  if(!c.classId) return toast('Choose the course’s student list first (open the course → “Student list for marks”).', true);
+  if(!c.classId){ toast('Add the student list for this course first.', true); return courseStudents(courseId); }
   const as = state.data.assessments.filter(a => a.courseId === courseId);
   state.mu = { courseId, grid: null };
   openModal(`<div class="mh"><h2>Upload marks — ${esc(courseName(courseId, true))}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
@@ -6296,6 +6300,69 @@ function compCopy(k, aid){
   const a = WD.byId(state.data, 'assessments', aid); if(!a) return;
   const L = $(`#cp_${k}`); L.innerHTML = ''; (a.components || []).forEach(c => L.insertAdjacentHTML('beforeend', compRow({ name: c.name, max: c.max, co: c.co }))); compSum(); toast(`Copied ${a.components.length} parts from ${a.title}`);
 }
+/* ============ STUDENT LIST PER COURSE (for marks, performance, CO analysis) ============ */
+const SUBJ_ROLE = 'Subject teacher (student list only)';
+function courseStudents(courseId){
+  const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
+  const cg = c.classId ? WD.byId(state.data, 'classGroups', c.classId) : null;
+  const studs = cg ? state.data.students.filter(s => s.classId === cg.id && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name))) : [];
+  const others = state.data.classGroups.filter(g => !cg || g.id !== cg.id).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const sharing = cg ? state.data.courses.filter(x => x.classId === cg.id && x.id !== c.id) : [];
+  const noList = state.data.courses.filter(x => !x.classId && x.id !== c.id && (!c.semesterId || x.semesterId === c.semesterId));
+  const addBox = `<div class="imp-box"><div style="font-size:13px;margin-bottom:6px"><b>${cg ? 'Add more students' : 'Add the students'}</b> — choose an Excel / CSV file with <b>Name</b> and <b>Reg. no.</b> columns (Email, Phone optional), or copy the columns from Excel / ERP and paste below (one student per line: Name, Reg. no.).</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">Choose .xlsx / .csv<input type="file" hidden accept=".xlsx,.xls,.csv,.ods" onchange="csFile(this.files[0])"></label><span class="faint" style="font-size:12.5px">or paste:</span></div>
+    <textarea class="inp" id="csPaste" style="margin-top:6px;min-height:110px" placeholder="Name&#9;Reg. no.&#10;Aarav Sharma&#9;2541101&#10;Diya Nair&#9;2541102" oninput="clearTimeout(window._cst);window._cst=setTimeout(csPreview,300)"></textarea><div id="csMsg" style="font-size:12.5px;margin-top:4px"></div></div>`;
+  openModal(`<div class="mh"><h2>Student list — ${esc(courseName(courseId, true))}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    ${cg ? `<div class="note" style="margin-top:0">Using the list of <b>${esc(cg.name)}</b> · ${studs.length} student${studs.length === 1 ? '' : 's'}${sharing.length ? ` · also used by ${esc(sharing.map(x => x.code || x.title).join(', '))}` : ''}.</div>` : `<div class="note" style="margin-top:0">This course has no student list yet. Use a class you already have, or make a new list for it — paste or upload the names once and reuse the same list for your other courses of that class.</div>`}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+      <div><label class="f">${cg ? 'Switch to another class list' : 'Use an existing class list'}</label><select class="inp" id="csUse"><option value="">${cg ? '— keep ' + esc(cg.name) + ' —' : (others.length ? '— choose —' : '(none yet)')}</option>${others.map(g => `<option value="${g.id}">${esc(g.name)} (${state.data.students.filter(s => s.classId === g.id && s.active !== 'No').length})</option>`).join('')}</select></div>
+      ${cg ? '' : `<div><label class="f">…or name a new list</label><input class="inp" id="csName" value="${esc(c.classLabel || '')}" placeholder="e.g. III B.Sc. PMC A"></div>`}
+    </div>
+    ${addBox}
+    ${noList.length ? `<div style="margin-top:10px"><label class="f">Use the same list for these courses too</label><div style="display:flex;flex-wrap:wrap;gap:6px 14px">${noList.map(x => `<label class="chk" style="font-size:13px"><input type="checkbox" class="cs-also" value="${x.id}" ${c.classLabel && x.classLabel === c.classLabel ? 'checked' : ''}> ${esc((x.code ? x.code + ' · ' : '') + x.title)}${x.classLabel ? ` <span class="faint">(${esc(x.classLabel)})</span>` : ''}</label>`).join('')}</div></div>` : ''}
+    ${studs.length ? `<h3 class="an-h">Students in the list <span class="faint" style="font-weight:400;font-size:12px">(tap to edit; mark “Active: No” to remove)</span></h3><div class="tw" style="max-height:260px;overflow:auto"><table class="t"><thead><tr><th>#</th><th>Reg. no.</th><th>Name</th><th>Email</th></tr></thead><tbody>${studs.map((s, i) => `<tr onclick="editRecord('students','${s.id}')"><td>${i + 1}</td><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td><td>${esc(s.email || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    </div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="csSave('${c.id}')">Save</button></div>`, 'wide');
+  state.cs = { rows: [] };
+}
+async function csFile(file){
+  if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); csGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false }).map(r => r.map(x => String(x).trim()))); }
+  catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+function csPreview(){
+  const t = ($('#csPaste') || {}).value || ''; if(!t.trim()){ state.cs.rows = []; $('#csMsg').textContent = ''; return; }
+  const lines = t.replace(/\r/g, '').split('\n').filter(x => x.trim()), sep = lines.some(l => l.includes('\t')) ? '\t' : ',';
+  csGrid(lines.map(l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''))));
+}
+/* columns by header (Name / Reg. no. / Email / Phone), else Name, Reg. no. in order — or the other way round when the first column looks like a number */
+function csGrid(grid){
+  grid = grid.filter(r => r.some(x => x !== ''));
+  let hi = grid.slice(0, 10).findIndex(r => r.some(c => /^(student\s*)?name|^reg|register|roll|usn/i.test(c)));
+  let nC = 0, rC = 1, eC = -1, pC = -1;
+  if(hi >= 0){ const H = grid[hi]; rC = H.findIndex(h => /reg|register|roll|usn|enrol/i.test(h)); nC = H.findIndex((h, i) => i !== rC && /name/i.test(h)); eC = H.findIndex(h => /mail/i.test(h)); pC = H.findIndex(h => /phone|mobile|contact/i.test(h)); if(nC < 0) nC = H.findIndex((h, i) => i !== rC && i !== eC && i !== pC); }
+  else if(grid[0] && /^[A-Z0-9]*\d{3,}[A-Z0-9]*$/i.test(grid[0][0]) && grid[0][1]){ nC = 1; rC = 0; }
+  const rows = grid.slice(hi + 1).map(r => ({ name: (r[nC] || '').replace(/\s+/g, ' ').trim(), regNo: rC >= 0 ? (r[rC] || '').trim() : '', email: eC >= 0 ? r[eC] || '' : '', phone: pC >= 0 ? r[pC] || '' : '' })).filter(r => r.name && !/^\d+$/.test(r.name));
+  state.cs.rows = rows;
+  const m = $('#csMsg'); if(m) m.innerHTML = rows.length ? `<b>${rows.length}</b> student${rows.length > 1 ? 's' : ''} read — e.g. ${esc(rows.slice(0, 3).map(r => r.name + (r.regNo ? ' (' + r.regNo + ')' : '')).join(', '))}${rows.length > 3 ? ' …' : ''}` : '<span style="color:var(--bad)">No names found — the sheet needs a Name column.</span>';
+}
+const csSave = guard(async courseId => {
+  const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
+  let classId = ($('#csUse') || {}).value || c.classId || '';
+  const nm = (($('#csName') || {}).value || '').trim(), rows = (state.cs && state.cs.rows) || [];
+  if(!classId){
+    if(!rows.length) return toast('Choose an existing class list, or paste / upload the students.', true);
+    const g = await store.upsert('classGroups', { name: nm || c.classLabel || ((c.code || c.title) + ' students'), programme: '', semesterId: c.semesterId || '', role: SUBJ_ROLE, status: 'Active', attendanceMin: '75' });
+    classId = g.id;
+  }
+  const have = state.data.students.filter(s => s.classId === classId), key = s => String(s.regNo || '').toUpperCase().replace(/\s+/g, '') || 'N:' + String(s.name).toLowerCase().replace(/[^a-z]/g, '');
+  const seen = new Set(have.map(key)); let added = 0, dup = 0;
+  for(const r of rows){ if(seen.has(key(r))){ dup++; continue; } seen.add(key(r)); await store.upsert('students', { name: r.name, regNo: r.regNo, email: r.email, phone: r.phone, classId, active: 'Yes', watch: 'No' }); added++; }
+  const also = $$('.cs-also:checked').map(x => x.value);
+  for(const id of [courseId, ...also]){ const x = WD.byId(state.data, 'courses', id); if(x && x.classId !== classId) await store.upsert('courses', Object.assign({}, x, { classId })); }
+  closeModal();
+  toast(`Student list saved — ${added} added${dup ? `, ${dup} already in the list` : ''}${also.length ? ` · also linked to ${also.length} more course${also.length > 1 ? 's' : ''}` : ''}`);
+});
 /* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
 const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
 function perfBand(p){ return p === null ? '' : p >= 80 ? 'Excellent' : p >= 65 ? 'Good' : p >= 50 ? 'Average' : p >= 40 ? 'Below average' : 'At risk'; }
@@ -6388,7 +6455,7 @@ const perfBulk = guard(async (courseId, below) => {
 VIEWS.performance = () => {
   const cs = currentSemester();
   const courses = state.data.courses.filter(c => (!cs || c.semesterId === cs.id) && c.classId);
-  if(!courses.length) return pageHead('Performance & remedial', 'Marks-based analysis, remarks, remedial plans, responses and messages') + `<div class="card empty"><b>No course with a student list</b>Open a course and choose its class under “Student list for marks”, add the students under Class teacher, and enter marks under Marks.</div>`;
+  if(!courses.length) return pageHead('Performance & remedial', 'Marks-based analysis, remarks, remedial plans, responses and messages') + `<div class="card empty"><b>No course with a student list</b>Go to <b>Marks</b>, tap <b>👥 Add student list</b> on the course (paste or upload the names), then enter or upload the marks.</div>`;
   const cur = courses.find(c => c.id === state.filters.perfCourse) || courses[0];
   const A = perfAnalysis(cur.id), t = today();
   const bands = PERF_BANDS.map(b => [b, A.rows.filter(r => r.band === b).length]);
