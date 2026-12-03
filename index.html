@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-02-8">
-<meta name="app-version" content="1.29">
+<meta name="app-build" content="2026-12-03-2">
+<meta name="app-version" content="1.31">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -313,7 +313,7 @@ button.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
 
 /* ---------- modal / drawer ---------- */
 .ov{position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow:auto}
-.modal{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-md);width:100%;max-width:720px;border:1px solid var(--border)}
+.modal{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-md);width:100%;max-width:720px;border:1px solid var(--border)}.modal.wide{max-width:1080px}
 .modal.narrow{max-width:460px}
 .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
 .modal .mh h2{margin:0;font-size:17px;font-weight:650}
@@ -679,6 +679,13 @@ dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin
 .cv-view .cv-links{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .cv-h{font-size:13px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .vol-list,.act-list{display:flex;flex-direction:column;gap:6px}
+.tt-fac{margin:2px 0 10px;font-size:13.5px;color:var(--muted)}.tt-fac b{color:var(--text)}
+.cls-p .tt-t{display:block;font-size:12px;font-weight:600;color:var(--navy,inherit)}
+.an-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:12px}@media (max-width:760px){.an-grid{grid-template-columns:1fr}}
+.an-grid.one{grid-template-columns:1fr}.an-grid.one .dist{max-width:560px}
+.an-h{font-size:14px;margin:14px 0 6px}.an-li{display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}.an-li .r{margin-left:auto;display:flex;gap:4px;align-items:center}
+.dist{display:flex;flex-direction:column;gap:5px}.dist-r{display:grid;grid-template-columns:70px 1fr 30px;gap:8px;align-items:center;font-size:12.5px}.dist-b{background:var(--bg2,rgba(127,127,127,.12));border-radius:4px;height:14px;overflow:hidden}.dist-b i{display:block;height:100%;border-radius:4px}
+.rem-s{color:var(--ok);font-weight:700;margin-left:2px}.perf-bands .pb small{font-size:11px;font-weight:500}
 .cp-row{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
 .marks-t input.mkc{width:64px;padding:6px 6px;text-align:center}
 .marks-t input.mk[readonly]{background:var(--bg2,transparent);font-weight:700;width:72px;text-align:center}
@@ -1740,6 +1747,9 @@ const SCHEMA = {
       {k:'coursePage', label:'Course page / website', type:'url'},
       {k:'units', label:'Syllabus units (one per line: Title | hours)', type:'textarea', full:true, rows:6, ph:'Unit 1: Crystal structure | 12\nUnit 2: Lattice dynamics | 12\nUnit 3: Band theory | 12'},
       {k:'cos', label:'Course outcomes (one per line: CO1: statement)', type:'textarea', full:true, rows:4, ph:'CO1: Describe crystal structures and lattices\nCO2: Explain lattice vibrations and thermal properties\nCO3: Apply band theory to solids', help:'Used for CO-wise marks division and CO attainment under Marks.'},
+      {k:'internalMax', label:'Internal total out of', type:'number', ph:'50', help:'The internal (CIA) total is worked out automatically from the assessments and converted to this. Leave blank to keep the sum of weights / marks.'},
+      {k:'internalPass', label:'Pass mark in the internal total', type:'number', help:'Default 40% of the total.'},
+      {k:'roundTotal', label:'Rounding of the total', type:'select', opts:['Nearest whole number','Round up','Two decimals'], def:'Nearest whole number'},
       {k:'coTarget', label:'CO target (% marks a student should score)', type:'number', def:'60', help:'A student “attains” a CO on scoring at least this % of its marks.'},
       {k:'notes', label:'Notes', type:'textarea'}
 ,
@@ -2070,7 +2080,7 @@ const SCHEMA = {
       {k:'max', label:'Maximum marks', type:'number', req:true, def:'50'},
       {k:'pass', label:'Pass mark', type:'number', def:'20', help:'Students below this are flagged for follow-up.'},
       {k:'components', label:'Sub-components / questions with CO (optional)', type:'complist', full:true},
-      {k:'weight', label:'Weight in internal total (%)', type:'number', help:'Optional — used for the weighted internal total.'},
+      {k:'weight', label:'Weight / marks in the internal total', type:'number', help:'Optional — e.g. CIA-1 out of 50 counted as 10 → 10. With weights the total is the weighted sum; without, the marks are added.'},
       {k:'notes', label:'Notes', type:'textarea', full:true}
     ], cols:['date','courseId','title','kind','max','marksDone'], sort:['date','desc'] },
 
@@ -2437,7 +2447,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -3010,7 +3020,7 @@ let modalState = null;
 function openModal(html, narrow){
   closeModal();
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ov';
-  ov.innerHTML = `<div class="modal ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  ov.innerHTML = `<div class="modal ${narrow === 'wide' ? 'wide' : narrow ? 'narrow' : ''}" role="dialog" aria-modal="true">${html}</div>`;
   ov.addEventListener('mousedown', e => { if(e.target === ov) closeModal(); });
   document.body.appendChild(ov);
   const first = ov.querySelector('input:not([type=checkbox]),select,textarea'); if(first && window.innerWidth > 700) first.focus();
@@ -3118,8 +3128,8 @@ function fieldHtml(coll, f, rec){
       const items = Array.isArray(v) ? v : [];
       input = `<datalist id="coList">${coOptions(rec && rec.courseId).map(c => `<option value="${esc(c.code)}">${esc(c.text || '')}</option>`).join('')}</datalist>
         <div class="cp-list" id="cp_${f.k}">${items.map(compRow).join('')}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><button type="button" class="btn ghost sm" onclick="$('#cp_${f.k}').insertAdjacentHTML('beforeend', compRow({}));compSum()">+ Add part / question</button><button type="button" class="btn ghost sm" onclick="compQuick('${f.k}')">Quick split…</button><span id="cpSum" class="faint" style="font-size:12.5px"></span></div>
-        <div class="help">For a CIA with parts (Part A / B / C, Q1, Q2 …) give each part its marks and the course outcome it tests. Marks are then entered part-wise, the total is added for you, and CO-wise attainment is worked out. A question covering two COs can be entered as two rows (Q3a → CO2, Q3b → CO3). Leave empty for a single total mark.</div>`;
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><button type="button" class="btn ghost sm" onclick="$('#cp_${f.k}').insertAdjacentHTML('beforeend', compRow({}));compSum()">+ Add part / question</button><button type="button" class="btn ghost sm" onclick="compQuick('${f.k}')">Quick split…</button>${(() => { const src = state.data.assessments.filter(a => (a.components || []).length && a.id !== (rec && rec.id)); return src.length ? `<select class="inp" style="width:auto;max-width:240px" onchange="if(this.value){compCopy('${f.k}', this.value);this.value=''}"><option value="">Copy parts from…</option>${src.map(a => `<option value="${a.id}">${esc(courseName(a.courseId, true).split(' · ')[0] + ' · ' + a.title + ' (' + a.components.map(c => c.name).join(', ').slice(0, 40) + ')')}</option>`).join('')}</select>` : ''; })()}<span id="cpSum" class="faint" style="font-size:12.5px"></span></div>
+        <div class="help"><b>Optional.</b> Leave empty for a single total mark. Only if you want part-wise marks or CO-wise analysis: add the parts with their marks and CO (or copy them from another assessment). Easiest: on the Marks page use <b>⬆ Upload marks (Excel)</b> — the parts are read from your sheet’s columns.</div>`;
       break;
     }
     case 'vollist': {
@@ -3583,7 +3593,7 @@ function studentHistory(coll, r){
     ${(() => { const nm = String((s ? s.name : r.name) || '').toLowerCase(), reg = (s && s.regNo) || r.regNo || ''; const rx = state.data.repeatExams.filter(x => (x.students || []).some(p => (s && p.studentId === s.id) || (reg && p.regNo === reg) || (nm && p.name.toLowerCase() === nm))); return rx.length ? `<div class="cn-sec"><div class="cn-head"><b>CIA repeats & exceptions</b> <span class="faint">${rx.length}</span></div>${rx.map(x => { const p = x.students.find(p => (s && p.studentId === s.id) || (reg && p.regNo === reg) || p.name.toLowerCase() === nm) || {}; return row(x.date ? fdate(x.date, 'short') : 'no date', esc((x.kind || '') + ' — ' + (x.courseId ? courseName(x.courseId, true) : x.subject || '')), chip(p.status || 'Pending'), `editRecord('repeatExams','${x.id}')`); }).join('')}</div>` : ''; })()}
     <div class="cn-sec"><div class="cn-head"><b>Class follow-ups</b> <span class="faint">${logs.length}</span>${s ? `<button type="button" class="btn ghost sm" onclick="closeModal();editRecord('classLog', null, {classId:'${s.classId}', date:'${today()}', studentIds:['${s.id}'], kind:'Student issue'})">+ Add</button>` : ''}</div>${logs.slice(0, 6).map(l => row(fdate(l.date, 'short'), esc(l.kind + ': ' + String(l.summary || '').slice(0, 60)), chip(l.status), `editRecord('classLog','${l.id}')`)).join('')}</div>
     <div class="cn-sec"><div class="cn-head"><b>Mentoring meetings</b> <span class="faint">${meets.length}</span>${mentees[0] ? `<button type="button" class="btn ghost sm" onclick="closeModal();editRecord('mentorMeetings', null, {menteeIds:['${mentees[0].id}'], date:'${today()}', kind:'Individual'})">+ Add</button>` : ''}</div>${meets.slice(0, 6).map(m => row(fdate(m.date, 'short'), esc((m.kind || 'Meeting') + (m.notes ? ': ' + m.notes.slice(0, 50) : '')), chip(m.status), `editRecord('mentorMeetings','${m.id}')`)).join('')}</div>
-    <div class="cn-sec"><div class="cn-head"><b>Marks</b> <span class="faint">${marks.length}</span></div>${marks.slice(0, 8).map(a => { const v = +a.marks[s.id], low = a.pass !== '' && a.pass != null && v < +a.pass; return row(esc(courseName(a.courseId, true)), esc(a.title), `<span style="font-weight:600;${low ? 'color:var(--bad)' : ''}">${v}/${esc(a.max)}</span>`, `openMarks('${a.id}')`); }).join('')}</div>
+    <div class="cn-sec"><div class="cn-head"><b>Marks</b> <span class="faint">${marks.length}</span></div>${marks.slice(0, 8).map(a => { const v = +markOf(a, s.id), low = a.pass !== '' && a.pass != null && v < +a.pass; return row(esc(courseName(a.courseId, true)), esc(a.title), `<span style="font-weight:600;${low ? 'color:var(--bad)' : ''}">${v}/${esc(a.max)}</span>`, `openMarks('${a.id}')`); }).join('')}</div>
     ${s ? `<div class="cn-sec"><div class="cn-head"><b>Attendance</b></div><div style="font-size:13px;padding:4px 8px">${s.attendance !== '' && s.attendance != null ? `<b>${esc(s.attendance)}%</b>${s.attendanceAsOn ? ' as on ' + fdate(s.attendanceAsOn) : ''}` : 'Not recorded'}${s.watch === 'Yes' ? `<div style="margin-top:4px"><span class="chip warn">Follow up</span> ${esc(s.concern || '')}</div>` : ''}</div></div>` : ''}
     </div></div>`;
 }
@@ -4184,7 +4194,7 @@ VIEWS.timetable = () => {
     const days = DAY_OPTIONS();
     const slots = state.data.slots.filter(s => cs && s.semesterId === cs.id);
     const load = {}; slots.forEach(s => { const c = WD.byId(state.data, 'courses', s.courseId); const k = c ? (c.kind === 'Lab' ? 'Lab' : 'Theory') : 'Other'; load[k] = (load[k] || 0) + WD.hoursBetween(s.start, s.end); });
-    body = `<div class="toolbar">${semSel}<span class="muted" style="font-size:13.5px">${mode === 'dayorder' ? `Day-order timetable (${state.settings.timetable.dayOrders} days)` : 'Weekday timetable'} · Weekly load: ${Object.entries(load).map(([k, v]) => `${k} ${+v.toFixed(2)} h`).join(' · ') || '0 h'}</span><span style="flex:1"></span><button class="btn sm" onclick="editRecord('slots',null,{semesterId:'${cs ? cs.id : ''}'})">+ Add slot</button></div>` + ttGrid(days.map(d => ({ label: mode === 'dayorder' ? 'Day ' + d.slice(1) : d, items: slots.filter(s => s.day === d).map(s => ({ ...s, kind: 'Regular' })) })), 'pattern');
+    body = `<div class="toolbar">${semSel}<span class="muted" style="font-size:13.5px">${mode === 'dayorder' ? `Day-order timetable (${state.settings.timetable.dayOrders} days)` : 'Weekday timetable'} · Weekly load: ${Object.entries(load).map(([k, v]) => `${k} ${+v.toFixed(2)} h`).join(' · ') || '0 h'}</span><span style="flex:1"></span><button class="btn ghost sm" onclick="ttExportBox('mine')">⬇ PDF / Word / Excel</button><button class="btn sm" onclick="editRecord('slots',null,{semesterId:'${cs ? cs.id : ''}'})">+ Add slot</button></div><div class="tt-fac"><b>${esc(state.settings.profile.name || 'Faculty')}</b>${esc([state.settings.profile.designation, state.settings.profile.department].filter(Boolean).map(x => ' · ' + x).join(''))}${cs ? ' · ' + esc(cs.name) : ''}</div>` + ttGrid(days.map(d => ({ label: mode === 'dayorder' ? 'Day ' + d.slice(1) : d, items: slots.filter(s => s.day === d).map(s => ({ ...s, kind: 'Regular' })) })), 'pattern');
   } else if(tb.cur === 'week'){
     const base = state.ttWeek || today();
     const mon = WD.addDays(base, -((WD.dow(base) + 6) % 7));
@@ -4993,7 +5003,7 @@ VIEWS.classTeacher = () => {
       <div class="card"><h3>Recent log</h3>${log.length ? `<div class="tl">${log.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 6).map(l => `<div class="tli click" onclick="editRecord('classLog','${l.id}')"><div class="tm">${fdate(l.date, 'short')}</div><div class="bd"><div class="tt">${esc(l.kind)}</div><div class="dt">${esc(String(l.summary || '').slice(0, 140))}</div></div><div class="rt">${chip(l.status)}</div></div>`).join('')}</div>` : '<div class="empty" style="padding:12px">No entries yet.</div>'}</div></div>`;
   } else if(tb.cur === 'students'){
     body = `<div class="toolbar"><span class="muted" style="font-size:13.5px;flex:1">Attendance below ${min}% is flagged automatically. Mark <b>Needs follow-up</b> for any other concern.</span><button class="btn ghost sm" onclick="bulkStudents('${cur.id}')">Paste a list</button></div>` + listTable('students', { filter: s => s.classId === cur.id, preset: { classId: cur.id } });
-  } else if(tb.cur === 'timetable') body = classTimetableGrid(cur, cSlots)
+  } else if(tb.cur === 'timetable') body = (cSlots.length ? `<div class="toolbar" style="margin-bottom:8px"><span class="muted" style="font-size:13px;flex:1">${esc(cur.name)} — every period with its faculty</span><button class="btn ghost sm" onclick="ttExportBox('class','${cur.id}')">⬇ PDF / Word / Excel</button></div>` : '') + classTimetableGrid(cur, cSlots)
       + `<div class="toolbar" style="margin-top:12px"><span class="muted" style="font-size:13px;flex:1">The whole class's timetable — every course and teacher, not only yours.${cur.timetableLink ? ` <a class="lk" href="${esc(cur.timetableLink)}" target="_blank" rel="noopener">Official timetable ↗</a>` : ''}</span></div>`
       + listTable('classSlots', { filter: x => x.classId === cur.id, preset: { classId: cur.id } });
   else if(tb.cur === 'changes') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Extra, remedial and make-up classes, substitutions, guest lectures, class tests, cancelled classes and days off for this class — upcoming ones are on your calendar and alerts.</div>` + listTable('classExtra', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
@@ -5011,7 +5021,7 @@ function classTimetableGrid(cur, slots){
   const days = DAY_OPTIONS().filter(d => slots.some(x => x.day === d));
   const times = [...new Set(slots.map(x => x.start + '–' + x.end))].sort();
   const mine = new Set(state.data.slots.map(x => (WD.byId(state.data, 'courses', x.courseId) || {}).code).filter(Boolean));
-  return `<div class="card" style="overflow-x:auto"><table class="t cls-tt"><thead><tr><th>Time</th>${days.map(d => `<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${times.map(tm => `<tr><td class="faint" style="white-space:nowrap">${esc(tm.split('–').map(ftime).join('–'))}</td>${days.map(d => { const L = slots.filter(x => x.day === d && x.start + '–' + x.end === tm); return `<td>${L.map(x => `<div class="cls-p ${[...mine].some(c => String(x.subject).includes(c)) ? 'mine' : ''}" onclick="editRecord('classSlots','${x.id}')"><b>${esc(x.subject)}</b><span>${esc([x.teacher, x.room, x.batch && 'B' + x.batch].filter(Boolean).join(' · '))}</span></div>`).join('')}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card" style="overflow-x:auto"><table class="t cls-tt"><thead><tr><th>Time</th>${days.map(d => `<th>${esc(d)}</th>`).join('')}</tr></thead><tbody>${times.map(tm => `<tr><td class="faint" style="white-space:nowrap">${esc(tm.split('–').map(ftime).join('–'))}</td>${days.map(d => { const L = slots.filter(x => x.day === d && x.start + '–' + x.end === tm); return `<td>${L.map(x => `<div class="cls-p ${[...mine].some(c => String(x.subject).includes(c)) ? 'mine' : ''}" onclick="editRecord('classSlots','${x.id}')"><b>${esc(x.subject)}</b>${x.teacher ? `<span class="tt-t">👤 ${esc(ttTeacher(x.teacher))}</span>` : ''}<span>${esc([x.room, x.batch && 'B' + x.batch].filter(Boolean).join(' · '))}</span></div>`).join('')}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function classTodayHtml(cur, slots, extra, t){
   const st = WD.dayStatus(state.data, state.settings, t), key = WD.dayKeyFor(state.data, state.settings, t) || '';
@@ -5226,7 +5236,8 @@ function buildSample(){
     ssp.cos = 'CO1: Describe crystal structures, lattices and X-ray diffraction\nCO2: Explain lattice vibrations and thermal properties of solids\nCO3: Apply free-electron and band theory to solids'; ssp.coTarget = '60';
     const parts = [{ id: 'pa', name: 'Part A (short answers)', max: '10', co: 'CO1' }, { id: 'pb', name: 'Part B Q1', max: '20', co: 'CO2' }, { id: 'pc', name: 'Part C Q2', max: '20', co: 'CO3' }];
     const cm1 = {}; sts.forEach(x => { const t = +m1[x.id], a = Math.min(10, Math.round(t * 0.24)), b = Math.min(20, Math.round((t - a) * (t < 25 ? 0.62 : 0.5))), c = Math.max(0, Math.min(20, t - a - b)); cm1[x.id] = { pa: String(a), pb: String(b), pc: String(c) }; m1[x.id] = String(a + b + c); });
-    out.assessments.push(mk({ courseId: ssp.id, title: 'CIA-1', kind: 'CIA / internal test', date: D(-33), max: '50', pass: '20', weight: '20', components: parts, cmarks: cm1, marks: m1 }));
+    out.assessments.push(mk({ courseId: ssp.id, title: 'CIA-1', kind: 'CIA / internal test', date: D(-33), max: '50', pass: '20', weight: '20', components: parts, cmarks: cm1, marks: m1, remedial: sts[6] ? { [sts[6].id]: { marks: '24', rule: 'pass', date: D(-20), note: 'Re-test after remedial classes' } } : {} }));
+    ssp.internalMax = '50';
     out.assessments.push(mk({ courseId: ssp.id, title: 'Assignment 1', kind: 'Assignment', date: D(-10), max: '50', pass: '20', weight: '10', marks: m2 }));
     if(sts[2]) out.perfNotes.push(mk({ courseId: ssp.id, studentId: sts[2].id, date: D(-8), basis: 'CIA-1 15/50, Assignment 1 17/50', pct: '32.7', band: 'At risk', remark: 'Performance is at risk — overall 32.7% (CIA-1 15/50, Assignment 1 17/50). Below the pass mark in CIA-1, Assignment 1.', remedial: [{ text: 'One-to-one discussion to identify difficulties', due: D(-6), done: true }, { text: 'Remedial / doubt-clearing classes (weekly)', due: D(-1), done: true }, { text: 'Graded practice problem sets with feedback', due: D(4), done: false }, { text: 'Re-test after remedial work', due: D(12), done: false }], response: 'Finds band theory and structure-factor problems hard; agreed to attend Saturday sessions and submit two problem sets a week.', parentInformed: 'Yes', followUp: D(6), status: 'Improving', comms: [{ date: D(-7), mode: 'WhatsApp / message', summary: 'To student: remark and remedial plan shared', link: '', followUp: D(-5), done: true }, { date: D(-6), mode: 'Call', summary: 'To parent: informed about performance and the plan', link: '', followUp: '', done: true }] }));
     const stu = sts.find(x => x.name === 'Karthik N'), men = out.mentees.find(x => x.name === 'Karthik N');
@@ -5925,9 +5936,9 @@ VIEWS.assessments = () => {
     const as = state.data.assessments.filter(a => a.courseId === c.id).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
     const studs = c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No') : [];
     return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<span class="faint">${studs.length} students</span>` : `<button class="linkbtn" onclick="editRecord('courses','${c.id}')">Choose student list</button>`}</span></h3>
-      ${as.length ? `<div class="tl">${as.map(a => { const m = a.marks || {}; const vals = studs.map(s => m[s.id]).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
-        return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button></div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Consolidated marks</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
+      ${as.length ? `<div class="tl">${as.map(a => { const vals = studs.map(s => markOf(a, s.id)).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
+        return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt" style="display:flex;gap:4px"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button>${vals.length ? `<button class="btn ghost sm" title="Detailed analysis" onclick="event.stopPropagation();openAnalysis('${a.id}')">📊</button><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial${Object.keys(a.remedial || {}).length ? ' (' + Object.keys(a.remedial).length + ')' : ''}</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" onclick="marksUpload('${c.id}')">⬆ Upload marks (Excel)</button><button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Internal total & analysis</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
   }).join('');
   return pageHead('Marks', 'CIA and internal assessment marks per course — students below the pass mark are flagged for follow-up') +
     (noList.length ? `<div class="note">To enter marks, each course needs a <b>student list</b>: open the course and choose the class under “Student list for marks”. Classes and students are set up under Students → Class teacher (add a class even if you only teach it a subject).</div>` : '') +
@@ -5985,7 +5996,7 @@ function openMarks(id){
     <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th>${head}</tr></thead><tbody>
     ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${row(s, i)}</tr>`).join('')}
     </tbody></table></div><div id="marksStats" class="faint" style="font-size:13px;margin-top:8px"></div></div>
-    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button></div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`);
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button>${Object.keys(m).length ? `<button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button><button class="btn ghost sm" onclick="openRemedial('${a.id}')">Remedial marks</button>` : ''}</div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`);
   if(P.length) $$('.mkc').forEach(i => compMark(i, a.pass === '' || a.pass == null ? null : +a.pass, true));
   $$('.mk').forEach(i => markCheck(i, +a.max, a.pass === '' || a.pass == null ? null : +a.pass));
   const f = $('[data-n="0"]'); if(f && window.innerWidth > 700) f.focus();
@@ -6102,7 +6113,7 @@ function openCOAnalysis(courseId){
     <div class="tw"><table class="t co-t"><thead><tr><th>Reg. no.</th><th>Student</th>${CO.cos.map(k => `<th title="${esc(k.text)}">${esc(k.code)}</th>`).join('')}<th>COs below target</th></tr></thead><tbody>
     ${CO.studs.map(s => { const low = CO.cos.filter(k => CO.stu[s.id][k.code] != null && CO.stu[s.id][k.code] < CO.target).map(k => k.code); return `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${CO.cos.map(k => cell(s, k)).join('')}<td>${low.length ? esc(low.join(', ')) : '<span class="faint">—</span>'}</td></tr>`; }).join('')}
     </tbody></table></div></div>
-    <div class="mf"><button class="btn ghost" onclick="exportCO('${courseId}')">⬇ Excel</button><button class="btn ghost" onclick="closeModal();state.filters.perfCourse='${courseId}';go('performance')">Performance & remedial</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+    <div class="mf"><button class="btn ghost" onclick="exportCO('${courseId}')">⬇ Excel</button><button class="btn ghost" onclick="closeModal();state.filters.perfCourse='${courseId}';go('performance')">Performance & remedial</button><button class="btn" onclick="closeModal()">Close</button></div>`, 'wide');
 }
 function exportCO(courseId){
   const CO = coAnalysis(courseId); if(!CO) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
@@ -6110,6 +6121,171 @@ function exportCO(courseId){
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(CO.sum.map(x => ({ CO: x.k.code, Statement: x.k.text, 'Marks from': x.from.join('; '), Max: x.max, 'Class average %': x.avg ?? '', [`Students ≥ ${CO.target}%`]: x.att, Students: x.n, 'Attainment %': x.ap ?? '', Level: x.level ?? '' }))), 'CO attainment');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(CO.studs.map(s => { const o = { 'Reg. no.': s.regNo || '', Student: s.name }; CO.cos.forEach(k => { const r = CO.raw[s.id][k.code]; o[k.code + ' marks'] = r ? `${r[0]}/${r[1]}` : ''; o[k.code + ' %'] = CO.stu[s.id][k.code] ?? ''; }); return o; })), 'Students CO-wise');
   XLSX.writeFile(wb, `${courseName(courseId, true)}-CO-attainment.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+/* ============ TIMETABLE: printable / PDF / Word / Excel with faculty names ============ */
+function ttTeacher(t){ return /^(you|me|self|myself)$/i.test(String(t || '').trim()) ? (state.settings.profile.name || t) : (t || ''); }
+function ttDocData(kind, id){
+  const p = state.settings.profile || {}, days = DAY_OPTIONS(), mode = state.settings.timetable.mode;
+  const dayLabel = d => mode === 'dayorder' && /^D\d+$/.test(d) ? 'Day ' + d.slice(1) : d;
+  const hrs = (a, b) => WD.hoursBetween(a, b);
+  if(kind === 'class'){
+    const cg = WD.byId(state.data, 'classGroups', id) || {}, S = state.data.classSlots.filter(x => x.classId === id);
+    const sem = currentSemester();
+    const subj = {}; S.forEach(x => { const k = x.subject + '|' + ttTeacher(x.teacher); (subj[k] = subj[k] || { subject: x.subject, teacher: ttTeacher(x.teacher), kind: x.kind || '', h: 0 }).h += hrs(x.start, x.end); });
+    return { title: 'Class Timetable', name: cg.name || 'Class', lines: [cg.name, sem ? sem.name : '', 'Class teacher: ' + [p.name, p.designation].filter(Boolean).join(', '), [p.department, p.institution].filter(Boolean).join(', ')].filter(Boolean),
+      days: days.filter(d => S.some(x => x.day === d)).map(d => [d, dayLabel(d)]), slots: S, cell: x => ({ main: x.subject, sub: [ttTeacher(x.teacher), x.room, x.batch ? 'Batch ' + x.batch : ''].filter(Boolean).join(' · ') }),
+      list: { head: ['Course / subject', 'Faculty', 'Type', 'Hours / week'], rows: Object.values(subj).sort((a, b) => a.subject.localeCompare(b.subject)).map(r => [r.subject, r.teacher || '—', r.kind, +r.h.toFixed(2)]) } };
+  }
+  const cs = (state.filters.ttSem && WD.byId(state.data, 'semesters', state.filters.ttSem)) || currentSemester();
+  const S = state.data.slots.filter(s => cs && s.semesterId === cs.id), cr = {};
+  S.forEach(s => { const c = WD.byId(state.data, 'courses', s.courseId) || {}; (cr[s.courseId] = cr[s.courseId] || { c, h: 0 }).h += hrs(s.start, s.end); });
+  const tot = Object.values(cr).reduce((x, y) => x + y.h, 0);
+  return { title: 'Faculty Timetable', name: p.name || 'Faculty', lines: [[p.name, p.designation].filter(Boolean).join(', '), [p.department, p.institution].filter(Boolean).join(', '), cs ? cs.name : ''].filter(Boolean),
+    days: days.filter(d => S.some(x => x.day === d)).map(d => [d, dayLabel(d)]), slots: S,
+    cell: s => { const c = WD.byId(state.data, 'courses', s.courseId) || {}; return { main: [c.code, c.title].filter(Boolean).join(' · ') || 'Class', sub: [c.classLabel, s.room, s.batch ? 'Batch ' + s.batch : ''].filter(Boolean).join(' · ') }; },
+    list: { head: ['Course', 'Class / section', 'Type', 'Faculty', 'Hours / week'], rows: Object.values(cr).map(({ c, h }) => [[c.code, c.title].filter(Boolean).join(' · '), c.classLabel || '', c.kind || '', p.name || '', +h.toFixed(2)]).concat([['Total weekly load', '', '', '', +tot.toFixed(2)]]) } };
+}
+function ttDocHtml(D){
+  const times = [...new Set(D.slots.map(x => x.start + '–' + x.end))].sort();
+  const cellCss = 'border:1px solid #9aa6b8;padding:5px 6px;vertical-align:top;font-size:10.5pt';
+  const grid = `<table style="border-collapse:collapse;width:100%;margin-top:10px"><thead><tr><th style="${cellCss};background:#1f3a5f;color:#fff;text-align:left">Time</th>${D.days.map(([, l]) => `<th style="${cellCss};background:#1f3a5f;color:#fff;text-align:left">${esc(l)}</th>`).join('')}</tr></thead><tbody>
+    ${times.map(tm => `<tr><td style="${cellCss};white-space:nowrap;font-weight:600;background:#eef2f7">${esc(tm.split('–').map(ftime).join(' – '))}</td>${D.days.map(([d]) => { const L = D.slots.filter(x => x.day === d && x.start + '–' + x.end === tm); return `<td style="${cellCss}">${L.map(x => { const c = D.cell(x); return `<div style="margin-bottom:3px"><b>${esc(c.main)}</b>${c.sub ? `<br><span style="font-size:9pt;color:#44546a">${esc(c.sub)}</span>` : ''}</div>`; }).join('')}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table>`;
+  const list = `<table style="border-collapse:collapse;margin-top:14px;min-width:60%"><thead><tr>${D.list.head.map(h => `<th style="${cellCss};background:#eef2f7;text-align:left">${esc(h)}</th>`).join('')}</tr></thead><tbody>${D.list.rows.map(r => `<tr>${r.map(v => `<td style="${cellCss}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<div style="font-family:Calibri,Arial,sans-serif;color:#1b2430"><div style="font-size:17pt;font-weight:700;color:#1f3a5f">${esc(D.title)}</div>${D.lines.map((l, i) => `<div style="font-size:${i ? 10.5 : 12.5}pt;${i ? 'color:#44546a' : 'font-weight:600'}">${esc(l)}</div>`).join('')}${D.slots.length ? grid + list : '<p>No periods entered yet.</p>'}<div style="font-size:8.5pt;color:#8a94a3;margin-top:10px">Generated ${fdate(today())} · Faculty Workdesk</div></div>`;
+}
+function ttFile(D, ext){ return `${D.title} - ${D.name}.${ext}`.replace(/[\\/:*?"<>|]/g, ' '); }
+function ttExportBox(kind, id){
+  const D = ttDocData(kind, id);
+  openModal(`<div class="mh"><h2>${esc(D.title)} — download</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb"><div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff">${ttDocHtml(D)}</div></div>
+    <div class="mf"><div class="left"><span class="faint" style="font-size:12.5px">PDF: choose “Save as PDF” in the print window.</span></div><button class="btn ghost" onclick="ttExcel('${kind}','${id || ''}')">⬇ Excel</button><button class="btn ghost" onclick="ttWord('${kind}','${id || ''}')">⬇ Word</button><button class="btn" onclick="ttPrint('${kind}','${id || ''}')">🖨 Print / PDF</button></div>`);
+}
+function ttPrint(kind, id){
+  const D = ttDocData(kind, id), f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const w = f.contentWindow; w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(ttFile(D, 'pdf').replace(/\.pdf$/, ''))}</title><style>@page{size:A4 landscape;margin:12mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${ttDocHtml(D)}</body></html>`); w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch(e){ toast('Printing is blocked here — use Word or Excel.', true); } setTimeout(() => f.remove(), 2000); }, 300);
+}
+function ttWord(kind, id){
+  const D = ttDocData(kind, id);
+  download(ttFile(D, 'doc'), `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(D.title)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--><style>@page Section1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.Section1{page:Section1}</style></head><body><div class="Section1">${ttDocHtml(D)}</div></body></html>`, 'application/msword');
+}
+function ttExcel(kind, id){
+  if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  const D = ttDocData(kind, id), times = [...new Set(D.slots.map(x => x.start + '–' + x.end))].sort();
+  const aoa = [[D.title], ...D.lines.map(l => [l]), [], ['Time', ...D.days.map(([, l]) => l)], ...times.map(tm => [tm.split('–').map(ftime).join(' – '), ...D.days.map(([d]) => D.slots.filter(x => x.day === d && x.start + '–' + x.end === tm).map(x => { const c = D.cell(x); return c.main + (c.sub ? ' (' + c.sub + ')' : ''); }).join('\n'))]), [], D.list.head, ...D.list.rows];
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 16 }, ...D.days.map(() => ({ wch: 30 }))];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Timetable'); XLSX.writeFile(wb, ttFile(D, 'xlsx'));
+}
+
+/* ============ MARKS: one-step upload from Excel (columns → total or parts with marks and CO) ============ */
+function marksUpload(courseId){
+  const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
+  if(!c.classId) return toast('Choose the course’s student list first (open the course → “Student list for marks”).', true);
+  const as = state.data.assessments.filter(a => a.courseId === courseId);
+  state.mu = { courseId, grid: null };
+  openModal(`<div class="mh"><h2>Upload marks — ${esc(courseName(courseId, true))}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f">Assessment</label><select class="inp" id="muA" onchange="muToggle()"><option value="">New assessment…</option>${as.map(a => `<option value="${a.id}">${esc(a.title)}${a.date ? ' · ' + fdate(a.date, 'short') : ''}</option>`).join('')}</select></div>
+    <div id="muNew" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">Title</label><input class="inp" id="muT" placeholder="CIA-1"></div><div><label class="f">Date</label><input class="inp" type="date" id="muD" value="${today()}"></div></div></div>
+    <div class="imp-box" style="margin-top:10px"><div style="font-size:13px;margin-bottom:6px">Any sheet with a <b>Reg. no.</b> (or Name) column and one or more marks columns. One marks column = total marks; several columns (Q1, Q2, Part A …) = parts. A max row (“Max 10 10 20”) and a CO row (“CO1 CO1 CO2”) under the header are picked up if present — otherwise set them below.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">Choose .xlsx / .csv<input type="file" hidden accept=".xlsx,.xls,.csv,.ods" onchange="muFile(this.files[0])"></label><span class="faint" style="font-size:12.5px">or paste cells copied from Excel / Google Sheets:</span></div>
+      <textarea class="inp" id="muPaste" style="margin-top:6px" placeholder="Reg. no.&#9;Name&#9;Q1&#9;Q2&#9;Q3" oninput="clearTimeout(window._mut);window._mut=setTimeout(muPasteRead,400)"></textarea></div>
+    <div id="muMap"></div></div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="muSave" onclick="muSave()" disabled>Save marks</button></div>`);
+}
+function muToggle(){ const n = $('#muNew'); if(n) n.style.display = $('#muA').value ? 'none' : 'grid'; if(state.mu && state.mu.grid) muMap(); }
+async function muFile(file){
+  if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); state.mu.grid = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false }).map(r => r.map(x => String(x).trim())); muMap(); }
+  catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+function muPasteRead(){
+  const t = ($('#muPaste') || {}).value || ''; if(!t.trim()) return;
+  const lines = t.replace(/\r/g, '').split('\n').filter(x => x.trim()); const sep = lines.some(l => l.includes('\t')) ? '\t' : ',';
+  state.mu.grid = lines.map(l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''))); muMap();
+}
+/* read the grid: header row, optional max / CO rows, reg & name columns, marks columns */
+function muParse(grid){
+  const hi = grid.slice(0, 15).findIndex(r => r.some(c => /reg|roll|register|usn|enrol|student|name/i.test(c)));
+  if(hi < 0) return { err: 'No header row found — the first row should name the columns (Reg. no., Name, then the marks columns).' };
+  const H = grid[hi], regC = H.findIndex(h => /reg|roll|register|usn|enrol/i.test(h)), nameC = H.findIndex((h, i) => i !== regC && /name|student/i.test(h));
+  let r0 = hi + 1, maxRow = null, coRow = null;
+  for(let k = 0; k < 3 && grid[r0]; k++){
+    const r = grid[r0], id = [r[regC], r[nameC]].filter(x => x !== undefined).join(' ');
+    if(r.some(x => /^CO\s*\d+$/i.test(x))){ coRow = r; r0++; continue; }
+    if(/max|out of|total marks|marks$/i.test(id) || (regC >= 0 && !r[regC] && r.some(x => x !== '' && !isNaN(+x)) && !(nameC >= 0 && r[nameC]))){ maxRow = r; r0++; continue; }
+    break;
+  }
+  const data = grid.slice(r0).filter(r => r.some(x => x !== '') && ((regC >= 0 && r[regC]) || (nameC >= 0 && r[nameC])));
+  const cols = H.map((h, i) => i).filter(i => i !== regC && i !== nameC && (H[i] || data.some(r => r[i] !== '')) && data.some(r => r[i] !== '' && (!isNaN(+r[i]) || /^(ab|a|absent)$/i.test(r[i]))))
+    .map(i => { const h = H[i] || 'Column ' + (i + 1); const mx = (maxRow && !isNaN(+maxRow[i]) && maxRow[i] !== '' ? maxRow[i] : '') || (h.match(/\/\s*(\d+(?:\.\d+)?)/) || h.match(/\((\d+(?:\.\d+)?)\)/) || [])[1] || '';
+      const co = ((coRow && coRow[i]) || (h.match(/\bCO\s*\d+\b/i) || [''])[0]).toUpperCase().replace(/\s+/g, '');
+      const isTot = /total|grand|overall|sum/i.test(h);
+      const hi2 = Math.max(0, ...data.map(r => +r[i]).filter(v => !isNaN(v)));
+      return { i, h, name: h.replace(/\(.*?\)/g, '').replace(/\/\s*\d+(\.\d+)?/, '').replace(/\bCO\s*\d+\b/i, '').trim() || h, max: mx, co, use: isTot ? 'skip' : 'part', hi: hi2 }; });
+  if(!cols.length) return { err: 'No marks columns found — the columns after Reg. no. / Name should hold numbers (or AB).' };
+  if(cols.filter(c => c.use === 'part').length === 0){ const t = cols.find(c => /total|grand|overall|sum/i.test(c.h)); if(t) t.use = 'total'; }
+  if(cols.filter(c => c.use === 'part').length === 1){ const only = cols.find(c => c.use === 'part'); if(!only.co) only.use = 'total'; }
+  return { regC, nameC, data, cols };
+}
+function muMap(){
+  const g = state.mu.grid, out = $('#muMap'); if(!g || !out) return;
+  const P = muParse(g); state.mu.P = P;
+  if(P.err){ out.innerHTML = `<div class="note" style="margin-top:10px;color:var(--bad)">${esc(P.err)}</div>`; $('#muSave').disabled = true; return; }
+  const c = WD.byId(state.data, 'courses', state.mu.courseId), studs = c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No') : [];
+  const matched = P.data.filter(r => muStudent(r, P, studs)).length;
+  const cos = coOptions(state.mu.courseId);
+  out.innerHTML = `<div style="margin-top:12px;font-size:13px"><b>${P.data.length} rows</b> in the sheet · <b>${matched}</b> matched to the class list${P.data.length - matched ? ` · <span style="color:var(--bad)">${P.data.length - matched} not matched</span> (${esc(P.data.filter(r => !muStudent(r, P, studs)).slice(0, 4).map(r => r[P.regC] || r[P.nameC]).join(', '))})` : ''}</div>
+    <div class="faint" style="font-size:12.5px;margin:4px 0 6px">For each marks column choose how to use it. Give parts their maximum marks; the CO is optional (only for CO-wise analysis). Total = sum of parts.</div>
+    <div class="tw"><table class="t"><thead><tr><th>Column in sheet</th><th>Use as</th><th>Name</th><th style="width:90px">Max</th><th style="width:110px">CO (optional)</th><th>Highest in sheet</th></tr></thead><tbody>
+    ${P.cols.map((x, k) => `<tr style="cursor:default"><td><b>${esc(x.h)}</b></td><td><select class="inp mu-use" style="min-width:140px" data-k="${k}" onchange="state.mu.P.cols[${k}].use=this.value;muCheck()"><option value="part" ${x.use === 'part' ? 'selected' : ''}>Part / question</option><option value="total" ${x.use === 'total' ? 'selected' : ''}>Total marks</option><option value="skip" ${x.use === 'skip' ? 'selected' : ''}>Skip</option></select></td>
+      <td><input class="inp" value="${esc(x.name)}" oninput="state.mu.P.cols[${k}].name=this.value"></td><td><input class="inp" type="number" min="0" step="any" value="${esc(x.max)}" placeholder="${x.hi || ''}" oninput="state.mu.P.cols[${k}].max=this.value;muCheck()"></td>
+      <td><select class="inp" onchange="state.mu.P.cols[${k}].co=this.value"><option value="">—</option>${cos.map(o => `<option ${o.code === x.co ? 'selected' : ''} title="${esc(o.text)}">${esc(o.code)}</option>`).join('')}</select></td><td class="faint">${x.hi || '—'}</td></tr>`).join('')}
+    </tbody></table></div><div id="muMsg" style="font-size:12.5px;margin-top:6px"></div>`;
+  muCheck();
+}
+function muStudent(r, P, studs){
+  const kR = x => String(x || '').toUpperCase().replace(/\s+/g, ''), kN = x => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+  return (P.regC >= 0 && r[P.regC] && studs.find(s => kR(s.regNo) && kR(s.regNo) === kR(r[P.regC]))) || (P.nameC >= 0 && r[P.nameC] && studs.find(s => kN(s.name) === kN(r[P.nameC]))) || null;
+}
+function muCheck(){
+  const P = state.mu.P, msg = $('#muMsg'), btn = $('#muSave'); if(!P || P.err) return;
+  const parts = P.cols.filter(c => c.use === 'part'), tot = P.cols.filter(c => c.use === 'total'); let e = '';
+  if(!parts.length && !tot.length) e = 'Choose at least one column to use.';
+  else if(tot.length > 1) e = 'Only one column can be the total.';
+  else if(parts.some(c => !(+c.max > 0))) e = 'Give every part its maximum marks.';
+  else if(parts.some(c => +c.hi > +c.max)) e = `Some marks are above the maximum (${parts.filter(c => +c.hi > +c.max).map(c => c.name).join(', ')}).`;
+  else if(!parts.length && tot.length && !(+tot[0].max > 0) && !$('#muA').value) e = 'Give the total column its maximum marks.';
+  if(msg) msg.innerHTML = e ? `<span style="color:var(--bad)">${esc(e)}</span>` : (parts.length ? `${parts.length} part${parts.length > 1 ? 's' : ''} · total out of ${Math.round(parts.reduce((x, c) => x + +c.max, 0) * 100) / 100}` : 'Single total mark');
+  if(btn) btn.disabled = !!e;
+}
+const muSave = guard(async () => {
+  const P = state.mu.P, cid = state.mu.courseId, c = WD.byId(state.data, 'courses', cid); if(!P || P.err) return;
+  const studs = state.data.students.filter(s => s.classId === c.classId && s.active !== 'No');
+  const parts = P.cols.filter(x => x.use === 'part'), tot = P.cols.find(x => x.use === 'total');
+  const aid = $('#muA').value; let a = aid ? Object.assign({}, WD.byId(state.data, 'assessments', aid)) : null;
+  if(!a){ const t = $('#muT').value.trim(); if(!t) return toast('Give the assessment a title (CIA-1, Mid-semester …).', true); a = { courseId: cid, title: t, kind: /cia|internal|test/i.test(t) ? 'CIA / internal test' : /assign/i.test(t) ? 'Assignment' : /quiz/i.test(t) ? 'Quiz' : /mid/i.test(t) ? 'Mid-semester exam' : 'Other', date: $('#muD').value, pass: '', weight: '' }; }
+  const val = v => { v = String(v ?? '').trim(); return v === '' ? '' : /^(ab|a|absent)$/i.test(v) ? 'AB' : v; };
+  const marks = Object.assign({}, a.marks || {}), cmarks = Object.assign({}, a.cmarks || {}); let n = 0;
+  if(parts.length){
+    const old = (a.components || []), comps = parts.map(x => { const o = old.find(p => p.name.toLowerCase() === x.name.toLowerCase()); return { id: o ? o.id : 'p' + Math.random().toString(36).slice(2, 8), name: x.name, max: String(x.max), co: x.co || '' }; });
+    a.components = comps; a.max = String(Math.round(comps.reduce((x, p) => x + +p.max, 0) * 100) / 100);
+    P.data.forEach(r => { const s = muStudent(r, P, studs); if(!s) return; const o = {}; parts.forEach((x, k) => { const v = val(r[x.i]); if(v !== '') o[comps[k].id] = v; }); if(!Object.keys(o).length) return;
+      cmarks[s.id] = o; const vs = Object.values(o); marks[s.id] = vs.includes('AB') && vs.every(v => v === 'AB' || v === '') ? 'AB' : String(Math.round(vs.filter(v => v !== 'AB').reduce((x, v) => x + +v, 0) * 100) / 100); n++; });
+    a.cmarks = cmarks;
+  } else {
+    if(+tot.max > 0) a.max = String(tot.max);
+    P.data.forEach(r => { const s = muStudent(r, P, studs); if(!s) return; const v = val(r[tot.i]); if(v === '') return; marks[s.id] = v; delete cmarks[s.id]; n++; });
+    if(a.cmarks) a.cmarks = cmarks;
+  }
+  if(!(+a.max > 0)) return toast('Give the maximum marks.', true);
+  if(!a.pass) a.pass = String(Math.round(+a.max * 0.4 * 100) / 100);
+  a.marks = marks;
+  await store.upsert('assessments', a);
+  closeModal(); toast(`Marks saved for ${n} student${n === 1 ? '' : 's'} — ${a.title}`);
+});
+function compCopy(k, aid){
+  const a = WD.byId(state.data, 'assessments', aid); if(!a) return;
+  const L = $(`#cp_${k}`); L.innerHTML = ''; (a.components || []).forEach(c => L.insertAdjacentHTML('beforeend', compRow({ name: c.name, max: c.max, co: c.co }))); compSum(); toast(`Copied ${a.components.length} parts from ${a.title}`);
 }
 /* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
 const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
@@ -6123,7 +6299,7 @@ function perfAnalysis(courseId){
   const wsum = as.reduce((x, a) => x + (+a.weight || 0), 0);
   const CO = coAnalysis(courseId);
   const rows = studs.map(s => {
-    const items = as.map(a => { const v = (a.marks || {})[s.id]; const ok = v !== undefined && v !== '' && v !== 'AB' && !isNaN(+v); return { a, v: v === undefined ? '' : v, pct: ok ? Math.round(+v / +a.max * 1000) / 10 : null, absent: v === 'AB', low: ok && a.pass !== '' && a.pass != null && +v < +a.pass }; });
+    const items = as.map(a => { const v = markOf(a, s.id); const ok = v !== undefined && v !== '' && v !== 'AB' && !isNaN(+v); return { a, v: v === undefined ? '' : v, pct: ok ? Math.round(+v / +a.max * 1000) / 10 : null, absent: v === 'AB', low: ok && a.pass !== '' && a.pass != null && +v < +a.pass }; });
     const got = items.filter(x => x.pct !== null);
     let pct = null;
     if(got.length){ if(wsum){ const w = got.reduce((x, i) => x + (+i.a.weight || 0), 0); pct = w ? Math.round(got.reduce((x, i) => x + i.pct * (+i.a.weight || 0), 0) / w * 10) / 10 : null; } if(pct === null) pct = Math.round(got.reduce((x, i) => x + i.pct, 0) / got.length * 10) / 10; }
@@ -6235,20 +6411,144 @@ function perfRefill(){
   const cur = readForm('perfNotes', f, modalState.base); closeModal();
   editRecord('perfNotes', null, Object.assign(cur, { basis: r.items.filter(x => x.v !== '').map(x => `${x.a.title} ${x.v}/${x.a.max}`).join(', '), pct: r.pct === null ? '' : String(r.pct), band: r.band || cur.band, remark: r.remark, remedial: r.remedial }));
 }
+/* ============ REMEDIAL MARKS, AUTOMATIC INTERNAL TOTAL, DETAILED ANALYSIS ============ */
+const REM_RULES = [['best','Better of original and remedial'],['pass','Better of the two, remedial capped at pass mark'],['replace','Replace original with remedial'],['add','Add remedial to original (up to the maximum)']];
+const REM_SHORT_L = { best:'Better of two', pass:'Capped at pass', replace:'Replace', add:'Add (≤ max)' };
+const REM_SHORT = { best:'better of two', pass:'capped at pass', replace:'replaced', add:'added' };
+/* the mark that counts: original, or the result of the teacher's remedial decision */
+function effMark(a, sid){
+  const base = (a.marks || {})[sid], r = (a.remedial || {})[sid];
+  const out = { v: base === undefined ? '' : base, base: base === undefined ? '' : base, rem: null };
+  if(!r || r.marks === '' || r.marks == null || isNaN(+r.marks)) return out;
+  const b = isMark(base) ? +base : 0, m = +r.marks, mx = +a.max, ps = a.pass !== '' && a.pass != null ? +a.pass : mx;
+  const v = r.rule === 'replace' ? m : r.rule === 'add' ? Math.min(mx, b + m) : r.rule === 'pass' ? Math.max(b, Math.min(m, ps)) : Math.max(b, m);
+  out.v = String(Math.round(v * 100) / 100); out.rem = r; return out;
+}
+function markOf(a, sid){ return effMark(a, sid).v; }
+function roundTot(v, c){ const r = (c && c.roundTotal) || 'Nearest whole number'; return r === 'Round up' ? Math.ceil(v - 1e-9) : r === 'Two decimals' ? Math.round(v * 100) / 100 : Math.round(v); }
+function markStats(vals, pass, max){
+  const v = vals.filter(x => x !== null).sort((a, b) => a - b), n = v.length; if(!n) return null;
+  const avg = v.reduce((a, b) => a + b, 0) / n, med = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2, sd = Math.sqrt(v.reduce((a, b) => a + (b - avg) ** 2, 0) / n);
+  const bins = [[0, 40, '< 40%'], [40, 50, '40–49%'], [50, 60, '50–59%'], [60, 70, '60–69%'], [70, 80, '70–79%'], [80, 90, '80–89%'], [90, 101, '90–100%']].map(([lo, hi, l]) => [l, v.filter(x => { const p = x / max * 100; return p >= lo && p < hi; }).length, lo]);
+  const r = x => Math.round(x * 100) / 100;
+  return { n, avg: r(avg), avgPct: r(avg / max * 100), med: r(med), sd: r(sd), hi: v[n - 1], lo: v[0], pass: pass === null ? null : v.filter(x => x >= pass).length, passPct: pass === null ? null : Math.round(v.filter(x => x >= pass).length / n * 1000) / 10, bins };
+}
+function distHtml(st){
+  const mx = Math.max(1, ...st.bins.map(b => b[1]));
+  return `<div class="dist">${st.bins.map(([l, n, lo]) => `<div class="dist-r"><span>${l}</span><div class="dist-b"><i style="width:${n / mx * 100}%;background:${lo < 40 ? 'var(--bad)' : lo < 50 ? 'var(--warn)' : lo < 70 ? 'var(--navy,#2b4c7e)' : 'var(--ok)'}"></i></div><b>${n}</b></div>`).join('')}</div>`;
+}
+function statTiles(L){ return `<div class="perf-bands">${L.map(([v, l, tone]) => `<div class="pb ${tone || ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`; }
+
+/* ---- one assessment: detailed analysis ---- */
+function openAnalysis(id){
+  const a = WD.byId(state.data, 'assessments', id); if(!a) return;
+  const studs = marksStudents(a), max = +a.max, pass = a.pass === '' || a.pass == null ? null : +a.pass;
+  const E = studs.map(s => ({ s, e: effMark(a, s.id) }));
+  const num = x => isMark(x) ? +x : null;
+  const st = markStats(E.map(x => num(x.e.v)), pass, max), st0 = markStats(E.map(x => num(x.e.base)), pass, max);
+  const absent = E.filter(x => x.e.v === 'AB').length, missing = E.filter(x => x.e.v === '').length, remN = E.filter(x => x.e.rem).length;
+  if(!st){ toast('No marks entered yet for ' + a.title + '.', true); return; }
+  const who = v => E.filter(x => num(x.e.v) === v).map(x => x.s.name).slice(0, 3).join(', ');
+  const tiles = statTiles([[`${st.n}/${studs.length}`, 'Marks entered'], [absent, 'Absent', absent ? 'warn' : ''], [`${st.avg} <small>(${st.avgPct}%)</small>`, 'Average'], [st.med, 'Median'], [st.sd, 'Std. deviation'], [st.hi, 'Highest'], [st.lo, 'Lowest', pass !== null && st.lo < pass ? 'bad' : ''], [pass === null ? '—' : `${st.passPct}%`, pass === null ? 'Pass (no pass mark)' : `Passed (${st.pass}/${st.n})`, pass !== null && st.passPct < 60 ? 'bad' : 'ok']]);
+  const P = (a.components || []).filter(c => +c.max > 0);
+  const parts = P.length ? `<h3 class="an-h">Part / question-wise</h3><div class="tw"><table class="t"><thead><tr><th>Part</th><th>CO</th><th>Max</th><th>Attempted</th><th>Average</th><th>Average %</th><th>Scored &lt; 40%</th><th>Level</th></tr></thead><tbody>${P.map(c => { const v = studs.map(s => ((a.cmarks || {})[s.id] || {})[c.id]).filter(isMark).map(Number); const av = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null, ap = av === null ? null : Math.round(av / c.max * 1000) / 10; return `<tr style="cursor:default"><td><b>${esc(c.name)}</b></td><td>${esc(c.co || '—')}</td><td>${esc(c.max)}</td><td>${v.length}</td><td>${av === null ? '—' : Math.round(av * 100) / 100}</td><td class="${ap !== null && ap < 50 ? 'low' : ''}">${ap === null ? '—' : ap + '%'}</td><td>${v.filter(x => x / c.max < 0.4).length}</td><td>${ap === null ? '' : ap < 40 ? '<span class="chip bad">Difficult</span>' : ap < 60 ? '<span class="chip warn">Moderate</span>' : ap < 80 ? '<span class="chip navy">Fair</span>' : '<span class="chip ok">Easy</span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  const ranked = E.filter(x => num(x.e.v) !== null).sort((x, y) => num(y.e.v) - num(x.e.v));
+  const below = pass === null ? [] : E.filter(x => x.e.v === 'AB' || (num(x.e.v) !== null && num(x.e.v) < pass) || (x.e.rem && num(x.e.base) !== null && num(x.e.base) < pass));
+  const remEff = remN && st0 ? `<div class="note" style="margin-top:10px"><b>Remedial effect</b> — ${remN} student${remN > 1 ? 's' : ''} given remedial marks. Average ${st0.avg} → <b>${st.avg}</b>${pass !== null ? ` · passed ${st0.pass}/${st0.n} → <b>${st.pass}/${st.n}</b>` : ''}.</div>` : '';
+  openModal(`<div class="mh"><h2>${esc(courseName(a.courseId, true))} · ${esc(a.title)} — analysis <span class="faint" style="font-weight:500;font-size:14px">out of ${esc(a.max)}${pass !== null ? ', pass ' + pass : ''}</span></h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    ${tiles}${remEff}
+    <div class="an-grid"><div><h3 class="an-h">Distribution of marks</h3>${distHtml(st)}${missing ? `<div class="faint" style="font-size:12px;margin-top:4px">${missing} student${missing > 1 ? 's' : ''} without marks yet.</div>` : ''}</div>
+    <div><h3 class="an-h">Top scorers</h3>${ranked.slice(0, 3).map((x, i) => `<div class="an-li">${i + 1}. <b>${esc(x.s.name)}</b> <span class="faint">${esc(x.s.regNo || '')}</span><span class="r">${esc(x.e.v)}</span></div>`).join('')}
+      <h3 class="an-h" style="margin-top:12px">Below pass / absent ${below.length ? `<span class="chip bad">${below.length}</span>` : ''}</h3>${below.length ? below.map(x => `<div class="an-li">${esc(x.s.name)} <span class="faint">${esc(x.s.regNo || '')}</span><span class="r">${x.e.rem ? `${esc(x.e.base || '—')} → <b>${esc(x.e.v)}</b> <span class="chip ok">R</span>` : `<b style="color:var(--bad)">${esc(x.e.v)}</b>`}</span></div>`).join('') : '<div class="faint">None.</div>'}</div></div>
+    ${parts}</div>
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportAnalysis('${a.id}')">⬇ Excel</button></div><button class="btn ghost" onclick="openMarks('${a.id}')">Enter marks</button><button class="btn" onclick="openRemedial('${a.id}')">Remedial marks</button></div>`, 'wide');
+}
+function exportAnalysis(id){
+  const a = WD.byId(state.data, 'assessments', id); if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  const P = (a.components || []).filter(c => +c.max > 0), pass = a.pass === '' || a.pass == null ? null : +a.pass;
+  const rows = marksStudents(a).map(s => { const e = effMark(a, s.id), o = { 'Reg. no.': s.regNo || '', Student: s.name }; P.forEach(c => o[`${c.name} (/${c.max})`] = ((a.cmarks || {})[s.id] || {})[c.id] ?? ''); o[`Original (/${a.max})`] = e.base; o['Remedial marks'] = e.rem ? e.rem.marks : ''; o['Decision'] = e.rem ? REM_SHORT[e.rem.rule] || '' : ''; o[`Final (/${a.max})`] = e.v; o['%'] = isMark(e.v) ? Math.round(+e.v / a.max * 1000) / 10 : ''; o.Result = e.v === 'AB' ? 'Absent' : isMark(e.v) && pass !== null ? (+e.v >= pass ? 'Pass' : 'Below pass') : ''; return o; });
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Marks');
+  const st = markStats(rows.map(r => r['%'] === '' ? null : +r[`Final (/${a.max})`]), pass, +a.max);
+  if(st) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Entered', st.n], ['Average', st.avg], ['Average %', st.avgPct], ['Median', st.med], ['Std. deviation', st.sd], ['Highest', st.hi], ['Lowest', st.lo], ['Passed', st.pass ?? ''], ['Pass %', st.passPct ?? ''], [], ['Range', 'Students'], ...st.bins.map(b => [b[0], b[1]])]), 'Analysis');
+  XLSX.writeFile(wb, `${courseName(a.courseId, true)}-${a.title}-analysis.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+
+/* ---- remedial / re-test marks: the teacher decides who and how they count ---- */
+function openRemedial(id, all){
+  const a = WD.byId(state.data, 'assessments', id); if(!a) return;
+  const pass = a.pass === '' || a.pass == null ? null : +a.pass, R = a.remedial || {};
+  const studs = marksStudents(a).filter(s => all || pass === null || R[s.id] || !isMark((a.marks || {})[s.id]) || +(a.marks || {})[s.id] < pass);
+  const ruleSel = (v, extra, cls, short) => `<select class="inp ${cls || ''}" ${extra || ''}>${REM_RULES.map(([k, l]) => `<option value="${k}" ${k === (v || 'best') ? 'selected' : ''} title="${esc(l)}">${esc(short ? REM_SHORT_L[k] : l)}</option>`).join('')}</select>`;
+  openModal(`<div class="mh"><h2>Remedial marks — ${esc(courseName(a.courseId, true))} · ${esc(a.title)} <span class="faint" style="font-weight:500;font-size:14px">out of ${esc(a.max)}${pass !== null ? ', pass ' + pass : ''}</span></h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="faint" style="font-size:12.5px;margin-bottom:8px">Enter the marks from the remedial / re-test and choose how each counts — your decision per student. The original mark is kept; totals, analysis and the performance page use the final mark. Leave remedial blank for no change.</div>
+    <div class="toolbar" style="margin-bottom:8px"><span style="font-size:13px">Decision for all:</span>${ruleSel('best', 'id="remAll" style="width:auto"')}<button class="btn ghost sm" onclick="$$('.rem-rule').forEach(s => s.value = $('#remAll').value);$$('.rem-m').forEach(remCalc)">Apply</button><span style="flex:1"></span><label class="chk" style="font-size:13px"><input type="checkbox" ${all ? 'checked' : ''} onchange="openRemedial('${a.id}', this.checked)"> Show all students</label></div>
+    ${studs.length ? `<div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th><th>Original</th><th style="width:90px">Remedial</th><th>Decision</th><th style="width:140px">Date</th><th>Note</th><th>Final</th></tr></thead><tbody>
+    ${studs.map(s => { const r = R[s.id] || {}, o = (a.marks || {})[s.id]; return `<tr style="cursor:default" data-sid="${s.id}"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td><td class="${o === 'AB' || (isMark(o) && pass !== null && +o < pass) ? 'low' : ''}"><b>${o === undefined || o === '' ? '—' : esc(o)}</b></td>
+      <td><input class="inp mkc rem-m" style="width:70px" inputmode="decimal" value="${esc(r.marks ?? '')}" oninput="remCalc(this)"></td><td>${ruleSel(r.rule, 'style="min-width:120px" onchange="remCalc(this)"', 'rem-rule', true)}</td>
+      <td><input class="inp" type="date" style="width:140px" value="${esc(r.date || '')}"></td><td><input class="inp" style="min-width:110px" placeholder="Re-test …" value="${esc(r.note || '')}"></td><td class="rem-f" style="font-weight:700"></td></tr>`; }).join('')}
+    </tbody></table></div>` : `<div class="card empty"><b>Everyone has passed</b>Tick “Show all students” to add remedial / improvement marks for anyone.</div>`}</div>
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button></div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="remSave" onclick="saveRemedial('${a.id}')">Save remedial marks</button></div>`, 'wide');
+  $$('.rem-m').forEach(remCalc);
+}
+function remRead(tr){ const i = $$('input,select', tr); return { marks: i[0].value.trim(), rule: i[1].value, date: i[2].value, note: i[3].value.trim() }; }
+function remCalc(el){
+  const tr = el.closest('tr'), id = (($('#remSave') || {}).getAttribute ? $('#remSave').getAttribute('onclick') : '').match(/'([^']+)'/)[1], a = WD.byId(state.data, 'assessments', id); if(!a) return;
+  const r = remRead(tr), inp = $('.rem-m', tr), f = $('.rem-f', tr); inp.classList.remove('bad');
+  if(r.marks !== '' && (isNaN(+r.marks) || +r.marks < 0 || +r.marks > +a.max)) inp.classList.add('bad');
+  const e = effMark(Object.assign({}, a, { remedial: { [tr.dataset.sid]: r } }), tr.dataset.sid); const pass = a.pass === '' || a.pass == null ? null : +a.pass;
+  f.innerHTML = e.v === '' ? '<span class="faint">—</span>' : `<span style="color:${isMark(e.v) && pass !== null ? (+e.v >= pass ? 'var(--ok)' : 'var(--bad)') : 'inherit'}">${esc(e.v)}</span>`;
+}
+const saveRemedial = guard(async id => {
+  const a = WD.byId(state.data, 'assessments', id); if(!a) return;
+  if($$('.rem-m.bad').length) return toast(`Remedial marks must be between 0 and ${a.max}.`, true);
+  const R = Object.assign({}, a.remedial || {}); let n = 0;
+  $$('tr[data-sid]').forEach(tr => { const r = remRead(tr); if(r.marks === ''){ delete R[tr.dataset.sid]; return; } R[tr.dataset.sid] = Object.assign(r, { date: r.date || today() }); n++; });
+  await store.upsert('assessments', Object.assign({}, a, { remedial: R }));
+  closeModal(); toast(`Remedial marks saved for ${n} student${n === 1 ? '' : 's'}`); openAnalysis(id);
+});
+
+/* ---- course: automatic internal total + analysis ---- */
+function internalTotals(courseId){
+  const c = WD.byId(state.data, 'courses', courseId) || {};
+  const as = state.data.assessments.filter(a => a.courseId === courseId && +a.max > 0).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
+  const studs = as[0] ? marksStudents(as[0]) : (c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No') : []);
+  const wsum = as.reduce((x, a) => x + (+a.weight || 0), 0), outOf = wsum || as.reduce((x, a) => x + +a.max, 0);
+  const fin = +c.internalMax > 0 ? +c.internalMax : outOf;
+  const rows = studs.map(s => {
+    const vals = as.map(a => ({ a, e: effMark(a, s.id) }));
+    const raw = vals.reduce((x, { a, e }) => x + (isMark(e.v) ? (wsum ? +e.v / +a.max * (+a.weight || 0) : +e.v) : 0), 0);
+    const total = roundTot(raw / (outOf || 1) * fin, c);
+    const has = vals.some(v => isMark(v.e.v) || v.e.v === 'AB');
+    return { s, vals, total: has ? total : null, pct: has ? Math.round(raw / (outOf || 1) * 1000) / 10 : null, missing: vals.filter(v => v.e.v === '').map(v => v.a.title), rem: vals.filter(v => v.e.rem).length };
+  });
+  const pass = +c.internalPass > 0 ? +c.internalPass : Math.round(fin * 0.4 * 100) / 100;
+  return { c, as, studs, wsum, outOf, fin, pass, rows, st: markStats(rows.map(r => r.total), pass, fin) };
+}
 function marksSummary(courseId){
-  const as = state.data.assessments.filter(a => a.courseId === courseId).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
-  const studs = as[0] ? marksStudents(as[0]) : [];
-  const wsum = as.reduce((x, a) => x + (+a.weight || 0), 0);
-  const total = s => as.reduce((x, a) => { const v = (a.marks || {})[s.id]; return x + (v !== undefined && v !== '' && v !== 'AB' && !isNaN(+v) ? (wsum ? (+v / +a.max) * (+a.weight || 0) : +v) : 0); }, 0);
-  openModal(`<div class="mh"><h2>${esc(courseName(courseId))} — consolidated marks</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb"><div class="tw"><table class="t"><thead><tr><th>Reg. no.</th><th>Student</th>${as.map(a => `<th>${esc(a.title)}<br><span class="faint">/${esc(a.max)}${a.weight ? ' · ' + esc(a.weight) + '%' : ''}</span></th>`).join('')}<th>${wsum ? 'Weighted (/' + wsum + ')' : 'Total'}</th></tr></thead><tbody>
-    ${studs.map(s => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${as.map(a => { const v = (a.marks || {})[s.id]; const low = v !== undefined && v !== '' && v !== 'AB' && a.pass !== '' && a.pass != null && +v < +a.pass; return `<td style="${low ? 'color:var(--bad);font-weight:600' : ''}">${v === undefined ? '' : esc(v)}</td>`; }).join('')}<td><b>${+total(s).toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="mf"><button class="btn ghost" onclick="exportConsolidated('${courseId}')">⬇ Excel</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+  const T = internalTotals(courseId), c = T.c; if(!T.as.length) return toast('No assessments yet.', true);
+  const basis = T.wsum ? `weighted — ${T.as.map(a => `${a.title} ${a.weight || 0}`).join(' + ')} = ${T.wsum}` : `sum of marks — ${T.as.map(a => `${a.title} ${a.max}`).join(' + ')} = ${T.outOf}`;
+  const asRows = T.as.map(a => { const v = T.studs.map(s => markOf(a, s.id)), st = markStats(v.map(x => isMark(x) ? +x : null), a.pass === '' || a.pass == null ? null : +a.pass, +a.max); const rn = Object.keys(a.remedial || {}).length;
+    return `<tr onclick="openAnalysis('${a.id}')"><td><b>${esc(a.title)}</b></td><td>${esc(a.max)}</td><td>${T.wsum ? esc(a.weight || '0') : '—'}</td><td>${st ? st.n : 0}/${T.studs.length}</td><td>${st ? st.avg + ' (' + st.avgPct + '%)' : '—'}</td><td>${st && st.passPct !== null ? st.passPct + '%' : '—'}</td><td>${st ? st.hi + ' / ' + st.lo : '—'}</td><td>${rn ? `<span class="chip ok">${rn}</span>` : '<span class="faint">0</span>'}</td><td><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial</button></td></tr>`; }).join('');
+  const st = T.st;
+  openModal(`<div class="mh"><h2>${esc(courseName(courseId))} — internal total & analysis</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <div class="note" style="margin-top:0">Total is calculated automatically: <b>${esc(basis)}</b>${+c.internalMax > 0 ? `, converted to <b>${T.fin}</b>` : ''} · ${esc(c.roundTotal || 'Nearest whole number')} · remedial decisions applied. <button class="linkbtn" onclick="closeModal();editRecord('courses','${c.id}')">Change total out of / rounding</button> · weights are set in each assessment.</div>
+    ${st ? statTiles([[`${st.n}/${T.studs.length}`, 'With marks'], [`${st.avg} <small>/ ${T.fin}</small>`, 'Average total'], [st.med, 'Median'], [st.sd, 'Std. deviation'], [st.hi, 'Highest'], [st.lo, 'Lowest', st.lo < T.pass ? 'bad' : ''], [`${st.passPct}%`, `≥ ${T.pass} (${st.pass}/${st.n})`, st.passPct < 60 ? 'bad' : 'ok']]) : ''}
+    <div class="an-grid one"><div><h3 class="an-h">Assessments <span class="faint" style="font-weight:400;font-size:12px">(tap for its analysis)</span></h3><div class="tw"><table class="t"><thead><tr><th>Assessment</th><th>Max</th><th>Weight</th><th>Entered</th><th>Average</th><th>Pass %</th><th>High / low</th><th>Remedial</th><th></th></tr></thead><tbody>${asRows}</tbody></table></div></div>
+    ${st ? `<div><h3 class="an-h">Distribution of totals</h3>${distHtml(st)}</div>` : ''}</div>
+    <h3 class="an-h">Students</h3><div class="tw"><table class="t"><thead><tr><th>Reg. no.</th><th>Student</th>${T.as.map(a => `<th>${esc(a.title)}<br><span class="faint" style="font-weight:400">/ ${esc(a.max)}${T.wsum ? ' → ' + esc(a.weight || 0) : ''}</span></th>`).join('')}<th>Total<br><span class="faint" style="font-weight:400">/ ${T.fin}</span></th><th>%</th><th>Band</th></tr></thead><tbody>
+    ${T.rows.map(r => `<tr style="cursor:default"><td>${esc(r.s.regNo || '')}</td><td>${esc(r.s.name)}${r.missing.length && r.total !== null ? ` <span class="chip warn" title="No marks: ${esc(r.missing.join(', '))}">${r.missing.length} missing</span>` : ''}</td>${r.vals.map(({ a, e }) => { const low = isMark(e.v) && a.pass !== '' && a.pass != null && +e.v < +a.pass; return `<td style="${low ? 'color:var(--bad);font-weight:600' : ''}" ${e.rem ? `title="Original ${esc(e.base || '—')} · remedial ${esc(e.rem.marks)} (${esc(REM_SHORT[e.rem.rule] || '')})"` : ''}>${e.v === '' ? '<span class="faint">—</span>' : esc(e.v)}${e.rem ? '<sup class="rem-s">R</sup>' : ''}</td>`; }).join('')}<td><b style="${r.total !== null && r.total < T.pass ? 'color:var(--bad)' : ''}">${r.total === null ? '—' : r.total}</b></td><td>${r.pct === null ? '—' : r.pct + '%'}</td><td>${r.pct === null ? '' : `<span class="chip ${PERF_TONE[perfBand(r.pct)]}">${perfBand(r.pct)}</span>`}</td></tr>`).join('')}
+    </tbody></table></div><div class="faint" style="font-size:12px;margin-top:6px"><sup class="rem-s">R</sup> = remedial marks applied (hover for the original). AB counts as 0 in the total.</div></div>
+    <div class="mf"><button class="btn ghost" onclick="exportConsolidated('${courseId}')">⬇ Excel</button>${c.classId ? `<button class="btn ghost" onclick="closeModal();state.filters.perfCourse='${courseId}';go('performance')">Performance & remedial</button>` : ''}<button class="btn" onclick="closeModal()">Close</button></div>`, 'wide');
 }
 function exportConsolidated(courseId){
-  const as = state.data.assessments.filter(a => a.courseId === courseId); const studs = as[0] ? marksStudents(as[0]) : [];
-  const rows = studs.map(s => { const o = { 'Reg. no.': s.regNo || '', Student: s.name }; as.forEach(a => o[a.title] = (a.marks || {})[s.id] ?? ''); return o; });
   if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Marks'); XLSX.writeFile(wb, `${courseName(courseId, true)}-internal-marks.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+  const T = internalTotals(courseId);
+  const rows = T.rows.map(r => { const o = { 'Reg. no.': r.s.regNo || '', Student: r.s.name }; r.vals.forEach(({ a, e }) => { o[`${a.title} (/${a.max})`] = e.v; if(Object.keys(a.remedial || {}).length){ o[`${a.title} original`] = e.base; o[`${a.title} remedial`] = e.rem ? `${e.rem.marks} (${REM_SHORT[e.rem.rule] || ''})` : ''; } }); o[`Total (/${T.fin})`] = r.total ?? ''; o['%'] = r.pct ?? ''; o.Band = r.pct === null ? '' : perfBand(r.pct); o.Result = r.total === null ? '' : r.total >= T.pass ? 'Pass' : 'Below pass'; return o; });
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Internal marks');
+  const an = [['Assessment', 'Max', 'Weight', 'Entered', 'Average', 'Average %', 'Median', 'Std. dev.', 'Highest', 'Lowest', 'Pass %', 'Remedial given']].concat(T.as.map(a => { const st = markStats(T.studs.map(s => markOf(a, s.id)).map(x => isMark(x) ? +x : null), a.pass === '' || a.pass == null ? null : +a.pass, +a.max) || {}; return [a.title, +a.max, +a.weight || '', st.n || 0, st.avg ?? '', st.avgPct ?? '', st.med ?? '', st.sd ?? '', st.hi ?? '', st.lo ?? '', st.passPct ?? '', Object.keys(a.remedial || {}).length]; }));
+  if(T.st) an.push([], ['Total (/' + T.fin + ')', '', '', T.st.n, T.st.avg, T.st.avgPct, T.st.med, T.st.sd, T.st.hi, T.st.lo, T.st.passPct], [], ['Range', 'Students'], ...T.st.bins.map(b => [b[0], b[1]]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(an), 'Analysis');
+  XLSX.writeFile(wb, `${courseName(courseId, true)}-internal-marks.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
 }
 
 /* ============================ IMPORT FROM EXCEL ============================
