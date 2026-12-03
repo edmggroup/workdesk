@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-03-5">
-<meta name="app-version" content="1.34">
+<meta name="app-build" content="2026-12-03-7">
+<meta name="app-version" content="1.36">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -681,12 +681,14 @@ dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin
 .vol-list,.act-list{display:flex;flex-direction:column;gap:6px}
 .tt-fac{margin:2px 0 10px;font-size:13.5px;color:var(--muted)}.tt-fac b{color:var(--text)}
 .cls-p .tt-t{display:block;font-size:12px;font-weight:600;color:var(--navy,inherit)}
-.an-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:12px}@media (max-width:760px){.an-grid{grid-template-columns:1fr}}
-.an-grid.one{grid-template-columns:1fr}.an-grid.one .dist{max-width:560px}
+.an-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:12px}@media (max-width:760px){.an-grid{grid-template-columns:minmax(0,1fr)}}
+.an-grid.one{grid-template-columns:minmax(0,1fr)}.an-grid.one .dist{max-width:560px}
 .an-h{font-size:14px;margin:14px 0 6px}.an-li{display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}.an-li .r{margin-left:auto;display:flex;gap:4px;align-items:center}
 .dist{display:flex;flex-direction:column;gap:5px}.dist-r{display:grid;grid-template-columns:70px 1fr 30px;gap:8px;align-items:center;font-size:12.5px}.dist-b{background:var(--bg2,rgba(127,127,127,.12));border-radius:4px;height:14px;overflow:hidden}.dist-b i{display:block;height:100%;border-radius:4px}
 .rem-s{color:var(--ok);font-weight:700;margin-left:2px}.perf-bands .pb small{font-size:11px;font-weight:500}
-.cp-row{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.cp-row{display:grid;grid-template-columns:minmax(160px,2fr) minmax(90px,1fr) minmax(100px,1fr) 34px;gap:8px;align-items:center;margin-bottom:6px}.cp-head{font-size:11.5px;font-weight:650;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.cs-man{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.cs-man summary{cursor:pointer;font-weight:600;font-size:13.5px}.cs-man .tw{margin-top:8px}
+.cls-tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--navy-soft,rgba(43,76,126,.1));color:var(--navy,#2b4c7e);margin:2px 0 6px}
 .marks-t input.mkc{width:64px;padding:6px 6px;text-align:center}
 .marks-t input.mk[readonly]{background:var(--bg2,transparent);font-weight:700;width:72px;text-align:center}
 .marks-t th .co{display:block;font-weight:500;font-size:11px;color:var(--muted)}
@@ -790,7 +792,7 @@ var WD = (function () {
     'plans', 'publications', 'collaborations', 'conferences', 'reviews', 'contacts', 'metrics',
     'projects',
     'responsibilities', 'committees', 'meetings', 'actions', 'reminders',
-    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank', 'classSlots', 'classExtra', 'classNotices', 'studentRecords', 'perfNotes'
+    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank', 'classSlots', 'classExtra', 'classNotices', 'studentRecords', 'perfNotes', 'classMarks'
   ];
 
   /* Reminder categories: label, default lead time (days before), default on. */
@@ -1754,7 +1756,7 @@ const SCHEMA = {
       {k:'notes', label:'Notes', type:'textarea'}
 ,
       {k:'docs', label:'Documents & links (Google Drive / OneDrive)', type:'links', full:true}
-    ], cols:['code','title','kind','classLabel','semesterId','credits','courseLinks'], sort:['code','asc'] },
+    ], cols:['code','title','kind','classLabel','stuList','semesterId','credits','courseLinks'], sort:['code','asc'] },
 
   slots: { label:'Timetable slots', one:'timetable slot',
     fields:[
@@ -1983,6 +1985,17 @@ const SCHEMA = {
       {k:'status', label:'Status', type:'select', opts:['Shared','Partly done','Closed'], def:'Shared'},
       {k:'docs', label:'Circular / form (Drive / OneDrive link)', type:'links', full:true}
     ], cols:['date','title','kind','priority','from','deadline','pending','status'], sort:['date','desc'] },
+  classMarks: { label:'Class marks', one:'subject marks entry',
+    fields:[
+      {k:'classId', label:'Class', type:'ref', ref:'classGroups', req:true},
+      {k:'title', label:'Assessment', type:'text', req:true, ph:'CIA-1'},
+      {k:'subject', label:'Subject / code', type:'text', req:true},
+      {k:'teacher', label:'Faculty', type:'text'},
+      {k:'date', label:'Date', type:'date'},
+      {k:'max', label:'Maximum marks', type:'number', req:true},
+      {k:'pass', label:'Pass mark', type:'number'},
+      {k:'notes', label:'Notes', type:'textarea', full:true}
+    ], cols:['title','subject','teacher','classId','max'], sort:['title','asc'] },
   perfNotes: { label:'Performance & remedial', one:'performance remark',
     fields:[
       {k:'courseId', label:'Course', type:'ref', ref:'courses', req:true},
@@ -2447,7 +2460,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -2884,7 +2897,7 @@ const NAV = [
   ['dashboard','Dashboard'], ['notes','Notepad'], ['calendar','Calendar'], ['events','Events'], ['actions','Action items'], ['reminders','Reminders'], ['agenda','Alerts'], ['weekReview','Weekly review'],
   { g:'Teaching', items:[['academic','Academic calendar'],['timetable','Timetable'],['diary','Work diary'],['classAdjust','Class adjustments'],['courses','Courses'],['assessments','Marks'],['performance','Performance & remedial']] },
   { g:'Examinations', items:[['examDuties','Exam duties'],['evaluations','Evaluations'],['qbank','Question banks & papers'],['repeatExams','CIA repeats & exceptions']] },
-  { g:'Class Teacher', items:[['classTeacher:overview','My class'],['classTeacher:students','Students'],['classTeacher:timetable','Class timetable'],['classTeacher:changes','Extra classes & changes'],['classTeacher:notices','Instructions & reminders'],['classTeacher:records','Student records'],['classTeacher:log','Class log'],['classTeacher:details','Class details']] },
+  { g:'Class Teacher', items:[['classTeacher:overview','My class'],['classTeacher:students','Students'],['classTeacher:marks','Class marks & analysis'],['classTeacher:timetable','Class timetable'],['classTeacher:changes','Extra classes & changes'],['classTeacher:notices','Instructions & reminders'],['classTeacher:records','Student records'],['classTeacher:log','Class log'],['classTeacher:details','Class details']] },
   { g:'Mentor', items:[['mentees','Mentees'],['mentorMeetings','Mentoring meetings']] },
   { g:'Research', items:[['plans','Research plans'],['publications','Publications'],['collaborations','Collaborations'],['conferences','Conferences'],['reviews','Peer review & editorial'],['researcher','Researcher database']] },
   { g:'Projects & funding', items:[['projects','Projects & grants'],['fundingCalls','Funding calls']] },
@@ -3131,7 +3144,7 @@ function fieldHtml(coll, f, rec){
     case 'complist': {
       const items = Array.isArray(v) ? v : [];
       input = `<datalist id="coList">${coOptions(rec && rec.courseId).map(c => `<option value="${esc(c.code)}">${esc(c.text || '')}</option>`).join('')}</datalist>
-        <div class="cp-list" id="cp_${f.k}">${items.map(compRow).join('')}</div>
+        <div class="cp-row cp-head"><span>Part / question</span><span>Max marks</span><span>CO</span><span></span></div><div class="cp-list" id="cp_${f.k}">${items.map(compRow).join('')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"><button type="button" class="btn ghost sm" onclick="$('#cp_${f.k}').insertAdjacentHTML('beforeend', compRow({}));compSum()">+ Add part / question</button><button type="button" class="btn ghost sm" onclick="compQuick('${f.k}')">Quick split…</button>${(() => { const src = state.data.assessments.filter(a => (a.components || []).length && a.id !== (rec && rec.id)); return src.length ? `<select class="inp" style="width:auto;max-width:240px" onchange="if(this.value){compCopy('${f.k}', this.value);this.value=''}"><option value="">Copy parts from…</option>${src.map(a => `<option value="${a.id}">${esc(courseName(a.courseId, true).split(' · ')[0] + ' · ' + a.title + ' (' + a.components.map(c => c.name).join(', ').slice(0, 40) + ')')}</option>`).join('')}</select>` : ''; })()}<span id="cpSum" class="faint" style="font-size:12.5px"></span></div>
         <div class="help"><b>Optional.</b> Leave empty for a single total mark. Only if you want part-wise marks or CO-wise analysis: add the parts with their marks and CO (or copy them from another assessment). Easiest: on the Marks page use <b>⬆ Upload marks (Excel)</b> — the parts are read from your sheet’s columns.</div>`;
       break;
@@ -3300,6 +3313,7 @@ function findClash(coll, rec){
 
 /* hooks: extra buttons in the modal footer, and post-save behaviour */
 const FORM_EXTRAS = {
+  courses: rec => rec.id ? `<button type="button" class="btn ghost sm" onclick="closeModal();courseStudents('${rec.id}')">👥 Student list</button>` : '',
   meetings: rec => rec.id ? `<button type="button" class="btn ghost sm" onclick="addActionFrom('${esc(WD.meetingTitle(state.data, rec)).replace(/'/g, '&#39;')} — ${fdate(rec.date)}', 'meetings:${rec.id}')">+ Action item from this meeting</button>` : '',
   mentorMeetings: rec => rec.id ? `<button type="button" class="btn ghost sm" onclick="addActionFrom('Mentoring meeting — ${fdate(rec.date)}')">+ Action item</button>` : '',
   diary: rec => `<button type="button" class="btn ghost sm" onclick="copyLastTopic()">Continue from last class</button>`,
@@ -3449,7 +3463,7 @@ function editRecord(coll, id, preset){
   openModal(`<div class="mh"><h2>${existing ? 'Edit' : 'Add'} ${esc(sch.one)}</h2><button class="iconbtn" onclick="closeModal()" aria-label="Close">✕</button></div>
     <form id="recForm" novalidate><div class="mb"><div id="formErr"></div><div class="fg">${sch.fields.map(f => fieldHtml(coll, f, rec) + (f.k === dayCheckAfter(coll) ? '<div id="dayCheck" style="grid-column:1/-1"></div>' : '')).join('')}</div>${existing && ['projects','fundingCalls'].includes(coll) ? researchersPanel(coll, id) : ''}${existing && LINKABLE_PARENTS.includes(coll) ? connectedPanel(coll, id) : ''}${existing && (coll === 'students' || coll === 'mentees') ? studentHistory(coll, existing) : ''}</div>
     <div class="mf"><div class="left">${existing ? `<button type="button" class="btn danger sm" onclick="confirmDelete('${coll}','${id}')">Delete</button>` : ''}${FORM_EXTRAS[coll] ? FORM_EXTRAS[coll](rec) : ''}</div>
-    <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div></form>`);
+    <button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div></form>`, ['assessments','courses'].includes(coll) ? 'wide' : undefined);
   modalState = { coll, id, base: existing || {} };
   const form = $('#recForm');
   if(DATE_SPEC[coll]){
@@ -3643,6 +3657,7 @@ const clearBrokenLinks = guard(async () => {
 
 /* ============================ GENERIC LIST ============================ */
 const VIRTUAL = {
+  stuList: (coll, r) => { const n = r.classId ? state.data.students.filter(s => s.classId === r.classId && s.active !== 'No').length : 0; return `<button class="btn ghost sm" onclick="event.stopPropagation();courseStudents('${r.id}')">👥 ${r.classId ? n + ' student' + (n === 1 ? '' : 's') : 'Add list'}</button>`; },
   pctBand: (coll, r) => `${r.pct !== '' && r.pct != null ? esc(r.pct) + '% · ' : ''}<span class="chip ${PERF_TONE[r.band] || ''}">${esc(r.band || '—')}</span>`,
   volCount: (coll, r) => { const v = (r.volunteers || []).filter(m => m.status !== 'Past').length, a = (r.activities || []).length; return v || a ? esc([v ? v + ' volunteer' + (v > 1 ? 's' : '') : '', a ? a + ' activit' + (a > 1 ? 'ies' : 'y') : ''].filter(Boolean).join(' · ')) : '<span class="faint">—</span>'; },
   resLinks: (coll, r) => { const gs = !r.scholarLink && /scholar\.google\./i.test(r.profileLink || ''); const L = [[r.scholarLink || (gs ? r.profileLink : ''), 'Scholar'], [r.webLink, 'Web page'], [gs ? '' : r.profileLink, 'Profile'], [r.orcid && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(r.orcid.trim()) ? 'https://orcid.org/' + r.orcid.trim() : '', 'ORCID']].filter(x => x[0]); return L.length ? `<span class="links">${L.map(([u, l]) => `<a class="lk" href="${esc(/^https?:/i.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${l} ↗</a>`).join('')}</span>` : '<span class="faint">—</span>'; },
@@ -3691,7 +3706,7 @@ const VIRTUAL = {
   next: (coll, r) => { const d = WD.nextOccurrence(r, (r.repeat || 'None') === 'None' ? r.date : today()); return d ? `${fdate(d, 'dow')}${r.time ? ' ' + ftime(r.time) : ''}` : ''; },
   done: (coll, r) => (r.repeat || 'None') === 'None' ? (r.done ? chip('Done') : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')">Mark done</button>`) : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')" title="Skip to the next occurrence">Done for this time</button>`
 };
-const VIRTUAL_LABEL = { pctBand:'Performance', volCount:'Volunteers & activities', resLinks:'Links', qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
+const VIRTUAL_LABEL = { stuList:'Student list', pctBand:'Performance', volCount:'Volunteers & activities', resLinks:'Links', qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
 function lastMetDate(menteeId){ let d = null; state.data.mentorMeetings.forEach(m => { if(m.status === 'Held' && (m.menteeIds || []).includes(menteeId) && (!d || m.date > d)) d = m.date; }); return d; }
 
 function cellHtml(coll, k, r){
@@ -4363,7 +4378,7 @@ VIEWS.courses = () => {
           ${cv.units.length ? cv.units.map(u => `<div class="cov"><div class="nm" title="${esc(u.title)}">${esc(u.title)}</div>${bar(u.hours ? u.done / u.hours * 100 : (u.done ? 100 : 0), u.hours && u.done >= u.hours ? 'ok' : '')}<div class="pc">${+u.done.toFixed(1)}/${u.hours || '–'}h</div></div>`).join('') + `<div class="cov" style="border-top:1px solid var(--border);margin-top:4px;padding-top:7px;font-weight:600"><div>Overall</div>${bar(cv.pct || 0, cv.pct >= 100 ? 'ok' : '')}<div class="pc">${cv.pct === null ? '–' : cv.pct + '%'}</div></div>`
             : `<div class="muted" style="font-size:13.5px">No syllabus units yet. <button class="linkbtn" onclick="editRecord('courses','${c.id}')">Add units</button> (one per line: <span class="mono">Title | hours</span>).</div>`}
           ${courseLinks(c) ? `<div style="margin-top:10px">${courseLinks(c)}</div>` : ''}
-          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" onclick="editRecord('diary',null,{courseId:'${c.id}',date:'${today()}'})">+ Log class</button><button class="btn ghost sm" onclick="state.filters.diary={courseId:'${c.id}'};go('diary','entries')">Diary entries</button></div></div>`; }).join('')}</div>`
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" onclick="courseStudents('${c.id}')">👥 ${c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').length + ' students' : 'Add student list'}</button><button class="btn ghost sm" onclick="editRecord('diary',null,{courseId:'${c.id}',date:'${today()}'})">+ Log class</button><button class="btn ghost sm" onclick="state.filters.diary={courseId:'${c.id}'};go('diary','entries')">Diary entries</button></div></div>`; }).join('')}</div>`
         : `<div class="card empty"><b>No courses in this semester</b><div style="margin-top:10px"><button class="btn sm" onclick="editRecord('courses',null,{semesterId:'${cs ? cs.id : ''}'})">+ Add course</button></div></div>`);
   }
   return pageHead('Courses', 'Courses you teach — syllabus coverage from the work diary, and links to the syllabus, Google Classroom / Moodle and course page') + tb.html + body;
@@ -4991,7 +5006,7 @@ VIEWS.classTeacher = () => {
   const openN = cNot.filter(n => n.status !== 'Closed'), impN = openN.filter(n => n.priority === 'Important');
   const recs = state.data.studentRecords.filter(x => x.classId === cur.id), openR = recs.filter(x => x.status !== 'Closed');
   const reps = studs.filter(s => s.classRole);
-  const tb = tabs('classTeacher', [['overview','Overview'],['timetable',`Timetable (${cSlots.length})`],['changes',`Changes (${cExtra.filter(x => x.date >= t).length})`],['students',`Students (${studs.length})`],['notices',`Instructions (${openN.length})`],['records',`Records (${recs.length})`],['log',`Log (${log.length})`],['details','Details']]);
+  const tb = tabs('classTeacher', [['overview','Overview'],['timetable',`Timetable (${cSlots.length})`],['changes',`Changes (${cExtra.filter(x => x.date >= t).length})`],['students',`Students (${studs.length})`],['marks',`Class marks (${new Set(state.data.classMarks.filter(m => m.classId === cur.id).map(m => m.subject.toLowerCase())).size})`],['notices',`Instructions (${openN.length})`],['records',`Records (${recs.length})`],['log',`Log (${log.length})`],['details','Details']]);
   const sel = classes.length > 1 ? `<select class="inp" style="width:auto" onchange="state.filters.ctClass=this.value;rerender()">${classes.map(c => `<option value="${c.id}" ${c.id === cur.id ? 'selected' : ''}>${esc(c.name)}${c.status === 'Completed' ? ' (completed)' : ''}</option>`).join('')}</select>` : '';
   let body = '';
   if(tb.cur === 'overview'){
@@ -5021,6 +5036,7 @@ VIEWS.classTeacher = () => {
       + listTable('classSlots', { filter: x => x.classId === cur.id, preset: { classId: cur.id } });
   else if(tb.cur === 'changes') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Extra, remedial and make-up classes, substitutions, guest lectures, class tests, cancelled classes and days off for this class — upcoming ones are on your calendar and alerts.</div>` + listTable('classExtra', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
   else if(tb.cur === 'notices') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Instructions and circulars given to the class — who sent them, how they were shared, the date students must act by, and who is still pending. You are reminded on the deadline to check compliance.</div>` + listTable('classNotices', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
+  else if(tb.cur === 'marks') body = classMarksHtml(cur, studs);
   else if(tb.cur === 'details') body = classDetailsCard(cur, studs);
   else if(tb.cur === 'records') body = `<div class="muted" style="font-size:13px;margin-bottom:10px">Notes about students — discipline, warnings, apology letters, parent meetings, counselling, appreciation — with the action taken and the scanned letter or note kept in Drive. Each also shows in that student's history.</div>`
       + listTable('studentRecords', { filter: x => x.classId === cur.id, preset: { classId: cur.id, date: t } });
@@ -5948,7 +5964,9 @@ VIEWS.assessments = () => {
   const cards = courses.map(c => {
     const as = state.data.assessments.filter(a => a.courseId === c.id).sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
     const studs = c.classId ? state.data.students.filter(s => s.classId === c.classId && s.active !== 'No') : [];
-    return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<span class="faint">${studs.length} students</span>` : `<button class="linkbtn" onclick="editRecord('courses','${c.id}')">Choose student list</button>`}</span></h3>
+    const cg = c.classId ? WD.byId(state.data, 'classGroups', c.classId) : null, cls = [c.classLabel, cg && cg.name !== c.classLabel ? cg.name : ''].filter(Boolean);
+    return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<button class="linkbtn" onclick="courseStudents('${c.id}')">${studs.length} students</button>` : `<button class="linkbtn" onclick="courseStudents('${c.id}')">Add student list</button>`}</span></h3>
+      <div class="cls-tag">${cls.length ? esc(cls.join(' · ')) : 'Class not set'}${c.kind ? ` <span style="font-weight:500;opacity:.8">· ${esc(c.kind)}</span>` : ''}</div>
       ${as.length ? `<div class="tl">${as.map(a => { const vals = studs.map(s => markOf(a, s.id)).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
         return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt" style="display:flex;gap:4px"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button>${vals.length ? `<button class="btn ghost sm" title="Detailed analysis" onclick="event.stopPropagation();openAnalysis('${a.id}')">📊</button><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial${Object.keys(a.remedial || {}).length ? ' (' + Object.keys(a.remedial).length + ')' : ''}</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${c.classId ? `<button class="btn ghost sm" onclick="courseStudents('${c.id}')">👥 Student list (${state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').length})</button><button class="btn sm" onclick="marksUpload('${c.id}')">⬆ Upload marks (Excel)</button>` : `<button class="btn sm" onclick="courseStudents('${c.id}')">👥 Add student list</button>`}<button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Internal total & analysis</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
@@ -5969,7 +5987,7 @@ function coOptions(courseId){
 }
 function compRow(m){ return `<div class="cp-row" data-cid="${esc(m.id || ('p' + Math.random().toString(36).slice(2, 8)))}"><input class="inp" placeholder="Part / question (Part A, Q1 …)" value="${esc(m.name || '')}"><input class="inp" type="number" min="0" step="any" placeholder="Max" value="${esc(m.max || '')}" oninput="compSum()"><input class="inp" list="coList" placeholder="CO1" value="${esc(m.co || '')}" title="Course outcome this part tests"><button type="button" class="iconbtn" onclick="this.parentNode.remove();compSum()" title="Remove">✕</button></div>`; }
 function compSum(){
-  const rows = $$('.cp-row'), t = rows.reduce((x, r) => x + (+$$('input', r)[1].value || 0), 0), el = $('#cpSum'), f = $('#recForm');
+  const rows = $$('.cp-list .cp-row'), t = rows.reduce((x, r) => x + (+$$('input', r)[1].value || 0), 0), el = $('#cpSum'), f = $('#recForm');
   if(el) el.textContent = rows.length ? `Parts total ${Math.round(t * 100) / 100} — used as the maximum marks` : '';
   if(f && f.elements.max && rows.length && t > 0) f.elements.max.value = Math.round(t * 100) / 100;
 }
@@ -6009,7 +6027,7 @@ function openMarks(id){
     <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th>${head}</tr></thead><tbody>
     ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${row(s, i)}</tr>`).join('')}
     </tbody></table></div><div id="marksStats" class="faint" style="font-size:13px;margin-top:8px"></div></div>
-    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button>${Object.keys(m).length ? `<button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button><button class="btn ghost sm" onclick="openRemedial('${a.id}')">Remedial marks</button>` : ''}</div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`);
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button>${Object.keys(m).length ? `<button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button><button class="btn ghost sm" onclick="openRemedial('${a.id}')">Remedial marks</button>` : ''}</div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`, P.length ? 'wide' : undefined);
   if(P.length) $$('.mkc').forEach(i => compMark(i, a.pass === '' || a.pass == null ? null : +a.pass, true));
   $$('.mk').forEach(i => markCheck(i, +a.max, a.pass === '' || a.pass == null ? null : +a.pass));
   const f = $('[data-n="0"]'); if(f && window.innerWidth > 700) f.focus();
@@ -6203,7 +6221,7 @@ function marksUpload(courseId){
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">Choose .xlsx / .csv<input type="file" hidden accept=".xlsx,.xls,.csv,.ods" onchange="muFile(this.files[0])"></label><span class="faint" style="font-size:12.5px">or paste cells copied from Excel / Google Sheets:</span></div>
       <textarea class="inp" id="muPaste" style="margin-top:6px" placeholder="Reg. no.&#9;Name&#9;Q1&#9;Q2&#9;Q3" oninput="clearTimeout(window._mut);window._mut=setTimeout(muPasteRead,400)"></textarea></div>
     <div id="muMap"></div></div>
-    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="muSave" onclick="muSave()" disabled>Save marks</button></div>`);
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="muSave" onclick="muSave()" disabled>Save marks</button></div>`, 'wide');
 }
 function muToggle(){ const n = $('#muNew'); if(n) n.style.display = $('#muA').value ? 'none' : 'grid'; if(state.mu && state.mu.grid) muMap(); }
 async function muFile(file){
@@ -6224,11 +6242,11 @@ function muParse(grid){
   let r0 = hi + 1, maxRow = null, coRow = null;
   for(let k = 0; k < 3 && grid[r0]; k++){
     const r = grid[r0], id = [r[regC], r[nameC]].filter(x => x !== undefined).join(' ');
-    if(r.some(x => /^CO\s*\d+$/i.test(x))){ coRow = r; r0++; continue; }
+    if(r.some(x => /^CO\s*\d+$/i.test(x)) || /^co$/i.test(String(r[regC] ?? '').trim())){ coRow = r; r0++; continue; }
     if(/max|out of|total marks|marks$/i.test(id) || (regC >= 0 && !r[regC] && r.some(x => x !== '' && !isNaN(+x)) && !(nameC >= 0 && r[nameC]))){ maxRow = r; r0++; continue; }
     break;
   }
-  const data = grid.slice(r0).filter(r => r.some(x => x !== '') && ((regC >= 0 && r[regC]) || (nameC >= 0 && r[nameC])));
+  const data = grid.slice(r0).filter(r => r.some(x => x !== '') && ((regC >= 0 && r[regC]) || (nameC >= 0 && r[nameC])) && !/^(max|maximum|co|out of)$/i.test(String(r[regC] ?? '').trim()));
   const cols = H.map((h, i) => i).filter(i => i !== regC && i !== nameC && (H[i] || data.some(r => r[i] !== '')) && data.some(r => r[i] !== '' && (!isNaN(+r[i]) || /^(ab|a|absent)$/i.test(r[i]))))
     .map(i => { const h = H[i] || 'Column ' + (i + 1); const mx = (maxRow && !isNaN(+maxRow[i]) && maxRow[i] !== '' ? maxRow[i] : '') || (h.match(/\/\s*(\d+(?:\.\d+)?)/) || h.match(/\((\d+(?:\.\d+)?)\)/) || [])[1] || '';
       const co = ((coRow && coRow[i]) || (h.match(/\bCO\s*\d+\b/i) || [''])[0]).toUpperCase().replace(/\s+/g, '');
@@ -6316,15 +6334,47 @@ function courseStudents(courseId){
     ${cg ? `<div class="note" style="margin-top:0">Using the list of <b>${esc(cg.name)}</b> · ${studs.length} student${studs.length === 1 ? '' : 's'}${sharing.length ? ` · also used by ${esc(sharing.map(x => x.code || x.title).join(', '))}` : ''}.</div>` : `<div class="note" style="margin-top:0">This course has no student list yet. Use a class you already have, or make a new list for it — paste or upload the names once and reuse the same list for your other courses of that class.</div>`}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
       <div><label class="f">${cg ? 'Switch to another class list' : 'Use an existing class list'}</label><select class="inp" id="csUse"><option value="">${cg ? '— keep ' + esc(cg.name) + ' —' : (others.length ? '— choose —' : '(none yet)')}</option>${others.map(g => `<option value="${g.id}">${esc(g.name)} (${state.data.students.filter(s => s.classId === g.id && s.active !== 'No').length})</option>`).join('')}</select></div>
-      ${cg ? '' : `<div><label class="f">…or name a new list</label><input class="inp" id="csName" value="${esc(c.classLabel || '')}" placeholder="e.g. III B.Sc. PMC A"></div>`}
+      <div><label class="f">${cg ? '…or start a new list for this course' : '…or name a new list'}</label><input class="inp" id="csName" value="${cg ? '' : esc(c.classLabel || '')}" placeholder="e.g. III B.Sc. PMC A"></div>
     </div>
     ${addBox}
     ${noList.length ? `<div style="margin-top:10px"><label class="f">Use the same list for these courses too</label><div style="display:flex;flex-wrap:wrap;gap:6px 14px">${noList.map(x => `<label class="chk" style="font-size:13px"><input type="checkbox" class="cs-also" value="${x.id}" ${c.classLabel && x.classLabel === c.classLabel ? 'checked' : ''}> ${esc((x.code ? x.code + ' · ' : '') + x.title)}${x.classLabel ? ` <span class="faint">(${esc(x.classLabel)})</span>` : ''}</label>`).join('')}</div></div>` : ''}
-    ${studs.length ? `<h3 class="an-h">Students in the list <span class="faint" style="font-weight:400;font-size:12px">(tap to edit; mark “Active: No” to remove)</span></h3><div class="tw" style="max-height:260px;overflow:auto"><table class="t"><thead><tr><th>#</th><th>Reg. no.</th><th>Name</th><th>Email</th></tr></thead><tbody>${studs.map((s, i) => `<tr onclick="editRecord('students','${s.id}')"><td>${i + 1}</td><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td><td>${esc(s.email || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${studs.length ? `<h3 class="an-h" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Students in the list <span class="faint" style="font-weight:400;font-size:12px">(tap a name to edit)</span><span style="flex:1"></span><button type="button" class="btn ghost sm" id="csDelSel" onclick="csRemoveSel(this)" disabled>Remove selected</button></h3><div class="tw" style="max-height:300px;overflow:auto"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" title="Select all" onchange="$$('.cs-sel').forEach(x => x.checked = this.checked);csSelCount()"></th><th>#</th><th>Reg. no.</th><th>Name</th><th>Email</th></tr></thead><tbody>${studs.map((s, i) => `<tr onclick="if(event.target.type!=='checkbox')editRecord('students','${s.id}')"><td><input type="checkbox" class="cs-sel" value="${s.id}" onchange="csSelCount()"></td><td>${i + 1}</td><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td><td>${esc(s.email || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${csManageHtml(c)}
     </div>
     <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="csSave('${c.id}')">Save</button></div>`, 'wide');
-  state.cs = { rows: [] };
+  state.cs = { rows: [], manOpen: !!(state.cs && state.cs.manOpen) };
 }
+/* all student lists, to delete one added by mistake */
+function csManageHtml(c){
+  const L = state.data.classGroups.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  if(!L.length) return '';
+  return `<details class="cs-man" ${state.cs && state.cs.manOpen ? 'open' : ''} ontoggle="state.cs.manOpen=this.open"><summary>Manage all student lists (${L.length}) — delete a list added by mistake</summary><div class="tw"><table class="t"><thead><tr><th>List</th><th>Students</th><th>Used by courses</th><th></th></tr></thead><tbody>
+    ${L.map(g => { const n = state.data.students.filter(s => s.classId === g.id).length, used = state.data.courses.filter(x => x.classId === g.id), ct = g.role && g.role !== SUBJ_ROLE;
+      return `<tr style="cursor:default"><td><b>${esc(g.name)}</b>${g.id === c.classId ? ' <span class="chip ok">this course</span>' : ''}${ct ? ` <span class="chip navy">${esc(g.role)}</span>` : ''}</td><td>${n}</td><td>${used.length ? esc(used.map(x => x.code || x.title).join(', ')) : '<span class="faint">none</span>'}</td>
+      <td style="text-align:right">${ct ? '<span class="faint" style="font-size:12px">delete under Class Teacher → Class Details</span>' : `<button type="button" class="btn danger sm" onclick="csDeleteList('${g.id}','${c.id}', this)">Delete list</button>`}</td></tr>`; }).join('')}
+  </tbody></table></div><div class="faint" style="font-size:12px;margin-top:4px">Deleting a list removes its students and unlinks it from courses; marks already entered stay with the assessments.</div></details>`;
+}
+function csSelCount(){ const n = $$('.cs-sel:checked').length, b = $('#csDelSel'); if(b){ b.disabled = !n; b.textContent = n ? `Remove selected (${n})` : 'Remove selected'; b.dataset.ok = ''; } }
+const csRemoveSel = guard(async btn => {
+  const ids = $$('.cs-sel:checked').map(x => x.value); if(!ids.length) return;
+  if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = `Confirm — remove ${ids.length}?`; btn.classList.add('danger'); return; }
+  const recs = ids.map(id => WD.byId(state.data, 'students', id)).filter(Boolean);
+  for(const r of recs) await store.remove('students', r.id);
+  const cid = (($('.mf .btn:not(.ghost)') || {}).getAttribute ? $('.mf .btn:not(.ghost)').getAttribute('onclick') : '').match(/'([^']+)'/);
+  if(cid) courseStudents(cid[1]);
+  toast(`${recs.length} student${recs.length > 1 ? 's' : ''} removed`, false, { label: 'Undo', fn: async () => { for(const r of recs) await store.upsert('students', r); } });
+});
+const csDeleteList = guard(async (gid, courseId, btn) => {
+  const g = WD.byId(state.data, 'classGroups', gid); if(!g) return;
+  const studs = state.data.students.filter(s => s.classId === gid), used = state.data.courses.filter(x => x.classId === gid);
+  if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = `Confirm — delete ${studs.length} student${studs.length === 1 ? '' : 's'}${used.length ? ', unlink ' + used.length + ' course' + (used.length > 1 ? 's' : '') : ''}?`; return; }
+  for(const x of used) await store.upsert('courses', Object.assign({}, x, { classId: '' }));
+  for(const s of studs) await store.remove('students', s.id);
+  await store.remove('classGroups', gid);
+  state.cs = Object.assign(state.cs || {}, { manOpen: true }); const keep = state.cs;
+  courseStudents(courseId); state.cs = Object.assign(state.cs, { manOpen: true });
+  toast(`List “${g.name}” deleted`, false, { label: 'Undo', fn: async () => { await store.upsert('classGroups', g); for(const s of studs) await store.upsert('students', s); for(const x of used) await store.upsert('courses', x); } });
+});
 async function csFile(file){
   if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
   try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }); csGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false }).map(r => r.map(x => String(x).trim()))); }
@@ -6348,8 +6398,8 @@ function csGrid(grid){
 }
 const csSave = guard(async courseId => {
   const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
-  let classId = ($('#csUse') || {}).value || c.classId || '';
   const nm = (($('#csName') || {}).value || '').trim(), rows = (state.cs && state.cs.rows) || [];
+  let classId = ($('#csUse') || {}).value || (nm && c.classId ? '' : c.classId) || '';
   if(!classId){
     if(!rows.length) return toast('Choose an existing class list, or paste / upload the students.', true);
     const g = await store.upsert('classGroups', { name: nm || c.classLabel || ((c.code || c.title) + ' students'), programme: '', semesterId: c.semesterId || '', role: SUBJ_ROLE, status: 'Active', attendanceMin: '75' });
@@ -6363,6 +6413,291 @@ const csSave = guard(async courseId => {
   closeModal();
   toast(`Student list saved — ${added} added${dup ? `, ${dup} already in the list` : ''}${also.length ? ` · also linked to ${also.length} more course${also.length > 1 ? 's' : ''}` : ''}`);
 });
+/* ============ CLASS MARKS (class teacher): every subject's marks, upload & analysis ============ */
+const CM_TITLES = ['CIA-1','CIA-2','CIA-3','Mid-semester','End-semester','Internal total','Model exam'];
+function cmTitles(classId){
+  const own = state.data.classMarks.filter(m => m.classId === classId).map(m => m.title);
+  const mine = state.data.courses.filter(c => c.classId === classId).flatMap(c => state.data.assessments.filter(a => a.courseId === c.id).map(a => a.title));
+  return [...new Set([...own, ...mine])].sort((a, b) => { const ia = CM_TITLES.indexOf(a), ib = CM_TITLES.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+}
+function cmSubjectsGuess(classId){
+  const S = state.data.classSlots.filter(x => x.classId === classId && !['Library / self-study','Mentoring','Holistic education','Sports / other'].includes(x.kind)), seen = {};
+  S.forEach(x => { if(x.subject && !seen[x.subject]) seen[x.subject] = ttTeacher(x.teacher); });
+  return Object.entries(seen).map(([subject, teacher]) => ({ subject, teacher }));
+}
+/* subjects of one assessment (CIA-1 …): the class teacher's entries plus the teacher's own course marks */
+function cmSubs(classId, title){
+  const subs = state.data.classMarks.filter(m => m.classId === classId && m.title === title).map(m => ({ id: m.id, recs: [m], subject: m.subject, teacher: m.teacher || '', max: +m.max, pass: m.pass !== '' && m.pass != null ? +m.pass : Math.round(+m.max * 0.4 * 100) / 100, mark: sid => (m.marks || {})[sid] }));
+  state.data.courses.filter(c => c.classId === classId).forEach(c => state.data.assessments.filter(a => a.courseId === c.id && a.title === title && +a.max > 0).forEach(a => {
+    const ck = (c.code || c.title).toLowerCase(); if(subs.some(x => x.subject.toLowerCase() === ck || x.subject.toLowerCase().startsWith(ck + ' '))) return;
+    subs.push({ id: null, own: a.id, recs: [a], subject: c.code || c.title, teacher: state.settings.profile.name || 'You', max: +a.max, pass: a.pass !== '' && a.pass != null ? +a.pass : Math.round(+a.max * 0.4 * 100) / 100, mark: sid => markOf(a, sid) });
+  }));
+  return subs;
+}
+/* title '__all' = total of all assessments, subject by subject */
+function cmData(classId, title){
+  const studs = state.data.students.filter(s => s.classId === classId && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name)));
+  let subs;
+  if(title === '__all'){
+    const G = {};
+    cmTitles(classId).forEach(t => cmSubs(classId, t).forEach(e => { const k = e.subject.toLowerCase(); (G[k] = G[k] || []).push(Object.assign(e, { title: t })); }));
+    subs = Object.values(G).map(E => ({ id: null, recs: E.flatMap(e => e.recs), parts: E, subject: E[0].subject, teacher: E.map(e => e.teacher).find(Boolean) || '', max: E.reduce((a, e) => a + e.max, 0), pass: Math.round(E.reduce((a, e) => a + e.pass, 0) * 100) / 100,
+      mark: sid => { const ms = E.map(e => e.mark(sid)); if(ms.every(m => m === '' || m === undefined)) return ''; if(ms.every(m => m === 'AB' || m === '' || m === undefined)) return 'AB'; return String(Math.round(ms.filter(isMark).reduce((a, m) => a + +m, 0) * 100) / 100); } }));
+  } else subs = cmSubs(classId, title);
+  subs.sort((a, b) => a.subject.localeCompare(b.subject));
+  const rows = studs.map(s => {
+    const v = subs.map(x => { const m = x.mark(s.id); return { x, m: m === undefined ? '' : m, n: isMark(m) ? +m : null }; });
+    const got = v.reduce((a, y) => a + (y.n || 0), 0), max = v.filter(y => y.m !== '').reduce((a, y) => a + y.x.max, 0);
+    const fails = v.filter(y => y.m === 'AB' || (y.n !== null && y.n < y.x.pass)).map(y => y.x.subject);
+    return { s, v, got: Math.round(got * 100) / 100, max, pct: max ? Math.round(got / max * 1000) / 10 : null, fails, missing: v.filter(y => y.m === '').length };
+  });
+  const ranked = rows.filter(r => r.pct !== null).sort((a, b) => b.pct - a.pct); ranked.forEach((r, i) => r.rank = i && ranked[i - 1].pct === r.pct ? ranked[i - 1].rank : i + 1);
+  return { studs, subs, rows };
+}
+/* CO-wise attainment from one or more records with parts (components + cmarks) */
+function cmCO(recs, studs, target){
+  target = target || 60;
+  const P = recs.flatMap(r => (r.components || []).filter(p => p.co && +p.max > 0).map(p => ({ r, p }))); if(!P.length) return null;
+  const codes = [...new Set(P.map(x => x.p.co))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const stu = {}, raw = {};
+  studs.forEach(s => { stu[s.id] = {}; raw[s.id] = {}; codes.forEach(code => { let got = 0, max = 0; P.filter(x => x.p.co === code).forEach(({ r, p }) => { const v = ((r.cmarks || {})[s.id] || {})[p.id]; if(isMark(v)){ got += +v; max += +p.max; } else if(v === 'AB') max += +p.max; }); if(max){ stu[s.id][code] = Math.round(got / max * 1000) / 10; raw[s.id][code] = [got, max]; } }); });
+  const sum = codes.map(code => { const ps = studs.map(s => stu[s.id][code]).filter(p => p != null), att = ps.filter(p => p >= target).length, ap = ps.length ? Math.round(att / ps.length * 1000) / 10 : null, src = P.filter(x => x.p.co === code);
+    return { k: { code, text: '' }, max: src.reduce((a, x) => a + +x.p.max, 0), from: [...new Set(src.map(x => x.r.title))].map(t => `${t}: ${src.filter(x => x.r.title === t).map(x => x.p.name).join(', ')}`), n: ps.length, avg: ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length * 10) / 10 : null, att, ap, level: ap === null ? null : ap >= 70 ? 3 : ap >= 60 ? 2 : ap >= 50 ? 1 : 0 }; });
+  return { cos: codes.map(code => ({ code, text: '' })), sum, stu, raw, target, studs };
+}
+/* one subject: statistics, distribution, parts, CO attainment, below pass */
+function cmSubject(classId, key, title){
+  const D = cmData(classId, title), x = D.subs.find(y => y.subject.toLowerCase() === key); if(!x) return;
+  const vals = D.rows.map(r => { const m = x.mark(r.s.id); return isMark(m) ? +m : null; }), st = markStats(vals, x.pass, x.max);
+  const CO = cmCO(x.recs, D.studs, 60), one = x.recs.length === 1 ? x.recs[0] : null, P = one ? (one.components || []).filter(c => +c.max > 0) : [];
+  const below = D.rows.filter(r => { const m = x.mark(r.s.id); return m === 'AB' || (isMark(m) && +m < x.pass); });
+  const parts = P.length ? `<h3 class="an-h">Part / question-wise</h3><div class="tw"><table class="t"><thead><tr><th>Part</th><th>CO</th><th>Max</th><th>Average</th><th>Average %</th></tr></thead><tbody>${P.map(c => { const v = D.studs.map(s => ((one.cmarks || {})[s.id] || {})[c.id]).filter(isMark).map(Number), av = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; return `<tr style="cursor:default"><td>${esc(c.name)}</td><td>${esc(c.co || '—')}</td><td>${esc(c.max)}</td><td>${av === null ? '—' : Math.round(av * 100) / 100}</td><td class="${av !== null && av / c.max < 0.5 ? 'low' : ''}">${av === null ? '—' : Math.round(av / c.max * 1000) / 10 + '%'}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  openModal(`<div class="mh"><h2>${esc(x.subject)} · ${esc(title === '__all' ? 'All assessments' : title)} <span class="faint" style="font-weight:500;font-size:14px">${esc(x.teacher || '')} · out of ${x.max}, pass ${x.pass}</span></h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    ${st ? statTiles([[`${st.n}/${D.studs.length}`, 'Entered'], [`${st.avg} <small>(${st.avgPct}%)</small>`, 'Average'], [st.med, 'Median'], [st.sd, 'Std. deviation'], [st.hi, 'Highest'], [st.lo, 'Lowest'], [st.passPct + '%', `Passed (${st.pass}/${st.n})`, st.passPct < 60 ? 'bad' : 'ok']]) : '<div class="faint">No marks yet.</div>'}
+    <div class="an-grid">${st ? `<div><h3 class="an-h">Distribution</h3>${distHtml(st)}</div>` : '<div></div>'}<div><h3 class="an-h">Below pass / absent ${below.length ? `<span class="chip bad">${below.length}</span>` : ''}</h3>${below.length ? below.map(r => `<div class="an-li">${esc(r.s.name)} <span class="faint">${esc(r.s.regNo || '')}</span><span class="r"><b style="color:var(--bad)">${esc(x.mark(r.s.id))}</b></span></div>`).join('') : '<div class="faint">None.</div>'}</div></div>
+    ${parts}
+    ${CO ? `<h3 class="an-h">CO attainment — target 60%</h3>${coTableHtml(CO, 't')}` : `<div class="note" style="margin-top:12px">No CO-wise marks for this subject. Upload its marks with part columns and a CO row (use “⬇ CO-wise template”) to see CO attainment.</div>`}</div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Close</button>${x.id ? `<button class="btn" onclick="cmEnter('${classId}','${x.id}')">Edit marks</button>` : x.own ? `<button class="btn" onclick="openMarks('${x.own}')">Edit marks (my course)</button>` : ''}</div>`, 'wide');
+}
+function classMarksHtml(cur, studs){
+  const titles = cmTitles(cur.id), title = (state.filters.cmTitle && (titles.includes(state.filters.cmTitle) || (state.filters.cmTitle === '__all' && titles.length > 1))) ? state.filters.cmTitle : (titles[titles.length - 1] || '');
+  const tLabel = title === '__all' ? 'All assessments (total)' : title;
+  const tools = `<div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap">${titles.length ? `<select class="inp" style="width:auto" onchange="state.filters.cmTitle=this.value;rerender()">${titles.map(t => `<option ${t === title ? 'selected' : ''}>${esc(t)}</option>`).join('')}${titles.length > 1 ? `<option value="__all" ${title === '__all' ? 'selected' : ''}>All assessments (total)</option>` : ''}</select>` : ''}<span style="flex:1"></span>
+    <button class="btn ghost sm" onclick="cmTemplate('${cur.id}','totals')" title="Reg. no., Name and one column per subject code from the class timetable">⬇ Template (all subjects)</button><button class="btn ghost sm" onclick="cmTemplate('${cur.id}','co')" title="One sheet per subject code with question columns, a Max row and a CO row">⬇ CO-wise template</button>
+    <button class="btn sm" onclick="cmUpload('${cur.id}')">⬆ Upload marks (Excel)</button><button class="btn ghost sm" onclick="cmEnter('${cur.id}', null, '${esc(title)}')">+ Enter a subject’s marks</button>${title ? `<button class="btn ghost sm" onclick="cmExport('${cur.id}','${esc(title)}')">⬇ Excel</button><button class="btn ghost sm" onclick="cmPrint('${cur.id}','${esc(title)}')">🖨 Print / PDF</button>` : ''}</div>`;
+  if(!studs.length) return tools + `<div class="card empty"><b>Add the class’s students first</b>Use the Students tab (Paste a list / Import), then upload every subject’s marks here.</div>`;
+  if(!title) return tools + `<div class="card empty"><b>No marks yet</b>Upload one Excel sheet with Reg. no., Name and a column for each subject (as sent by the faculty or exported from ERP) — or enter a subject’s marks by hand. Your own courses for this class are included automatically.</div>`;
+  const D = cmData(cur.id, title), withM = D.rows.filter(r => r.pct !== null);
+  if(!D.subs.length) return tools + `<div class="card empty"><b>No subjects for ${esc(tLabel)}</b></div>`;
+  const allPass = withM.filter(r => !r.fails.length).length, one = withM.filter(r => r.fails.length === 1).length, more = withM.filter(r => r.fails.length > 1).length;
+  const avg = withM.length ? Math.round(withM.reduce((a, r) => a + r.pct, 0) / withM.length * 10) / 10 : null;
+  const tiles = statTiles([[`${withM.length}/${studs.length}`, 'Students with marks'], [`${D.subs.length}`, 'Subjects'], [avg === null ? '—' : avg + '%', 'Class average'], [withM.length ? Math.round(allPass / withM.length * 1000) / 10 + '%' : '—', `Passed all (${allPass})`, 'ok'], [one, 'Below pass in 1 subject', one ? 'warn' : ''], [more, 'Below pass in 2 or more', more ? 'bad' : '']]);
+  const subRows = D.subs.map(x => { const st = markStats(D.rows.map(r => { const m = x.mark(r.s.id); return isMark(m) ? +m : null; }), x.pass, x.max); const ab = D.rows.filter(r => x.mark(r.s.id) === 'AB').length;
+    const hasCO = x.recs.some(r => (r.components || []).some(c => c.co));
+    return `<tr onclick="cmSubject('${cur.id}','${esc(x.subject.toLowerCase()).replace(/'/g, '&#39;')}','${esc(title)}')"><td><b>${esc(x.subject)}</b>${x.own ? ' <span class="chip navy">my course</span>' : ''}${hasCO ? ' <span class="chip ok">CO</span>' : ''}</td><td>${esc(x.teacher || '—')}</td><td>${x.max}</td><td>${st ? st.n : 0}${ab ? ` <span class="faint">+${ab} AB</span>` : ''}</td><td>${st ? `${st.avg} (${st.avgPct}%)` : '—'}</td><td class="${st && st.passPct < 60 ? 'low' : ''}">${st ? st.passPct + '%' : '—'}</td><td>${st ? st.n - st.pass : 0}</td><td>${st ? st.hi + ' / ' + st.lo : '—'}</td><td>${x.id ? `<button class="btn ghost sm" onclick="event.stopPropagation();cmDelete('${x.id}', this)">Delete</button>` : ''}</td></tr>`; }).join('');
+  const prevT = title === '__all' ? null : titles.slice(0, titles.indexOf(title)).pop();
+  let trend = '';
+  if(prevT){ const P = cmData(cur.id, prevT), cmp = D.subs.map(x => { const y = P.subs.find(z => z.subject.toLowerCase() === x.subject.toLowerCase()); if(!y) return null; const a1 = markStats(P.rows.map(r => { const m = y.mark(r.s.id); return isMark(m) ? +m : null; }), y.pass, y.max), a2 = markStats(D.rows.map(r => { const m = x.mark(r.s.id); return isMark(m) ? +m : null; }), x.pass, x.max); return a1 && a2 ? [x.subject, a1.avgPct, a2.avgPct] : null; }).filter(Boolean);
+    if(cmp.length) trend = `<h3 class="an-h">${esc(prevT)} → ${esc(title)} (average %)</h3><div class="tw"><table class="t"><thead><tr><th>Subject</th><th>${esc(prevT)}</th><th>${esc(title)}</th><th>Change</th></tr></thead><tbody>${cmp.map(([s, a, b]) => `<tr style="cursor:default"><td>${esc(s)}</td><td>${a}%</td><td>${b}%</td><td style="color:${b >= a ? 'var(--ok)' : 'var(--bad)'};font-weight:600">${b >= a ? '▲' : '▼'} ${Math.round(Math.abs(b - a) * 10) / 10}</td></tr>`).join('')}</tbody></table></div>`; }
+  const ranked = withM.slice().sort((a, b) => a.rank - b.rank), weak = withM.filter(r => r.fails.length).sort((a, b) => b.fails.length - a.fails.length || a.pct - b.pct);
+  const stuRows = D.rows.slice().sort((a, b) => (a.rank || 1e9) - (b.rank || 1e9)).map(r => `<tr onclick="openStudentHistory('${r.s.id}')"><td>${r.rank || '—'}</td><td>${esc(r.s.regNo || '')}</td><td>${esc(r.s.name)}</td>${r.v.map(y => `<td style="${y.m === 'AB' || (y.n !== null && y.n < y.x.pass) ? 'color:var(--bad);font-weight:600' : ''}">${y.m === '' ? '<span class="faint">—</span>' : esc(y.m)}</td>`).join('')}<td><b>${r.max ? r.got + ' / ' + r.max : '—'}</b></td><td>${r.pct === null ? '—' : r.pct + '%'}</td><td>${r.fails.length ? `<span class="chip bad" title="${esc(r.fails.join(', '))}">${r.fails.length}</span>` : (r.pct !== null ? '<span class="chip ok">0</span>' : '')}</td><td>${r.s.attendance ? esc(r.s.attendance) + '%' : ''}</td></tr>`).join('');
+  const coRows = D.subs.map(x => ({ x, CO: cmCO(x.recs, D.studs, 60) })).filter(y => y.CO);
+  const coSec = coRows.length ? `<h3 class="an-h">CO attainment — all subjects <span class="faint" style="font-weight:400;font-size:12px">(target 60% of a CO’s marks; level 3 ≥ 70% of students, 2 ≥ 60%, 1 ≥ 50%)</span></h3><div class="tw"><table class="t co-t"><thead><tr><th>Subject</th><th>CO</th><th>Max</th><th>Class average</th><th>Students ≥ 60%</th><th>Attainment</th><th>Level</th></tr></thead><tbody>${coRows.map(({ x, CO }) => CO.sum.map((c, i) => `<tr onclick="cmSubject('${cur.id}','${esc(x.subject.toLowerCase()).replace(/'/g, '&#39;')}','${esc(title)}')">${i ? '<td></td>' : `<td rowspan="1"><b>${esc(x.subject)}</b></td>`}<td><b>${esc(c.k.code)}</b></td><td>${c.max}</td><td class="${c.avg !== null && c.avg < 60 ? 'low' : ''}">${c.avg === null ? '—' : c.avg + '%'}</td><td>${c.n ? c.att + ' / ' + c.n : '—'}</td><td class="${c.ap === null ? '' : c.ap >= 60 ? 'ok' : 'low'}">${c.ap === null ? '—' : c.ap + '%'}</td><td><b>${c.level ?? '—'}</b></td></tr>`).join('')).join('')}</tbody></table></div>` : '';
+  return tools + tiles + `<div class="an-grid one"><div><h3 class="an-h">Subject-wise — ${esc(tLabel)} <span class="faint" style="font-weight:400;font-size:12px">(tap a subject for its full and CO-wise analysis)</span></h3><div class="tw"><table class="t"><thead><tr><th>Subject</th><th>Faculty</th><th>Max</th><th>Entered</th><th>Average</th><th>Pass %</th><th>Below pass</th><th>High / low</th><th></th></tr></thead><tbody>${subRows}</tbody></table></div></div></div>
+    <div class="an-grid"><div><h3 class="an-h">Top performers</h3>${ranked.slice(0, 5).map(r => `<div class="an-li">${r.rank}. <b>${esc(r.s.name)}</b> <span class="faint">${esc(r.s.regNo || '')}</span><span class="r">${r.pct}%</span></div>`).join('')}</div>
+    <div><h3 class="an-h">Below pass in any subject ${weak.length ? `<span class="chip bad">${weak.length}</span>` : ''}</h3>${weak.length ? weak.map(r => `<div class="an-li"><b>${esc(r.s.name)}</b><span class="faint" style="font-size:12px">${esc(r.fails.join(', '))}</span><span class="r">${r.s.watch === 'Yes' ? '<span class="chip warn">follow-up</span>' : `<button class="btn ghost sm" onclick="cmFlag('${r.s.id}','${esc(tLabel)}', '${esc(r.fails.join(', ')).replace(/'/g, '&#39;')}')">Flag</button>`}</span></div>`).join('') : '<div class="faint">None — everyone passed every subject.</div>'}</div></div>
+    ${coSec}${trend}
+    <h3 class="an-h">Students — all subjects <span class="faint" style="font-weight:400;font-size:12px">(red: below pass; tap a student for full history)</span></h3><div class="tw"><table class="t"><thead><tr><th>Rank</th><th>Reg. no.</th><th>Student</th>${D.subs.map(x => `<th title="${esc(x.teacher)}">${esc(x.subject)}<br><span class="faint" style="font-weight:400">/ ${x.max}</span></th>`).join('')}<th>Total</th><th>%</th><th>Below pass</th><th>Attendance</th></tr></thead><tbody>${stuRows}</tbody></table></div>`;
+}
+const cmFlag = guard(async (sid, title, subs) => {
+  const s = WD.byId(state.data, 'students', sid); if(!s) return;
+  await store.upsert('students', Object.assign({}, s, { watch: 'Yes', concern: s.concern || `Academic — below pass in ${title}: ${subs}` }));
+  toast(`${s.name} added to the follow-up list`);
+});
+const cmDelete = guard(async (id, btn) => {
+  const m = WD.byId(state.data, 'classMarks', id); if(!m) return;
+  if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = 'Confirm delete?'; btn.classList.add('danger'); return; }
+  await store.remove('classMarks', id);
+  toast(`${m.subject} · ${m.title} deleted`, false, { label: 'Undo', fn: () => store.upsert('classMarks', m) });
+});
+/* enter / edit one subject's marks by hand (also paste a column) */
+function cmEnter(classId, id, title){
+  const m = id ? WD.byId(state.data, 'classMarks', id) : null, cg = WD.byId(state.data, 'classGroups', classId);
+  const studs = state.data.students.filter(s => s.classId === classId && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name)));
+  if(!studs.length) return toast('Add the class’s students first.', true);
+  const guess = cmSubjectsGuess(classId), marks = (m && m.marks) || {}, P = ((m && m.components) || []).filter(c => +c.max > 0), cm = (m && m.cmarks) || {};
+  openModal(`<div class="mh"><h2>${m ? 'Edit' : 'Enter'} subject marks — ${esc(cg ? cg.name : '')}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <datalist id="cmSubs">${guess.map(g => `<option value="${esc(g.subject)}">${esc(g.teacher)}</option>`).join('')}</datalist><datalist id="cmTitlesL">${[...new Set([...CM_TITLES, ...cmTitles(classId)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px">
+      <div><label class="f">Assessment *</label><input class="inp" id="cmT" list="cmTitlesL" value="${esc(m ? m.title : (title || 'CIA-1'))}"></div>
+      <div><label class="f">Subject *</label><input class="inp" id="cmS" list="cmSubs" value="${esc(m ? m.subject : '')}" oninput="const g=${esc(JSON.stringify(guess))}.find(x=>x.subject===this.value);if(g&&!$('#cmF').value)$('#cmF').value=g.teacher"></div>
+      <div><label class="f">Faculty</label><input class="inp" id="cmF" value="${esc(m ? m.teacher || '' : '')}"></div>
+      <div><label class="f">Max marks *</label><input class="inp" id="cmM" type="number" min="1" value="${esc(m ? m.max : '50')}"></div>
+      <div><label class="f">Pass mark</label><input class="inp" id="cmP" type="number" min="0" value="${esc(m ? m.pass || '' : '')}" placeholder="40% of max"></div>
+    </div>
+    <div class="faint" style="font-size:12.5px;margin-bottom:6px">Type the marks (Enter moves down; AB for absent) — or paste a whole column copied from Excel into the first box.</div>
+    <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th>${P.map(c => `<th style="text-align:center">${esc(c.name)}<span class="co">/ ${esc(c.max)}${c.co ? ' · ' + esc(c.co) : ''}</span></th>`).join('')}<th style="width:110px">${P.length ? 'Total' : 'Marks'}</th></tr></thead><tbody>
+    ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${P.map(c => `<td style="text-align:center"><input class="inp mkc cm-pk" data-id="${s.id}" data-c="${esc(c.id)}" data-max="${+c.max}" value="${esc(((cm[s.id] || {})[c.id]) ?? '')}" oninput="cmPartTot('${s.id}')"></td>`).join('')}<td><input class="inp mk cm-mk" ${P.length ? 'readonly tabindex="-1"' : ''} data-id="${s.id}" data-n="${i}" value="${esc(marks[s.id] ?? '')}" inputmode="decimal" onpaste="cmPasteCol(event, this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const x=document.querySelector('.cm-mk[data-n=&quot;${i + 1}&quot;]');if(x){x.focus();x.select()}}"></td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="cmSave('${classId}','${id || ''}')">Save</button></div>`, 'wide');
+}
+function cmPasteCol(e, inp){
+  const t = (e.clipboardData || window.clipboardData).getData('text'); if(!/\n/.test(t.trim())) return;
+  e.preventDefault(); const vals = t.replace(/\r/g, '').split('\n').map(x => x.split('\t').pop().trim()); let n = +inp.dataset.n;
+  vals.forEach(v => { const x = $(`.cm-mk[data-n="${n++}"]`); if(x && v !== undefined) x.value = v; });
+  toast(`${vals.filter(Boolean).length} marks pasted — check and Save`);
+}
+function cmPartTot(sid){ const v = $$(`.cm-pk[data-id="${sid}"]`).map(i => i.value.trim()), t = $(`.cm-mk[data-id="${sid}"]`); t.value = v.some(x => /^ab$/i.test(x)) ? 'AB' : v.some(x => x !== '') ? String(Math.round(v.filter(x => x !== '' && !isNaN(+x)).reduce((a, x) => a + +x, 0) * 100) / 100) : ''; }
+const cmSave = guard(async (classId, id) => {
+  const title = $('#cmT').value.trim(), subject = $('#cmS').value.trim(), max = +$('#cmM').value;
+  if(!title || !subject || !(max > 0)) return toast('Assessment, subject and max marks are needed.', true);
+  const marks = {}; let bad = 0;
+  $$('.cm-mk').forEach(i => { const v = i.value.trim(); i.classList.remove('bad'); if(v === '') return; if(/^(ab|a|absent)$/i.test(v)){ marks[i.dataset.id] = 'AB'; return; } if(isNaN(+v) || +v < 0 || +v > max){ i.classList.add('bad'); bad++; return; } marks[i.dataset.id] = v; });
+  const cmk = {}; $$('.cm-pk').forEach(i => { const v = i.value.trim(); i.classList.remove('bad'); if(v === '') return; if(!/^(ab|a|absent)$/i.test(v) && (isNaN(+v) || +v < 0 || +v > +i.dataset.max)){ i.classList.add('bad'); bad++; return; } (cmk[i.dataset.id] = cmk[i.dataset.id] || {})[i.dataset.c] = /^(ab|a|absent)$/i.test(v) ? 'AB' : v; });
+  if(bad) return toast(`${bad} mark${bad > 1 ? 's are' : ' is'} not valid (outlined in red).`, true);
+  const old = id ? WD.byId(state.data, 'classMarks', id) : state.data.classMarks.find(m => m.classId === classId && m.title === title && m.subject.toLowerCase() === subject.toLowerCase());
+  await store.upsert('classMarks', Object.assign({}, old || {}, { classId, title, subject, teacher: $('#cmF').value.trim(), max: String(max), pass: $('#cmP').value.trim(), date: (old && old.date) || today(), marks }, $$('.cm-pk').length ? { cmarks: cmk } : {}));
+  state.filters.cmTitle = title; closeModal(); toast(`${subject} · ${title} saved (${Object.keys(marks).length} students)`);
+});
+/* downloadable formats built from the class timetable, subject code wise */
+function cmSubjectList(classId){
+  const L = cmSubjectsGuess(classId);
+  state.data.classMarks.filter(m => m.classId === classId).forEach(m => { if(!L.some(x => x.subject.toLowerCase() === m.subject.toLowerCase())) L.push({ subject: m.subject, teacher: m.teacher || '' }); });
+  state.data.courses.filter(c => c.classId === classId).forEach(c => { const k = c.code || c.title; if(!L.some(x => x.subject.toLowerCase() === k.toLowerCase() || x.subject.toLowerCase().startsWith(k.toLowerCase() + ' '))) L.push({ subject: k, teacher: state.settings.profile.name || '' }); });
+  return L;
+}
+function cmTemplate(classId, kind){
+  if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  const cg = WD.byId(state.data, 'classGroups', classId) || {}, S = cmSubjectList(classId);
+  const studs = state.data.students.filter(s => s.classId === classId && s.active !== 'No').sort((a, b) => String(a.regNo || a.name).localeCompare(String(b.regNo || b.name)));
+  if(!S.length) return toast('No subjects found — add the class timetable (Timetable tab) or enter one subject’s marks first.', true);
+  const wb = XLSX.utils.book_new(), title = state.filters.cmTitle && state.filters.cmTitle !== '__all' ? state.filters.cmTitle : 'CIA-1';
+  if(kind === 'totals'){
+    const aoa = [['Reg. no.', 'Name', ...S.map(x => x.subject)], ['Max', '', ...S.map(() => '')], ...studs.map(s => [s.regNo || '', s.name, ...S.map(() => '')])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 14 }, { wch: 28 }, ...S.map(() => ({ wch: 12 }))];
+    XLSX.utils.book_append_sheet(wb, ws, 'Marks');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['How to fill'], ['Row 2 “Max”: the maximum marks of each subject.'], ['Type AB for absent. Keep the Reg. no. column as it is.'], [], ['Subject', 'Faculty'], ...S.map(x => [x.subject, x.teacher])]), 'Subjects');
+  } else {
+    const used = new Set();
+    S.forEach(x => { let nm = x.subject.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31).trim() || 'Subject'; while(used.has(nm.toLowerCase())) nm = nm.slice(0, 28) + ' ' + used.size; used.add(nm.toLowerCase());
+      const Q = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5'];
+      const aoa = [[`Subject: ${x.subject}`, `Faculty: ${x.teacher || ''}`, `Assessment: ${title}`], ['Reg. no.', 'Name', ...Q], ['Max', '', ...Q.map(() => '')], ['CO', '', ...Q.map(() => '')], ...studs.map(s => [s.regNo || '', s.name, ...Q.map(() => '')])];
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 14 }, { wch: 28 }, ...Q.map(() => ({ wch: 9 }))]; XLSX.utils.book_append_sheet(wb, ws, nm); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['How to fill'], ['One sheet per subject (sheet name = subject code). Send each faculty their sheet.'], ['Rename / add / delete the question columns (Q1, Part A …) as in the question paper.'], ['Row “Max”: maximum marks of each question. Row “CO”: the course outcome it tests (CO1, CO2 …).'], ['Type AB for absent. The total is added automatically when you upload.']]), 'How to fill');
+  }
+  XLSX.writeFile(wb, `${cg.name || 'Class'} - ${kind === 'co' ? 'CO-wise marks format' : 'marks format'}.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+/* upload: one sheet with a column per subject, or a sheet per subject with question / CO columns */
+function cmUpload(classId){
+  const cg = WD.byId(state.data, 'classGroups', classId);
+  if(!state.data.students.some(s => s.classId === classId && s.active !== 'No')) return toast('Add the class’s students first.', true);
+  state.mu = { courseId: null, classId, grid: null, sheets: null, cm: true, mode: '' };
+  openModal(`<div class="mh"><h2>Upload class marks — ${esc(cg ? cg.name : '')}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">
+    <datalist id="cmTitlesL">${[...new Set([...CM_TITLES, ...cmTitles(classId)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="f">Assessment *</label><input class="inp" id="cmUT" list="cmTitlesL" value="${esc(state.filters.cmTitle && state.filters.cmTitle !== '__all' ? state.filters.cmTitle : 'CIA-1')}"></div><div><label class="f">Default pass mark</label><input class="inp" id="cmUP" placeholder="40% of max"></div></div>
+    <div class="imp-box" style="margin-top:10px"><div style="font-size:13px;margin-bottom:6px">Either format works — download them from the Class Marks page:<br>• <b>All subjects</b>: one sheet, Reg. no. + Name + one column per subject code (a “Max” row under the header).<br>• <b>CO-wise</b>: one sheet per subject (sheet name = subject code) with question columns, a “Max” row and a “CO” row. Each faculty’s sheet can also be uploaded on its own.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label class="btn sm" style="cursor:pointer">Choose .xlsx / .csv<input type="file" hidden accept=".xlsx,.xls,.csv,.ods" onchange="cmFile(this.files[0])"></label><span class="faint" style="font-size:12.5px">or paste cells (one sheet):</span></div>
+      <textarea class="inp" id="muPaste" style="margin-top:6px" placeholder="Reg. no.&#9;Name&#9;PHY301&#9;PHY302&#9;MAT301" oninput="clearTimeout(window._mut);window._mut=setTimeout(cmPaste,400)"></textarea></div>
+    <div id="muMap"></div></div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" id="muSave" onclick="cmUploadSave()" disabled>Save marks</button></div>`, 'wide');
+}
+async function cmFile(file){
+  if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  try { const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    state.mu.sheets = wb.SheetNames.map(n => ({ name: n, grid: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false }).map(r => r.map(x => String(x).trim())) })).filter(x => !muParse(x.grid).err);
+    if(!state.mu.sheets.length) return toast('No sheet with a Reg. no. / Name header and marks was found.', true);
+    state.mu.mode = ''; cmMap(); }
+  catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+function cmPaste(){
+  const t = ($('#muPaste') || {}).value || ''; if(!t.trim()) return;
+  const lines = t.replace(/\r/g, '').split('\n').filter(x => x.trim()), sep = lines.some(l => l.includes('\t')) ? '\t' : ',';
+  state.mu.sheets = [{ name: '', grid: lines.map(l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''))) }]; state.mu.mode = ''; cmMap();
+}
+function cmSheetSubject(sh){
+  const top = sh.grid.slice(0, 3).flat().join(' | '), m = top.match(/Subject:\s*([^|]+)/i), f = top.match(/Faculty:\s*([^|]+)/i);
+  const subj = (m ? m[1] : sh.name || '').trim(), g = cmSubjectsGuess(state.mu.classId).find(x => x.subject.toLowerCase() === subj.toLowerCase());
+  return { subject: subj, teacher: (f ? f[1].trim() : '') || (g ? g.teacher : '') };
+}
+function cmMap(){
+  const out = $('#muMap'), SH = state.mu.sheets; if(!out || !SH) return;
+  const studs = state.data.students.filter(s => s.classId === state.mu.classId && s.active !== 'No'), guess = cmSubjectsGuess(state.mu.classId);
+  const parsed = SH.map(sh => Object.assign({ sh }, muParse(sh.grid)));
+  if(!state.mu.mode) state.mu.mode = SH.length > 1 || parsed.some(P => P.cols && P.cols.some(c => c.co)) || /subject:/i.test(SH[0].grid.slice(0, 2).flat().join(' ')) ? 'parts' : 'subjects';
+  const mode = state.mu.mode;
+  const guessMax = hi => hi <= 10 ? '10' : hi <= 20 ? '20' : hi <= 25 ? '25' : hi <= 30 ? '30' : hi <= 50 ? '50' : '100';
+  state.mu.blocks = parsed.map(P => {
+    if(P.err) return { err: P.err, sh: P.sh };
+    if(mode === 'subjects') P.cols.forEach(c => { c.use = /total|grand|overall|sum|%|percent|rank|result/i.test(c.h) ? 'skip' : 'subject'; const g = guess.find(x => x.subject.toLowerCase() === c.name.toLowerCase() || c.name.toLowerCase().includes(x.subject.toLowerCase())); c.teacher = g ? g.teacher : ''; if(g) c.name = g.subject; if(!c.max) c.max = guessMax(c.hi); });
+    else { const ss = cmSheetSubject(P.sh); P.subject = ss.subject; P.teacher = ss.teacher; P.cols.forEach(c => { c.use = /total|grand|overall|sum|%|percent|rank|result/i.test(c.h) ? 'skip' : 'part'; }); }
+    P.matched = P.data.filter(r => muStudent(r, P, studs)).length; P.unmatched = P.data.filter(r => !muStudent(r, P, studs)).map(r => r[P.regC] || r[P.nameC]);
+    return P; });
+  const B = state.mu.blocks, coOpt = v => `<option value="">—</option>${Array.from({ length: 10 }, (_, i) => 'CO' + (i + 1)).map(c => `<option ${c === v ? 'selected' : ''}>${c}</option>`).join('')}`;
+  const head = `<div class="toolbar" style="margin-top:12px"><span style="font-size:13px">The sheet${SH.length > 1 ? 's hold' : ' holds'}:</span><select class="inp" style="width:auto" onchange="state.mu.mode=this.value;cmMap()"><option value="subjects" ${mode === 'subjects' ? 'selected' : ''}>All subjects — one column per subject</option><option value="parts" ${mode === 'parts' ? 'selected' : ''}>One subject per sheet — columns are questions / COs</option></select></div>`;
+  const blk = (P, bi) => {
+    if(P.err) return `<div class="note" style="color:var(--bad)">${esc(P.sh.name || 'Sheet')}: ${esc(P.err)}</div>`;
+    const info = `<div style="font-size:12.5px;margin:4px 0"><b>${P.data.length}</b> rows · <b>${P.matched}</b> matched${P.unmatched.length ? ` · <span style="color:var(--bad)">${P.unmatched.length} not matched</span> (${esc(P.unmatched.slice(0, 4).join(', '))})` : ''}</div>`;
+    if(mode === 'subjects') return info + `<div class="tw"><table class="t"><thead><tr><th>Column</th><th>Use</th><th>Subject</th><th>Faculty</th><th style="width:90px">Max</th><th>Highest</th></tr></thead><tbody>${P.cols.map((x, k) => `<tr style="cursor:default"><td><b>${esc(x.h)}</b></td><td><select class="inp" style="min-width:110px" onchange="state.mu.blocks[${bi}].cols[${k}].use=this.value;cmCheck()"><option value="subject" ${x.use === 'subject' ? 'selected' : ''}>Subject</option><option value="skip" ${x.use === 'skip' ? 'selected' : ''}>Skip</option></select></td><td><input class="inp" value="${esc(x.name)}" oninput="state.mu.blocks[${bi}].cols[${k}].name=this.value"></td><td><input class="inp" value="${esc(x.teacher)}" oninput="state.mu.blocks[${bi}].cols[${k}].teacher=this.value"></td><td><input class="inp" type="number" min="1" value="${esc(x.max)}" oninput="state.mu.blocks[${bi}].cols[${k}].max=this.value;cmCheck()"></td><td class="faint">${x.hi || '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="cm-blk"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">Subject${SH.length > 1 ? ` (sheet “${esc(P.sh.name)}”)` : ''}</label><input class="inp" value="${esc(P.subject)}" list="cmSubsU" oninput="state.mu.blocks[${bi}].subject=this.value;cmCheck()"></div><div><label class="f">Faculty</label><input class="inp" value="${esc(P.teacher)}" oninput="state.mu.blocks[${bi}].teacher=this.value"></div></div>${info}
+      <div class="tw"><table class="t"><thead><tr><th>Column</th><th>Use</th><th>Question / part</th><th style="width:90px">Max</th><th style="width:100px">CO</th><th>Highest</th></tr></thead><tbody>${P.cols.map((x, k) => `<tr style="cursor:default"><td><b>${esc(x.h)}</b></td><td><select class="inp" style="min-width:110px" onchange="state.mu.blocks[${bi}].cols[${k}].use=this.value;cmCheck()"><option value="part" ${x.use === 'part' ? 'selected' : ''}>Question / part</option><option value="skip" ${x.use === 'skip' ? 'selected' : ''}>Skip</option></select></td><td><input class="inp" value="${esc(x.name)}" oninput="state.mu.blocks[${bi}].cols[${k}].name=this.value"></td><td><input class="inp" type="number" min="0" step="any" value="${esc(x.max)}" placeholder="${x.hi || ''}" oninput="state.mu.blocks[${bi}].cols[${k}].max=this.value;cmCheck()"></td><td><select class="inp" onchange="state.mu.blocks[${bi}].cols[${k}].co=this.value">${coOpt(x.co)}</select></td><td class="faint">${x.hi || '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  };
+  out.innerHTML = head + `<datalist id="cmSubsU">${guess.map(g => `<option value="${esc(g.subject)}">`).join('')}</datalist>` + B.map(blk).join('') + `<div id="muMsg" style="font-size:12.5px;margin-top:6px"></div>`;
+  cmCheck();
+}
+function cmCheck(){
+  const B = state.mu.blocks || [], msg = $('#muMsg'), btn = $('#muSave'), mode = state.mu.mode; let e = '', n = 0;
+  B.filter(P => !P.err).forEach(P => {
+    if(mode === 'subjects'){ const S = P.cols.filter(c => c.use === 'subject'); n += S.length; if(S.some(c => !(+c.max > 0))) e = e || 'Give every subject its maximum marks.'; else if(S.some(c => +c.hi > +c.max)) e = e || `Marks above the maximum in ${S.filter(c => +c.hi > +c.max).map(c => c.name).join(', ')}.`; }
+    else { const S = P.cols.filter(c => c.use === 'part'); if(!S.length) return; n++; if(!String(P.subject || '').trim()) e = e || 'Give each sheet its subject.'; else if(S.some(c => !(+c.max > 0))) e = e || `Give every question of ${P.subject} its maximum marks.`; else if(S.some(c => +c.hi > +c.max)) e = e || `Marks above the maximum in ${P.subject} (${S.filter(c => +c.hi > +c.max).map(c => c.name).join(', ')}).`; }
+  });
+  if(!n) e = e || 'Nothing to save — choose at least one column.';
+  if(msg) msg.innerHTML = e ? `<span style="color:var(--bad)">${esc(e)}</span>` : `${n} subject${n > 1 ? 's' : ''} will be saved${mode === 'parts' ? ' with question-wise and CO-wise marks' : ''}`; if(btn) btn.disabled = !!e;
+}
+const cmUploadSave = guard(async () => {
+  const B = (state.mu.blocks || []).filter(P => !P.err), classId = state.mu.classId, title = $('#cmUT').value.trim(), dp = $('#cmUP').value.trim(), mode = state.mu.mode;
+  if(!title) return toast('Name the assessment (CIA-1, Mid-semester …).', true);
+  const studs = state.data.students.filter(s => s.classId === classId && s.active !== 'No'); let n = 0;
+  const find = subj => state.data.classMarks.find(m => m.classId === classId && m.title === title && m.subject.toLowerCase() === subj.toLowerCase());
+  for(const P of B){
+    if(mode === 'subjects'){
+      for(const c of P.cols.filter(x => x.use === 'subject')){
+        const old = find(c.name.trim()), marks = Object.assign({}, (old && old.marks) || {});
+        P.data.forEach(r => { const s = muStudent(r, P, studs); if(!s) return; const v = String(r[c.i] ?? '').trim(); if(v === '') return; marks[s.id] = /^(ab|a|absent)$/i.test(v) ? 'AB' : v; });
+        await store.upsert('classMarks', Object.assign({}, old || {}, { classId, title, subject: c.name.trim(), teacher: c.teacher || (old && old.teacher) || '', max: String(c.max), pass: dp || (old && old.pass) || '', date: (old && old.date) || today(), marks })); n++;
+      }
+    } else {
+      const S = P.cols.filter(c => c.use === 'part'); if(!S.length) continue;
+      const subj = String(P.subject).trim(), old = find(subj), oc = (old && old.components) || [];
+      const comps = S.map(c => { const o = oc.find(p => p.name.toLowerCase() === c.name.toLowerCase()); return { id: o ? o.id : 'p' + Math.random().toString(36).slice(2, 8), name: c.name, max: String(c.max), co: c.co || '' }; });
+      const marks = Object.assign({}, (old && old.marks) || {}), cmarks = Object.assign({}, (old && old.cmarks) || {});
+      P.data.forEach(r => { const s = muStudent(r, P, studs); if(!s) return; const o = {}; S.forEach((c, k) => { const v = String(r[c.i] ?? '').trim(); if(v !== '') o[comps[k].id] = /^(ab|a|absent)$/i.test(v) ? 'AB' : v; }); if(!Object.keys(o).length) return;
+        cmarks[s.id] = o; const vs = Object.values(o); marks[s.id] = vs.every(v => v === 'AB') ? 'AB' : String(Math.round(vs.filter(isMark).reduce((a, v) => a + +v, 0) * 100) / 100); });
+      await store.upsert('classMarks', Object.assign({}, old || {}, { classId, title, subject: subj, teacher: P.teacher || (old && old.teacher) || '', max: String(Math.round(comps.reduce((a, c) => a + +c.max, 0) * 100) / 100), pass: dp || (old && old.pass) || '', date: (old && old.date) || today(), components: comps, cmarks, marks })); n++;
+    }
+  }
+  state.filters.cmTitle = title; closeModal(); toast(`${title}: ${n} subject${n > 1 ? 's' : ''} saved`);
+});
+function cmSheetRows(classId, title){
+  const D = cmData(classId, title);
+  return D.rows.slice().sort((a, b) => (a.rank || 1e9) - (b.rank || 1e9)).map(r => { const o = { Rank: r.rank || '', 'Reg. no.': r.s.regNo || '', Student: r.s.name }; r.v.forEach(y => o[`${y.x.subject} (/${y.x.max})`] = y.m); o.Total = r.max ? r.got : ''; o['Out of'] = r.max || ''; o['%'] = r.pct ?? ''; o['Below pass in'] = r.fails.join(', '); return o; });
+}
+function cmExport(classId, title){
+  if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true);
+  const D = cmData(classId, title), cg = WD.byId(state.data, 'classGroups', classId) || {};
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cmSheetRows(classId, title)), 'Students');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(D.subs.map(x => { const st = markStats(D.rows.map(r => { const m = x.mark(r.s.id); return isMark(m) ? +m : null; }), x.pass, x.max) || {}; return { Subject: x.subject, Faculty: x.teacher, Max: x.max, 'Pass mark': x.pass, Entered: st.n || 0, Average: st.avg ?? '', 'Average %': st.avgPct ?? '', 'Pass %': st.passPct ?? '', 'Below pass': st.n ? st.n - st.pass : '', Highest: st.hi ?? '', Lowest: st.lo ?? '' }; })), 'Subjects');
+  XLSX.writeFile(wb, `${cg.name || 'Class'} - ${title === '__all' ? 'All assessments' : title} marks.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+function cmPrint(classId, title){
+  const D = cmData(classId, title), cg = WD.byId(state.data, 'classGroups', classId) || {}, p = state.settings.profile || {}, cs = 'border:1px solid #9aa6b8;padding:4px 6px;font-size:9.5pt';
+  const subT = `<table style="border-collapse:collapse;margin-top:8px"><tr>${['Subject','Faculty','Max','Average','Pass %','Below pass'].map(h => `<th style="${cs};background:#eef2f7">${h}</th>`).join('')}</tr>${D.subs.map(x => { const st = markStats(D.rows.map(r => { const m = x.mark(r.s.id); return isMark(m) ? +m : null; }), x.pass, x.max) || {}; return `<tr><td style="${cs}">${esc(x.subject)}</td><td style="${cs}">${esc(x.teacher)}</td><td style="${cs}">${x.max}</td><td style="${cs}">${st.avg ?? '—'}</td><td style="${cs}">${st.passPct ?? '—'}%</td><td style="${cs}">${st.n ? st.n - st.pass : 0}</td></tr>`; }).join('')}</table>`;
+  const rows = cmSheetRows(classId, title), H = rows[0] ? Object.keys(rows[0]) : [];
+  const stuT = `<table style="border-collapse:collapse;margin-top:12px;width:100%"><tr>${H.map(h => `<th style="${cs};background:#1f3a5f;color:#fff">${esc(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${H.map(h => `<td style="${cs}">${esc(r[h])}</td>`).join('')}</tr>`).join('')}</table>`;
+  const html = `<div style="font-family:Calibri,Arial,sans-serif"><div style="font-size:16pt;font-weight:700;color:#1f3a5f">${esc(cg.name || 'Class')} — ${esc(title === '__all' ? 'All assessments (total)' : title)} marks</div><div style="font-size:10.5pt;color:#44546a">Class teacher: ${esc([p.name, p.designation].filter(Boolean).join(', '))}${p.department ? ' · ' + esc(p.department) : ''}</div>${subT}${stuT}<div style="font-size:8pt;color:#8a94a3;margin-top:8px">Generated ${fdate(today())} · Faculty Workdesk</div></div>`;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const w = f.contentWindow; w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc((cg.name || 'Class') + ' - ' + title)}</title><style>@page{size:A4 landscape;margin:10mm}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${html}</body></html>`); w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch(e){ toast('Printing is blocked here — use Excel.', true); } setTimeout(() => f.remove(), 2000); }, 300);
+}
 /* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
 const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
 function perfBand(p){ return p === null ? '' : p >= 80 ? 'Excellent' : p >= 65 ? 'Good' : p >= 50 ? 'Average' : p >= 40 ? 'Below average' : 'At risk'; }
