@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-03-2">
-<meta name="app-version" content="1.31">
+<meta name="app-build" content="2026-12-03-3">
+<meta name="app-version" content="1.32">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -1086,7 +1086,7 @@ var WD = (function () {
     eachDay(start, today, function (d) {
       sessionsOn(data, settings, d).forEach(function (se) {
         if (idx[se.key]) return;
-        if (se.adjust && se.adjust.type !== 'Conducted online') return;
+        if (se.adjust && ['Conducted online', 'No adjustment needed', ''].indexOf(se.adjust.type || '') === -1) return;
         if (d >= today) return; // today's classes are logged from tomorrow's list; the pending list runs up to yesterday
         out.push(se);
       });
@@ -1664,7 +1664,7 @@ const PERF_BANDS = ['Excellent','Good','Average','Below average','At risk'];
 const REPEAT_KINDS = ['CIA-I repeat','CIA-II repeat','CIA-III repeat','Make-up test (absent with reason)','Repeat practical / lab exam','Improvement test','Assignment / project in lieu of CIA','Viva / presentation (exception)','Re-evaluation / re-totalling','Special / supplementary exam','Other exception'];
 const STU_REASONS = ['Medical','On duty (OD)','Absent','Failed — repeat','Improvement','Late admission','Sports / cultural','Other'];
 const STU_STATUS = ['Pending','Appeared','Absent again','Marks entered','Exempted'];
-const ADJ_TYPES = ['Substituted by a colleague','Swapped with a colleague','Rescheduled (make-up class)','Combined with another section','Conducted online','Assignment / self-study given','Skipped — not held'];
+const ADJ_TYPES = ['No adjustment needed','Substituted by a colleague','Swapped with a colleague','Rescheduled (make-up class)','Combined with another section','Conducted online','Assignment / self-study given','Skipped — not held'];
 const INST_TYPES = ['Academic — university / college','Premier institution (IIT / IISc / IISER / NIT)','National lab / R&D (CSIR, DRDO, BARC, ISRO…)','International','Industry','Funding agency / government','Other'];
 const INST_SHORT = { 'Academic — university / college':'Academic', 'Premier institution (IIT / IISc / IISER / NIT)':'Premier', 'National lab / R&D (CSIR, DRDO, BARC, ISRO…)':'National lab', 'International':'International', 'Industry':'Industry', 'Funding agency / government':'Agency', 'Other':'Other' };
 const COMM_MODES = ['Email sent','Email received','Call','Meeting','WhatsApp / message','Visit','Letter'];
@@ -1832,15 +1832,15 @@ const SCHEMA = {
       {k:'courseId', label:'Course', type:'ref', ref:'courses', req:true},
       {k:'start', label:'Class from', type:'time'},
       {k:'end', label:'Class to', type:'time'},
-      {k:'type', label:'Adjustment', type:'select', opts:ADJ_TYPES, def:'Substituted by a colleague'},
+      {k:'type', label:'Adjustment (optional)', type:'select', opts:['', ...ADJ_TYPES], def:'', help:'Choose “No adjustment needed” when the overlap does not affect the class — it stops the reminder.'},
       {k:'colleague', label:'Colleague (substitute / swap)', type:'text'},
-      {k:'reason', label:'Because of', type:'select', opts:['Meeting','Event','Exam / invigilation duty','CIA / practical exam','Leave / OD','Holiday / declared off','Other'], def:'Meeting'},
+      {k:'reason', label:'Because of', type:'select', opts:['','Meeting','Event','Exam / invigilation duty','CIA / practical exam','Leave / OD','Holiday / declared off','Other'], def:''},
       {k:'clashWith', label:'Clashed with', type:'text', full:true},
       {k:'makeupDate', label:'Make-up class on', type:'date', help:'For a rescheduled class: it is added to your timetable on this date and reminded for the work diary.'},
       {k:'makeupStart', label:'Make-up from', type:'time'},
       {k:'makeupEnd', label:'Make-up to', type:'time'},
       {k:'makeupRoom', label:'Make-up room', type:'text'},
-      {k:'makeupNeeded', label:'Make-up class needed?', type:'select', opts:['Yes','No'], def:'Yes', help:'For a skipped or rescheduled class: alerted until a make-up date is set here or a make-up extra class is added.'},
+      {k:'makeupNeeded', label:'Make-up class needed?', type:'select', opts:['','Yes','No'], def:'', help:'Optional. For a skipped or rescheduled class: alerted until a make-up date is set here or a make-up extra class is added.'},
       {k:'informed', label:'Students / HoD informed?', type:'select', opts:['','Yes','No'], def:''},
       {k:'link', label:'Linked to (event, meeting…)', type:'parent', full:true},
       {k:'notes', label:'Notes', type:'textarea', full:true},
@@ -1855,7 +1855,7 @@ const SCHEMA = {
       {k:'end', label:'To', type:'time'},
       {k:'kind', label:'Class type', type:'select', opts:['Regular','Extra','Additional','Remedial','Make-up (for a cancelled class)','Substitution (for a colleague)','Bridge course'], def:'Regular'},
       {k:'status', label:'Status', type:'select', opts:['Conducted','Cancelled','Not conducted'], def:'Conducted'},
-      {k:'makeupNeeded', label:'Make-up class needed? (if not held)', type:'select', opts:['Yes','No'], def:'Yes', help:'For a class not held: you are alerted until a make-up class is scheduled. Choose No if none is needed.'},
+      {k:'makeupNeeded', label:'Make-up class needed? (if not held)', type:'select', opts:['','Yes','No'], def:'', help:'For a class not held: you are alerted until a make-up class is scheduled. Choose No if none is needed.'},
       {k:'unit', label:'Syllabus unit', type:'unit'},
       {k:'topic', label:'Topic(s) covered', type:'textarea', full:true, rows:3},
       {k:'method', label:'Teaching method', type:'select', opts:['','Lecture','Lecture + discussion','Problem solving','Demonstration','Experiment / lab','Flipped / activity','Presentation','Test / quiz','Revision','ICT / simulation'] },
@@ -2447,7 +2447,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -3374,7 +3374,7 @@ function dayCheckData(coll, r){
       if(coll === 'diary') return;
       const x = WD.minutes(se.start), y = WD.minutes(se.end), o = ov(x, y) && !se.adjust;
       if(o && coll !== 'classAdjust') clashCls.push(se);
-      rows.push({ key: se.key, t: ftime(se.start) + '–' + ftime(se.end), txt: 'Your class: ' + courseName(se.courseId, true) + (se.adjust ? ' — ' + se.adjust.type.toLowerCase() : '') + (se.kind !== 'Regular' ? ' (' + se.kind.split(' (')[0] + ')' : ''), cat: 'classes', o: o || (coll === 'classAdjust' && ov(x, y)) });
+      rows.push({ key: se.key, t: ftime(se.start) + '–' + ftime(se.end), txt: 'Your class: ' + courseName(se.courseId, true) + (se.adjust ? ' — ' + (se.adjust.type || 'adjustment noted').toLowerCase() : '') + (se.kind !== 'Regular' ? ' (' + se.kind.split(' (')[0] + ')' : ''), cat: 'classes', o: o || (coll === 'classAdjust' && ov(x, y)) });
     });
     items.filter(i => i.date === d && i.cat !== 'classes' && !skip.has(i.cat) && !(i.ref && i.ref.coll === coll && i.ref.id === meId) && !notBusy(i)).forEach(i => {
       const x = WD.minutes(i.time), y = i.end && WD.minutes(i.end) !== null ? WD.minutes(i.end) : (x === null ? null : x + 60);
@@ -3395,8 +3395,8 @@ function dayCheckHtml(coll, r){
   if(!any) return `<div class="daychk"><h4>${head}</h4><div class="faint" style="font-size:13px">Nothing else on ${g.d1 === g.d2 ? 'this date' : 'these dates'} — no classes, events, meetings or duties.</div></div>`;
   const body = days.filter(x => x.rows.length).map(x => (g.d1 !== g.d2 ? `<div class="dd">${fdate(x.d, 'dow')}</div>` : '') + x.rows.sort((p, q) => (p.t || '') < (q.t || '') ? -1 : 1).map(rw => `<div class="dc-it ${rw.o ? 'dc-ov' : ''}"><span class="dc-tm">${esc(rw.t)}</span><span class="dc-dot" style="background:var(--c-${rw.cat})"></span><span>${esc(rw.txt)}${rw.o ? ' — overlaps' : ''}</span></div>`).join('')).join('');
   const uniq = [...new Map(clashCls.map(c => [c.key, c])).values()];
-  const warn = uniq.length ? `<div class="warn"><b>${uniq.length === 1 ? 'One of your classes overlaps' : uniq.length + ' of your classes overlap'}.</b> Note the arrangement in “Adjustments / arrangements”, and record each class adjustment (substitution, swap, make-up or skipped) — you will be reminded until it is recorded.</div>
-    <div class="acts">${uniq.slice(0, 6).map(c => `<button type="button" class="btn ghost sm" onclick="adjustFromForm('${coll}','${c.key}')">Adjust ${esc(courseName(c.courseId, true))} · ${fdate(c.date, 'short')} ${ftime(c.start)}</button>`).join('')}</div>`
+  const warn = uniq.length ? `<div class="warn"><b>${uniq.length === 1 ? 'One of your classes overlaps' : uniq.length + ' of your classes overlap'}.</b> Note the arrangement in “Adjustments / arrangements”, and, if the class is affected, record the adjustment (substitution, swap, make-up or skipped). If it is not affected, tap “No adjustment needed” — the reminder stops.</div>
+    <div class="acts">${uniq.slice(0, 6).map(c => `<button type="button" class="btn ghost sm" onclick="adjustFromForm('${coll}','${c.key}')">Adjust ${esc(courseName(c.courseId, true))} · ${fdate(c.date, 'short')} ${ftime(c.start)}</button><button type="button" class="btn ghost sm" onclick="noAdjustNeeded('${c.key}', true)">No adjustment needed</button>`).join('')}</div>`
     : clashOther ? `<div class="warn">This overlaps other work shown in red — note the arrangement in “Adjustments / arrangements”.</div>` : '';
   return `<div class="daychk"><h4>${head}</h4>${body}${warn}</div>`;
 }
@@ -3418,6 +3418,15 @@ function newAdjustment(key, why){
   const ref = cl && cl.with[0] && cl.with[0].ref && ['events','meetings'].includes(cl.with[0].ref.coll) ? cl.with[0].ref.coll + ':' + cl.with[0].ref.id : '';
   editRecord('classAdjust', null, { sessionKey: key, date: se.date, courseId: se.courseId, start: se.start, end: se.end, clashWith: w, reason, link: ref });
 }
+/* overlap that does not affect the class: note it so nothing is alerted (one tap, with Undo) */
+const noAdjustNeeded = guard(async (key, inForm) => {
+  const se = sessionFromKey(key); if(!se) return toast('That class is no longer in the timetable.', true);
+  if(se.adjust) return toast('An adjustment is already recorded for this class.');
+  const cl = WD.classClashes(state.data, state.settings, se.date, true).find(c => c.session.key === key);
+  const rec = await store.upsert('classAdjust', { sessionKey: key, date: se.date, courseId: se.courseId, start: se.start, end: se.end, type: 'No adjustment needed', clashWith: cl ? cl.with.map(b => b.title).join(', ') : '' });
+  if(inForm) refreshDayCheck(modalState && modalState.coll || (($('#recForm') || {}).dataset || {}).coll);
+  toast(`${courseName(se.courseId, true)} · ${fdate(se.date, 'short')} — no adjustment needed`, false, { label: 'Undo', fn: () => store.remove('classAdjust', rec.id) });
+});
 /* from inside another form: save that record first (so nothing typed is lost), then open the adjustment */
 async function adjustFromForm(coll, key){
   const form = $('#recForm'); if(!form) return newAdjustment(key);
@@ -4033,7 +4042,7 @@ VIEWS.dashboard = () => {
     const e = didx[s.key];
     const ended = (WD.minutes(s.end) || 0) <= now.mins;
     todayItems.push({ sort: WD.minutes(s.start), html: `<div class="tli"><div class="tm">${ftime(s.start)}</div><div class="bd">${catDot('classes')}<div class="tt">${esc(courseName(s.courseId))}</div><div class="dt">${[ftime(s.start) + '–' + ftime(s.end), s.room && (/^(room|lab|hall|block|online)/i.test(s.room) ? s.room : 'Room ' + s.room), s.batch && 'Batch ' + s.batch, s.kind !== 'Regular' && s.kind].filter(Boolean).map(esc).join(' · ')}</div>
-      ${s.adjust ? `<div class="adj-note">${esc(s.adjust.type)}${s.adjust.colleague ? ' — ' + esc(s.adjust.colleague) : ''}${s.adjust.makeupDate ? ' · make-up ' + fdate(s.adjust.makeupDate, 'short') : ''}</div>` : ''}</div>
+      ${s.adjust ? `<div class="adj-note">${esc(s.adjust.type || 'Adjustment noted')}${s.adjust.colleague ? ' — ' + esc(s.adjust.colleague) : ''}${s.adjust.makeupDate ? ' · make-up ' + fdate(s.adjust.makeupDate, 'short') : ''}</div>` : ''}</div>
       <div class="rt">${courseLinks(WD.byId(state.data, 'courses', s.courseId), true)}${e ? `<button class="btn ghost sm" onclick="editRecord('diary','${e.id}')">${e.status === 'Conducted' ? '✓ Logged' : esc(e.status)}</button>` : s.adjust && s.adjust.type !== 'Conducted online' ? `<button class="btn ghost sm" onclick="editRecord('classAdjust','${s.adjust.id}')">Adjusted</button>` : `<button class="btn ghost sm" onclick="logSession('${s.key}')">Log</button>${ended ? '' : `<button class="btn ghost sm" title="Substitution, swap, make-up or skip" onclick="newAdjustment('${s.key}')">Adjust</button>`}`}</div></div>` });
   });
   A.today.forEach(i => todayItems.push({ sort: WD.minutes(i.time) === null ? 2000 : WD.minutes(i.time), html: agendaItemHtml(i, false) }));
@@ -4781,7 +4790,7 @@ function overlapDetail(info, uid, ncols){
   const open = rw => rw.key ? `newAdjustment('${rw.key}')` : rw.ref && rw.ref.coll ? `openRef('${rw.ref.coll}','${rw.ref.id}')` : '';
   const skippable = info.rows.filter(rw => rw.ref && ['meetings','events'].includes(rw.ref.coll) && !(rw.ref.coll === info.coll && rw.ref.id === info.id));
   const inner = `<div class="ovd-h">Overlaps with</div>${info.rows.map(rw => { const o = open(rw); return `<div class="dc-it ${o ? 'ovd-click' : ''}" ${o ? `onclick="${o}" title="Open"` : ''}><span class="dc-tm">${info.multi ? fdate(rw.d, 'short') + ' ' : ''}${esc(rw.t)}</span><span class="dc-dot" style="background:var(--c-${rw.cat})"></span><span>${esc(rw.txt)}</span></div>`; }).join('')}
-    <div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${info.cls.slice(0, 6).map(c => `<button type="button" class="btn ghost sm" onclick="newAdjustment('${c.key}')">Adjust ${esc(courseName(c.courseId, true))} · ${fdate(c.date, 'short')}</button>`).join('')}${skippable.slice(0, 3).map(rw => `<button type="button" class="btn ghost sm" title="You will attend this one instead" onclick="skipOverlap('${rw.ref.coll}','${rw.ref.id}','${rw.occ}')">Won’t attend: ${esc(rw.txt.replace(/^[^:]+:\s*/, '').slice(0, 40))}</button>`).join('')}${info.coll && info.id ? `<button type="button" class="btn ghost sm" onclick="editRecord('${info.coll}','${info.id}')">Note arrangement</button>` : ''}</div>`;
+    <div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${info.cls.slice(0, 6).map(c => `<button type="button" class="btn ghost sm" onclick="newAdjustment('${c.key}')">Adjust ${esc(courseName(c.courseId, true))} · ${fdate(c.date, 'short')}</button><button type="button" class="btn ghost sm" onclick="noAdjustNeeded('${c.key}')">No adjustment needed</button>`).join('')}${skippable.slice(0, 3).map(rw => `<button type="button" class="btn ghost sm" title="You will attend this one instead" onclick="skipOverlap('${rw.ref.coll}','${rw.ref.id}','${rw.occ}')">Won’t attend: ${esc(rw.txt.replace(/^[^:]+:\s*/, '').slice(0, 40))}</button>`).join('')}${info.coll && info.id ? `<button type="button" class="btn ghost sm" onclick="editRecord('${info.coll}','${info.id}')">Note arrangement</button>` : ''}</div>`;
   if(ncols) return `<tr class="ovtr" id="${uid}" hidden onclick="event.stopPropagation()"><td colspan="${ncols}"><div class="ovd">${inner}</div></td></tr>`;
   return `<div class="ovd" id="${uid}" hidden onclick="event.stopPropagation()">${inner}</div>`;
 }
