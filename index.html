@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-03-7">
-<meta name="app-version" content="1.36">
+<meta name="app-build" content="2026-12-03-8">
+<meta name="app-version" content="1.37">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -2460,7 +2460,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -5968,7 +5968,7 @@ VIEWS.assessments = () => {
     return `<div class="card"><h3>${esc(courseName(c.id))}<span class="r">${c.classId ? `<button class="linkbtn" onclick="courseStudents('${c.id}')">${studs.length} students</button>` : `<button class="linkbtn" onclick="courseStudents('${c.id}')">Add student list</button>`}</span></h3>
       <div class="cls-tag">${cls.length ? esc(cls.join(' · ')) : 'Class not set'}${c.kind ? ` <span style="font-weight:500;opacity:.8">· ${esc(c.kind)}</span>` : ''}</div>
       ${as.length ? `<div class="tl">${as.map(a => { const vals = studs.map(s => markOf(a, s.id)).filter(v => v !== undefined && v !== '' && !isNaN(+v)).map(Number); const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null; const low = a.pass !== '' && a.pass != null ? vals.filter(v => v < +a.pass).length : 0;
-        return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt" style="display:flex;gap:4px"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button>${vals.length ? `<button class="btn ghost sm" title="Detailed analysis" onclick="event.stopPropagation();openAnalysis('${a.id}')">📊</button><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial${Object.keys(a.remedial || {}).length ? ' (' + Object.keys(a.remedial).length + ')' : ''}</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
+        return `<div class="tli click" onclick="openMarks('${a.id}')"><div class="tm">${a.date ? fdate(a.date, 'short') : ''}</div><div class="bd"><div class="tt">${esc(a.title)} <span class="faint" style="font-weight:500">/ ${esc(a.max)}</span></div><div class="dt">${vals.length}/${studs.length} entered${avg !== null ? ` · average ${+avg.toFixed(1)}` : ''}${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}</div></div><div class="rt" style="display:flex;gap:4px"><button class="btn ghost sm" onclick="event.stopPropagation();openMarks('${a.id}')">Enter marks</button>${vals.length ? `<button class="btn ghost sm" title="Detailed analysis" onclick="event.stopPropagation();openAnalysis('${a.id}')">📊</button><button class="btn ghost sm" onclick="event.stopPropagation();openRemedial('${a.id}')">Remedial${Object.keys(a.remedial || {}).length ? ' (' + Object.keys(a.remedial).length + ')' : ''}</button>` : ''}<button class="btn ghost sm" title="Edit title, date, max, parts" onclick="event.stopPropagation();editRecord('assessments','${a.id}')">✎</button><button class="btn ghost sm" title="Delete this assessment and its marks" onclick="event.stopPropagation();asmDelete('${a.id}', this)">🗑</button></div></div>`; }).join('')}</div>` : '<div class="empty" style="padding:10px">No assessments yet.</div>'}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${c.classId ? `<button class="btn ghost sm" onclick="courseStudents('${c.id}')">👥 Student list (${state.data.students.filter(s => s.classId === c.classId && s.active !== 'No').length})</button><button class="btn sm" onclick="marksUpload('${c.id}')">⬆ Upload marks (Excel)</button>` : `<button class="btn sm" onclick="courseStudents('${c.id}')">👥 Add student list</button>`}<button class="btn ghost sm" onclick="editRecord('assessments', null, {courseId:'${c.id}', date:'${today()}'})">+ Assessment</button>${as.length ? `<button class="btn ghost sm" onclick="marksSummary('${c.id}')">Internal total & analysis</button>${coAnalysis(c.id) ? `<button class="btn ghost sm" onclick="openCOAnalysis('${c.id}')">CO-wise analysis</button>` : ''}${c.classId ? `<button class="btn ghost sm" onclick="state.filters.perfCourse='${c.id}';go('performance')">Performance & remedial</button>` : ''}` : ''}</div></div>`;
   }).join('');
   return pageHead('Marks', 'CIA and internal assessment marks per course — students below the pass mark are flagged for follow-up') +
@@ -6027,7 +6027,7 @@ function openMarks(id){
     <div class="tw"><table class="t marks-t"><thead><tr><th>Reg. no.</th><th>Student</th>${head}</tr></thead><tbody>
     ${studs.map((s, i) => `<tr style="cursor:default"><td>${esc(s.regNo || '')}</td><td>${esc(s.name)}</td>${row(s, i)}</tr>`).join('')}
     </tbody></table></div><div id="marksStats" class="faint" style="font-size:13px;margin-top:8px"></div></div>
-    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button>${Object.keys(m).length ? `<button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button><button class="btn ghost sm" onclick="openRemedial('${a.id}')">Remedial marks</button>` : ''}</div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`, P.length ? 'wide' : undefined);
+    <div class="mf"><div class="left"><button class="btn ghost sm" onclick="exportMarks('${a.id}')" title="Download the marks sheet — also a ready template to fill offline and import back">⬇ Excel / template</button><button class="btn ghost sm" onclick="closeModal();editRecord('assessments','${a.id}')">✎ Edit / delete</button>${Object.keys(m).length ? `<button class="btn ghost sm" onclick="openAnalysis('${a.id}')">📊 Analysis</button><button class="btn ghost sm" onclick="openRemedial('${a.id}')">Remedial marks</button>` : ''}</div><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="saveMarks('${a.id}', true)">Save & flag below pass</button><button class="btn" id="saveMarksBtn" onclick="saveMarks('${a.id}')">Save</button></div>`, P.length ? 'wide' : undefined);
   if(P.length) $$('.mkc').forEach(i => compMark(i, a.pass === '' || a.pass == null ? null : +a.pass, true));
   $$('.mk').forEach(i => markCheck(i, +a.max, a.pass === '' || a.pass == null ? null : +a.pass));
   const f = $('[data-n="0"]'); if(f && window.innerWidth > 700) f.focus();
@@ -6208,6 +6208,14 @@ function ttExcel(kind, id){
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Timetable'); XLSX.writeFile(wb, ttFile(D, 'xlsx'));
 }
 
+/* delete an assessment entered by mistake — two taps, with Undo */
+const asmDelete = guard(async (id, btn) => {
+  const a = WD.byId(state.data, 'assessments', id); if(!a) return;
+  const n = Object.keys(a.marks || {}).length;
+  if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = n ? `Delete ${a.title} and ${n} marks?` : `Delete ${a.title}?`; btn.classList.add('danger'); setTimeout(() => { if(btn.isConnected && btn.dataset.ok === '1'){ btn.dataset.ok = ''; btn.textContent = '🗑'; btn.classList.remove('danger'); } }, 5000); return; }
+  await store.remove('assessments', id);
+  toast(`${a.title} deleted`, false, { label: 'Undo', fn: () => store.upsert('assessments', a) });
+});
 /* ============ MARKS: one-step upload from Excel (columns → total or parts with marks and CO) ============ */
 function marksUpload(courseId){
   const c = WD.byId(state.data, 'courses', courseId); if(!c) return;
@@ -6484,7 +6492,7 @@ function classMarksHtml(cur, studs){
   const tLabel = title === '__all' ? 'All assessments (total)' : title;
   const tools = `<div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap">${titles.length ? `<select class="inp" style="width:auto" onchange="state.filters.cmTitle=this.value;rerender()">${titles.map(t => `<option ${t === title ? 'selected' : ''}>${esc(t)}</option>`).join('')}${titles.length > 1 ? `<option value="__all" ${title === '__all' ? 'selected' : ''}>All assessments (total)</option>` : ''}</select>` : ''}<span style="flex:1"></span>
     <button class="btn ghost sm" onclick="cmTemplate('${cur.id}','totals')" title="Reg. no., Name and one column per subject code from the class timetable">⬇ Template (all subjects)</button><button class="btn ghost sm" onclick="cmTemplate('${cur.id}','co')" title="One sheet per subject code with question columns, a Max row and a CO row">⬇ CO-wise template</button>
-    <button class="btn sm" onclick="cmUpload('${cur.id}')">⬆ Upload marks (Excel)</button><button class="btn ghost sm" onclick="cmEnter('${cur.id}', null, '${esc(title)}')">+ Enter a subject’s marks</button>${title ? `<button class="btn ghost sm" onclick="cmExport('${cur.id}','${esc(title)}')">⬇ Excel</button><button class="btn ghost sm" onclick="cmPrint('${cur.id}','${esc(title)}')">🖨 Print / PDF</button>` : ''}</div>`;
+    <button class="btn sm" onclick="cmUpload('${cur.id}')">⬆ Upload marks (Excel)</button><button class="btn ghost sm" onclick="cmEnter('${cur.id}', null, '${esc(title)}')">+ Enter a subject’s marks</button>${title && title !== '__all' && state.data.classMarks.some(m => m.classId === cur.id && m.title === title) ? `<button class="btn ghost sm" title="Delete every subject's marks entered for ${esc(title)}" onclick="cmDeleteTitle('${cur.id}','${esc(title)}', this)">🗑 Delete ${esc(title)}</button>` : ''}${title ? `<button class="btn ghost sm" onclick="cmExport('${cur.id}','${esc(title)}')">⬇ Excel</button><button class="btn ghost sm" onclick="cmPrint('${cur.id}','${esc(title)}')">🖨 Print / PDF</button>` : ''}</div>`;
   if(!studs.length) return tools + `<div class="card empty"><b>Add the class’s students first</b>Use the Students tab (Paste a list / Import), then upload every subject’s marks here.</div>`;
   if(!title) return tools + `<div class="card empty"><b>No marks yet</b>Upload one Excel sheet with Reg. no., Name and a column for each subject (as sent by the faculty or exported from ERP) — or enter a subject’s marks by hand. Your own courses for this class are included automatically.</div>`;
   const D = cmData(cur.id, title), withM = D.rows.filter(r => r.pct !== null);
@@ -6519,6 +6527,13 @@ const cmDelete = guard(async (id, btn) => {
   if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = 'Confirm delete?'; btn.classList.add('danger'); return; }
   await store.remove('classMarks', id);
   toast(`${m.subject} · ${m.title} deleted`, false, { label: 'Undo', fn: () => store.upsert('classMarks', m) });
+});
+const cmDeleteTitle = guard(async (classId, title, btn) => {
+  const L = state.data.classMarks.filter(m => m.classId === classId && m.title === title); if(!L.length) return;
+  if(btn.dataset.ok !== '1'){ btn.dataset.ok = '1'; btn.textContent = `Confirm — delete ${title} (${L.length} subject${L.length > 1 ? 's' : ''})?`; btn.classList.add('danger'); return; }
+  for(const m of L) await store.remove('classMarks', m.id);
+  state.filters.cmTitle = '';
+  toast(`${title} deleted (${L.length} subject${L.length > 1 ? 's' : ''})`, false, { label: 'Undo', fn: async () => { for(const m of L) await store.upsert('classMarks', m); state.filters.cmTitle = title; } });
 });
 /* enter / edit one subject's marks by hand (also paste a column) */
 function cmEnter(classId, id, title){
