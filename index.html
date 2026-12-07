@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-03-8">
-<meta name="app-version" content="1.37">
+<meta name="app-build" content="2026-12-07-1">
+<meta name="app-version" content="1.38">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -686,6 +686,7 @@ dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin
 .an-h{font-size:14px;margin:14px 0 6px}.an-li{display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}.an-li .r{margin-left:auto;display:flex;gap:4px;align-items:center}
 .dist{display:flex;flex-direction:column;gap:5px}.dist-r{display:grid;grid-template-columns:70px 1fr 30px;gap:8px;align-items:center;font-size:12.5px}.dist-b{background:var(--bg2,rgba(127,127,127,.12));border-radius:4px;height:14px;overflow:hidden}.dist-b i{display:block;height:100%;border-radius:4px}
 .rem-s{color:var(--ok);font-weight:700;margin-left:2px}.perf-bands .pb small{font-size:11px;font-weight:500}
+.pp{display:flex;align-items:center;gap:6px;min-width:110px}.pp-b{flex:1;height:7px;border-radius:4px;background:var(--bg2,rgba(127,127,127,.15));overflow:hidden}.pp-b i{display:block;height:100%;border-radius:4px}.pp span{font-size:12px;font-weight:600}
 .cp-row{display:grid;grid-template-columns:minmax(160px,2fr) minmax(90px,1fr) minmax(100px,1fr) 34px;gap:8px;align-items:center;margin-bottom:6px}.cp-head{font-size:11.5px;font-weight:650;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .cs-man{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.cs-man summary{cursor:pointer;font-weight:600;font-size:13.5px}.cs-man .tw{margin-top:8px}
 .cls-tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--navy-soft,rgba(43,76,126,.1));color:var(--navy,#2b4c7e);margin:2px 0 6px}
@@ -1449,6 +1450,7 @@ var WD = (function () {
     });
     list(data, 'publications').forEach(function (p) {
       if (['Revision requested', 'Major revision', 'Minor revision'].indexOf(p.status) !== -1) push('publication', p.revisionDue, '', 'Revision due: ' + (p.title || ''), p.venue || '', { coll: 'publications', id: p.id }, true);
+      if (p.targetDate && ['Published', 'Rejected', 'Accepted'].indexOf(p.status) === -1) push('publication', p.targetDate, '', (['Idea', 'Drafting', ''].indexOf(p.status || '') !== -1 ? 'Target to submit: ' : 'Target date: ') + (p.title || ''), [p.progress ? String(p.progress).replace(/\s*\(\d+%\)/, '') : '', p.nextStep || ''].filter(Boolean).join(' · '), { coll: 'publications', id: p.id, sub: 't' }, true);
     });
     list(data, 'plans').forEach(function (p) {
       if (p.status === 'Completed' || p.status === 'Dropped') return;
@@ -1685,6 +1687,12 @@ function projectGroup(p){ for(const k in PROJECT_GROUPS) if(PROJECT_GROUPS[k].st
 const EVENT_CATS = ['FDP / training programme','Institutional event','Event I am in-charge of','Research event','External conference / workshop','Teaching-related event','Other academic activity'];
 const DEFAULT_LEAVE_TYPES = ['Casual leave','Duty leave / OD','Earned leave','Medical leave','Vacation','Compensatory off','Special casual leave','Leave without pay','Other'];
 function leaveTypes(){ const q = (state.settings.leave && state.settings.leave.quotas) || {}; return [...new Set([...DEFAULT_LEAVE_TYPES, ...Object.keys(q)])]; }
+const PUB_PROGRESS = ['','Not started (0%)','Planning / literature survey (10%)','Experiments / data collection (30%)','Data analysis (50%)','Writing the draft (70%)','Internal / co-author review (85%)','Ready to submit (95%)','Completed (100%)'];
+/* progress % — from the progress status, else from the stage */
+function pubPct(p){
+  const m = String(p.progress || '').match(/\((\d+)%\)/); if(m) return +m[1];
+  return p.status === 'Idea' ? 0 : null;
+}
 const SCHEMA = {
   notes: { label:'Notes', one:'note',
     fields:[ {k:'text', label:'Note', type:'textarea', req:true, full:true, rows:5} ],
@@ -2146,6 +2154,9 @@ const SCHEMA = {
       {k:'kind', label:'Type', type:'select', opts:['Journal article','Conference paper','Book chapter','Book','Review article','Patent','Preprint'], def:'Journal article'},
       {k:'venue', label:'Journal / venue', type:'text'},
       {k:'status', label:'Stage', type:'select', opts:['Idea','Drafting','Submitted','Under review','Revision requested','Accepted','Published','Rejected'], def:'Drafting'},
+      {k:'progress', label:'Progress status', type:'select', opts:PUB_PROGRESS, def:'', help:'Where the work stands before / while it moves through the stages.'},
+      {k:'targetDate', label:'Target date', type:'date', help:'When you aim to submit (or finish the current step) — reminded in Agenda and emails.'},
+      {k:'nextStep', label:'Next step / progress note', type:'textarea', full:true, rows:2, ph:'e.g. XPS fitting pending; send draft to co-authors'},
       {k:'submitted', label:'Submitted on', type:'date'},
       {k:'revisionDue', label:'Revision due', type:'date'},
       {k:'published', label:'Published on', type:'date'},
@@ -2157,7 +2168,7 @@ const SCHEMA = {
       {k:'notes', label:'Notes', type:'textarea', full:true}
 ,
       {k:'docs', label:'Documents & links (Google Drive / OneDrive)', type:'links', full:true}
-    ], cols:['title','venue','kind','status','submitted','indexing'], sort:['submitted','desc'] },
+    ], cols:['title','venue','status','pubProgress','targetDate','pubLinks','submitted','indexing'], sort:['submitted','desc'] },
 
   collaborations: { label:'Collaborations', one:'collaboration',
     fields:[
@@ -2460,7 +2471,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -3657,6 +3668,8 @@ const clearBrokenLinks = guard(async () => {
 
 /* ============================ GENERIC LIST ============================ */
 const VIRTUAL = {
+  pubLinks: (coll, r) => { const a = [...(r.link ? [{ url: r.link, label: 'Manuscript' }] : []), ...(Array.isArray(r.docs) ? r.docs : [])].filter(x => x.url); return a.length ? linksHtml(a, 4) : `<button class="linkbtn" style="font-size:12px" onclick="event.stopPropagation();editRecord('publications','${r.id}')">+ add link</button>`; },
+  pubProgress: (coll, r) => { const pct = pubPct(r); if(pct === null) return ['Submitted','Under review','Revision requested','Accepted'].includes(r.status) ? '<span class="faint" style="font-size:12.5px">With the journal</span>' : '<span class="faint">—</span>'; return `<div class="pp" title="${esc(r.progress || r.status)}"><div class="pp-b"><i style="width:${pct}%;background:${pct >= 100 ? 'var(--ok)' : pct >= 70 ? 'var(--navy,#2b4c7e)' : pct >= 30 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span>${pct}%</span></div><div class="faint" style="font-size:11.5px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(String(r.progress || '').replace(/\s*\(\d+%\)/, ''))}</div>`; },
   stuList: (coll, r) => { const n = r.classId ? state.data.students.filter(s => s.classId === r.classId && s.active !== 'No').length : 0; return `<button class="btn ghost sm" onclick="event.stopPropagation();courseStudents('${r.id}')">👥 ${r.classId ? n + ' student' + (n === 1 ? '' : 's') : 'Add list'}</button>`; },
   pctBand: (coll, r) => `${r.pct !== '' && r.pct != null ? esc(r.pct) + '% · ' : ''}<span class="chip ${PERF_TONE[r.band] || ''}">${esc(r.band || '—')}</span>`,
   volCount: (coll, r) => { const v = (r.volunteers || []).filter(m => m.status !== 'Past').length, a = (r.activities || []).length; return v || a ? esc([v ? v + ' volunteer' + (v > 1 ? 's' : '') : '', a ? a + ' activit' + (a > 1 ? 'ies' : 'y') : ''].filter(Boolean).join(' · ')) : '<span class="faint">—</span>'; },
@@ -3706,7 +3719,7 @@ const VIRTUAL = {
   next: (coll, r) => { const d = WD.nextOccurrence(r, (r.repeat || 'None') === 'None' ? r.date : today()); return d ? `${fdate(d, 'dow')}${r.time ? ' ' + ftime(r.time) : ''}` : ''; },
   done: (coll, r) => (r.repeat || 'None') === 'None' ? (r.done ? chip('Done') : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')">Mark done</button>`) : `<button class="btn ghost sm" onclick="event.stopPropagation();markReminder('${r.id}')" title="Skip to the next occurrence">Done for this time</button>`
 };
-const VIRTUAL_LABEL = { stuList:'Student list', pctBand:'Performance', volCount:'Volunteers & activities', resLinks:'Links', qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
+const VIRTUAL_LABEL = { pubProgress:'Progress', pubLinks:'Manuscript & Drive', stuList:'Student list', pctBand:'Performance', volCount:'Volunteers & activities', resLinks:'Links', qProg:'Progress', nextFu:'Next follow-up', instShort:'Category', lastComm:'Last contact', schedTime:'Time', certState:'Certificate', achWhen:'Date', achKind:'Type', minutesState:'Minutes', leaveDays:'Days', marksDone:'Marks', courseLinks:'Links', linkName:'Linked to', linkedSum:'Connected items', classStrength:'Students', lastFollow:'Last follow-up', studentsNamed:'Students', rowActs:'', remState:'State', projectMoney:'Amount', keyDate:'Key date', callStage:'Next step', filed:'Filed in', createdAt:'Written', meetingName:'Meeting', paperworkProg:'Paperwork', progress:'Progress', lastMet:'Last met', nextMeeting:'Next meeting', next:'Next', done:'' };
 function lastMetDate(menteeId){ let d = null; state.data.mentorMeetings.forEach(m => { if(m.status === 'Held' && (m.menteeIds || []).includes(menteeId) && (!d || m.date > d)) d = m.date; }); return d; }
 
 function cellHtml(coll, k, r){
@@ -4424,13 +4437,16 @@ VIEWS.mentorMeetings = () => pageHead('Mentoring meetings', 'Individual and grou
 /* ---------------- RESEARCH ---------------- */
 VIEWS.plans = () => pageHead('Research plans', 'Goals with milestones — milestones with dates feed your reminders') + listTable('plans');
 VIEWS.publications = () => {
+  const t0 = today(), open = state.data.publications.filter(p => !['Published','Rejected','Accepted'].includes(p.status) && p.targetDate);
+  const overdue = open.filter(p => p.targetDate < t0), soon = open.filter(p => p.targetDate >= t0 && p.targetDate <= WD.addDays(t0, 30)).sort((a, b) => a.targetDate < b.targetDate ? -1 : 1);
+  const tgt = overdue.length || soon.length ? `<div class="card" style="margin-bottom:12px"><h3>Targets${overdue.length ? ` <span class="chip bad">${overdue.length} past target</span>` : ''}</h3>${[...overdue, ...soon].slice(0, 8).map(p => `<div class="an-li" style="cursor:pointer" onclick="editRecord('publications','${p.id}')"><b>${esc(p.title)}</b><span class="faint" style="font-size:12px">${esc(String(p.progress || p.status).replace(/\s*\(\d+%\)/, ''))}${pubPct(p) !== null ? ' · ' + pubPct(p) + '%' : ''}</span><span class="r" style="color:${p.targetDate < t0 ? 'var(--bad)' : 'inherit'};font-weight:600">${fdate(p.targetDate, 'short')}${p.targetDate < t0 ? ' · ' + WD.diffDays(p.targetDate, t0) + ' d late' : ''}</span></div>`).join('')}</div>` : '';
   const stages = ['Idea','Drafting','Submitted','Under review','Revision requested','Accepted','Published','Rejected'];
   const F = state.filters.publications || {};
   const strip = `<div class="toolbar" style="gap:6px">${stages.map(s => { const n = state.data.publications.filter(p => p.status === s).length; return `<button class="btn ${F.status === s ? '' : 'ghost'} sm" onclick="setFilter('publications','status','${F.status === s ? '' : s}')"><span style="width:8px;height:8px;border-radius:50%;background:${PIPE_COLORS[s]};display:inline-block"></span>${s} <b>${n}</b></button>`; }).join('')}</div>`;
   const pubs = state.data.publications.filter(p => p.status === 'Published');
   const byYear = {}; pubs.forEach(p => { const y = (p.published || '').slice(0, 4) || '—'; byYear[y] = (byYear[y] || 0) + 1; });
   const sum = pubs.length ? `<div class="muted" style="font-size:13px;margin:-6px 0 12px">Published by year: ${Object.keys(byYear).sort().reverse().map(y => `${y}: <b>${byYear[y]}</b>`).join(' · ')} · Scopus/WoS indexed: <b>${pubs.filter(p => /Scopus|Web of Science/.test(p.indexing || '')).length}</b> · Q1: <b>${pubs.filter(p => p.quartile === 'Q1').length}</b></div>` : '';
-  return pageHead('Publications', 'From idea to print — revision deadlines and long reviews are flagged automatically') + strip + sum + listTable('publications');
+  return pageHead('Publications', 'From idea to print — progress, target dates, revision deadlines and long reviews are tracked') + strip + sum + tgt + listTable('publications');
 };
 VIEWS.collaborations = () => pageHead('Collaborations', 'Internal, national, international and industry collaborations') + listTable('collaborations');
 /* Conferences & workshops as boxes: key dates (abstract, full paper, registration / fee, the event itself) side by side */
@@ -5316,7 +5332,7 @@ const RS = {
   leaves:          { label:'Leave & OD', date:r => r.from, title:r => r.type, status:r => r.status, detail:r => [WD.leaveDays(state.data, r, state.settings) + ' day(s)', r.to && r.to !== r.from ? 'till ' + fdate(r.to) : '', r.reason, WD.linkName(state.data, r.link)].filter(Boolean).join(' · ') },
   mentees:         { label:'Mentees', date:() => '', title:r => r.name, status:r => r.active === 'No' ? 'Inactive' : 'Active', detail:r => [r.regNo, r.programme, r.batch].filter(Boolean).join(' · ') },
   plans:           { label:'Research plans', date:r => r.target, title:r => r.title, status:r => r.status, detail:r => { const m = r.milestones || []; return m.length ? m.filter(x => x.done).length + '/' + m.length + ' milestones · ' + m.map(x => (x.done ? '✓ ' : '○ ') + x.text).join('; ') : ''; } },
-  publications:    { label:'Publications', date:r => r.published || r.submitted, title:r => r.title, status:r => r.status, detail:r => [r.venue, r.indexing, r.quartile, r.doi && 'DOI ' + r.doi].filter(Boolean).join(' · ') },
+  publications:    { label:'Publications', date:r => r.published || r.submitted, title:r => r.title, status:r => r.status, detail:r => [r.venue, r.indexing, r.quartile, r.doi && 'DOI ' + r.doi, r.status !== 'Published' && r.progress && String(r.progress).replace(/\s*\(\d+%\)/, '') + (pubPct(r) !== null ? ' ' + pubPct(r) + '%' : ''), r.status !== 'Published' && r.targetDate && 'target ' + fdate(r.targetDate, 'short'), r.status !== 'Published' && r.nextStep].filter(Boolean).join(' · ') },
   conferences:     { label:'Conferences & workshops', date:r => r.start, title:r => r.title, status:r => r.status, detail:r => [r.kind, r.role, r.organiser, r.venue, r.paperTitle].filter(Boolean).join(' · ') },
   reviews:         { label:'Peer review & editorial', date:r => r.due || r.invited, title:r => r.journal, status:r => r.status, detail:r => [r.role, r.manuscript, r.round && 'Round ' + r.round].filter(Boolean).join(' · ') },
   collaborations:  { label:'Collaborations', date:r => r.since, title:r => r.name, status:r => r.status, detail:r => [r.institution, r.country, r.kind, r.area, r.outcomes].filter(Boolean).join(' · '), active:true },
