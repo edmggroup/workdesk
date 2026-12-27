@@ -6,7 +6,7 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-27-3">
+<meta name="app-build" content="2026-12-27-6">
 <meta name="app-version" content="1.40">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
@@ -585,9 +585,9 @@ button.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
   body.printing-week #weekReviewArea{position:absolute;left:0;top:0;width:100%}
   .bottombar{display:none!important}
 }
-:root{--c-deputation:#8A3FA0;--c-deputation-w:#F3E6F7;--c-leave:#7C5E10;--c-leave-w:#F7EFD9;--c-minutes:var(--c-meeting);--c-minutes-w:var(--c-meeting-w)}
-:root[data-theme="dark"]{--c-leave:#E7C46A;--c-leave-w:#33291A;--c-deputation:#D9A6EA;--c-deputation-w:#33233A}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-leave:#E7C46A;--c-leave-w:#33291A;--c-deputation:#D9A6EA;--c-deputation-w:#33233A}}
+:root{--c-logbook:#B4541B;--c-logbook-w:#FBEBDD;--c-duty:#0F6E5A;--c-duty-w:#E2F2EE;--c-deputation:#8A3FA0;--c-deputation-w:#F3E6F7;--c-leave:#7C5E10;--c-leave-w:#F7EFD9;--c-minutes:var(--c-meeting);--c-minutes-w:var(--c-meeting-w)}
+:root[data-theme="dark"]{--c-leave:#E7C46A;--c-leave-w:#33291A;--c-deputation:#D9A6EA;--c-deputation-w:#33233A;--c-duty:#7FD6C0;--c-duty-w:#1C3330;--c-logbook:#F0A672;--c-logbook-w:#3A2618}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-leave:#E7C46A;--c-leave-w:#33291A;--c-deputation:#D9A6EA;--c-deputation-w:#33233A;--c-duty:#7FD6C0;--c-duty-w:#1C3330;--c-logbook:#F0A672;--c-logbook-w:#3A2618}}
 
 .tli .bd{min-width:0}
 .tli .rt{flex-wrap:wrap;justify-content:flex-end;max-width:55%}
@@ -861,7 +861,7 @@ var WD = (function () {
     'plans', 'publications', 'collaborations', 'conferences', 'reviews', 'contacts', 'metrics',
     'projects',
     'responsibilities', 'committees', 'meetings', 'actions', 'reminders',
-    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank', 'classSlots', 'classExtra', 'classNotices', 'studentRecords', 'perfNotes', 'classMarks', 'deputations'
+    'notes', 'events', 'fundingCalls', 'classGroups', 'students', 'classLog', 'leaves', 'assessments', 'achievements', 'offices', 'classAdjust', 'repeatExams', 'qbank', 'classSlots', 'classExtra', 'classNotices', 'studentRecords', 'perfNotes', 'classMarks', 'deputations', 'duties'
   ];
 
   /* Reminder categories: label, default lead time (days before), default on. */
@@ -891,7 +891,8 @@ var WD = (function () {
     repeat:      { label: 'CIA repeats & exceptions — date assured to students, marks deadline, date still to be fixed', lead: 3, on: true },
     adjust:      { label: 'Class adjustments — a class of yours clashes with a meeting, duty, event, CIA / exam or leave', lead: 7, on: true },
     leave:       { label: 'Leave & OD — leave starting, OD not yet applied for outside-campus events', lead: 7, on: true },
-    deputation:  { label: 'Deputations — admission / selection process, duties and assignments from one date to another', lead: 3, on: true },
+    deputation:  { label: 'Deputations — work at out-station places from one date to another (admission / selection, inspection, panels)', lead: 3, on: true },
+    duty:        { label: 'Duties — university work from one date to another (admission / selection process, entrance tests, events, accreditation)', lead: 2, on: true },
     minutes:     { label: 'Minutes / session records pending after a meeting or recurring event', lead: 0, on: true },
     outside:     { label: 'Outside-campus events — alert at least this many days before (OD / travel)', lead: 3, on: true }
   };
@@ -1065,11 +1066,11 @@ var WD = (function () {
     function tm(t, dflt, a) { var x = minutes(t); return x === null ? (a === null ? null : a + dflt) : x; }
     function covers(s, e) { return validDate(s) && s <= d && d <= (validDate(e) && e > s ? e : s); }
     list(data, 'leaves').forEach(function (l) { if (['Cancelled', 'Rejected'].indexOf(l.status) === -1 && covers(l.from, l.to)) add(null, null, true, (l.type || 'Leave') + (l.reason ? ': ' + l.reason : ''), 'leave', { coll: 'leaves', id: l.id }); });
-    list(data, 'deputations').forEach(function (x) {
-      if (['Cancelled', 'Not deputed'].indexOf(x.status) !== -1 || !covers(x.from, x.to)) return;
-      var a = minutes(x.time), t = 'Deputation: ' + (x.title || x.kind || '');
-      if (a !== null) add(a, tm(x.endTime, 480, a), false, t, 'deputation', { coll: 'deputations', id: x.id }); else add(null, null, true, t, 'deputation', { coll: 'deputations', id: x.id });
-    });
+    [['deputations', 'deputation', 'Deputation: '], ['duties', 'duty', 'Duty: ']].forEach(function (D) { list(data, D[0]).forEach(function (x) {
+      if (['Cancelled', 'Not deputed', 'Not assigned'].indexOf(x.status) !== -1 || !covers(x.from, x.to)) return;
+      var a = minutes(x.time), t = D[2] + (x.title || x.kind || '');
+      if (a !== null) add(a, tm(x.endTime, 480, a), false, t, D[1], { coll: D[0], id: x.id }); else add(null, null, true, t, D[1], { coll: D[0], id: x.id });
+    }); });
     list(data, 'examDuties').forEach(function (x) { var a = minutes(x.start); if (x.status !== 'Cancelled' && x.date === d && a !== null) add(a, tm(x.end, 180, a), false, (x.dutyType || 'Exam duty') + (x.exam ? ' — ' + x.exam : ''), 'exam', { coll: 'examDuties', id: x.id }); });
     list(data, 'meetings').forEach(function (m) {
       if (['Cancelled', 'Did not attend', 'Postponed'].indexOf(m.status) !== -1) return;
@@ -1564,12 +1565,12 @@ var WD = (function () {
       }
     });
     // events (one-off or recurring)
-    if (on('deputation')) list(data, 'deputations').forEach(function (x) {
-      if (['Cancelled', 'Not deputed'].indexOf(x.status) !== -1) return;
+    [['deputations', 'deputation', 'Deputation: '], ['duties', 'duty', 'Duty: ']].forEach(function (D) { if (on(D[1])) list(data, D[0]).forEach(function (x) {
+      if (['Cancelled', 'Not deputed', 'Not assigned'].indexOf(x.status) !== -1) return;
       var ln = linkName(data, x.link);
-      pushSpan('deputation', x.from, x.to, x.time || '', 'Deputation: ' + (x.title || x.kind || ''), [x.kind && x.title ? x.kind : '', x.role, x.venue, x.time && x.endTime ? t12(x.time) + '–' + t12(x.endTime) + ' daily' : '', ln ? 'for ' + ln : ''].filter(Boolean).join(' · '), { coll: 'deputations', id: x.id });
-      if (x.time) items.forEach(function (it) { if (it.ref && it.ref.coll === 'deputations' && it.ref.id === x.id) { it.time = x.time; it.end = x.endTime || ''; } });
-    });
+      pushSpan(D[1], x.from, x.to, x.time || '', D[2] + (x.title || x.kind || ''), [x.kind && x.title ? x.kind : '', x.role, x.venue, x.time && x.endTime ? t12(x.time) + '–' + t12(x.endTime) + ' daily' : '', ln ? 'for ' + ln : ''].filter(Boolean).join(' · '), { coll: D[0], id: x.id });
+      if (x.time) items.forEach(function (it) { if (it.ref && it.ref.coll === D[0] && it.ref.id === x.id) { it.time = x.time; it.end = x.endTime || ''; } });
+    }); });
     list(data, 'events').forEach(function (e) {
       if (['Cancelled', 'Not attending', 'Did not attend'].indexOf(e.status) !== -1) return;
       var ln = linkName(data, e.link);
@@ -2134,7 +2135,7 @@ const SCHEMA = {
 
   deputations: { label:'Deputations', one:'deputation',
     fields:[
-      {k:'title', label:'Deputed for', type:'text', req:true, full:true, ph:'UG admission selection process, entrance test, interview panel…'},
+      {k:'title', label:'Deputed for', type:'text', req:true, full:true, ph:'Admission selection at another campus / institution, inspection visit, panel…'},
       {k:'kind', label:'Type', type:'select', opts:['Admission / selection process','Entrance test / interview panel','Examination / evaluation duty','Inspection / audit / accreditation visit','Recruitment / selection committee','Event / programme duty','Training / FDP (deputed)','Official visit / representation','Other'], def:'Admission / selection process'},
       {k:'link', label:'Linked to (centre, office, committee, responsibility, department…)', type:'parent', full:true, help:'Choose the centre, office, committee or responsibility that deputed you — it then shows on that record too.'},
       {k:'orderedBy', label:'Deputed by / order from', type:'text', ph:'Admissions office, Registrar, Dean…'},
@@ -2143,13 +2144,32 @@ const SCHEMA = {
       {k:'to', label:'To', type:'date', help:'Leave empty for a single day.'},
       {k:'time', label:'Daily from (time)', type:'time'},
       {k:'endTime', label:'Daily till (time)', type:'time', help:'Without times the whole day counts as busy; classes on these days are flagged for adjustment.'},
-      {k:'venue', label:'Venue / place', type:'text'},
+      {k:'venue', label:'Out-station place / institution', type:'text'},
       {k:'role', label:'My role', type:'text', ph:'Panel member, coordinator, invigilator, verifier…'},
       {k:'status', label:'Status', type:'select', opts:['Assigned','Attended','Partly attended','Not deputed','Cancelled'], def:'Assigned'},
       {k:'od', label:'OD / duty leave', type:'select', opts:['','Not needed','To apply','Applied','Approved'], def:''},
       {k:'substitution', label:'Classes during the deputation — adjustment / substitution', type:'textarea', full:true, rows:2},
       {k:'notes', label:'Notes / outcome', type:'textarea', full:true},
       {k:'docs', label:'Documents & links (order copy, attendance, Drive folder)', type:'links', full:true}
+    ], cols:['from','to','title','kind','linkName','depDays','status','docs'], sort:['from','desc'] },
+
+  duties: { label:'Duties', one:'duty',
+    fields:[
+      {k:'title', label:'Duty', type:'text', req:true, full:true, ph:'UG admission selection process, entrance test, open day, NAAC visit…'},
+      {k:'kind', label:'Type', type:'select', opts:['Admission / selection process','Entrance test / interview panel','Spot admission / counselling / verification','Event / programme duty','Accreditation / audit (NAAC, NIRF, NBA, IQAC)','Orientation / induction / open day','Recruitment / selection committee','Examination support (non-invigilation)','Other'], def:'Admission / selection process'},
+      {k:'link', label:'Linked to (centre, office, committee, responsibility, department…)', type:'parent', full:true, help:'Choose the centre, office, committee or responsibility that assigned the duty — it then shows on that record too.'},
+      {k:'orderedBy', label:'Assigned by / circular from', type:'text', ph:'Admissions office, Registrar, Dean, HoD…'},
+      {k:'refNo', label:'Circular / order no.', type:'text'},
+      {k:'from', label:'From', type:'date', req:true},
+      {k:'to', label:'To', type:'date', help:'Leave empty for a single day.'},
+      {k:'time', label:'Daily from (time)', type:'time'},
+      {k:'endTime', label:'Daily till (time)', type:'time', help:'Without times the whole day counts as busy; classes on these days are flagged for adjustment.'},
+      {k:'venue', label:'Venue (block / room)', type:'text'},
+      {k:'role', label:'My role', type:'text', ph:'Panel member, coordinator, invigilator, verifier…'},
+      {k:'status', label:'Status', type:'select', opts:['Assigned','Attended','Partly attended','Not assigned','Cancelled'], def:'Assigned'},
+      {k:'substitution', label:'Classes during the duty — adjustment / substitution', type:'textarea', full:true, rows:2},
+      {k:'notes', label:'Notes / outcome', type:'textarea', full:true},
+      {k:'docs', label:'Documents & links (circular, attendance, Drive folder)', type:'links', full:true}
     ], cols:['from','to','title','kind','linkName','depDays','status','docs'], sort:['from','desc'] },
 
   leaves: { label:'Leave & OD', one:'leave / OD',
@@ -2574,7 +2594,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -2664,7 +2684,7 @@ function toast(msg, bad, action){
 }
 function chip(status){ if(!status) return ''; return `<span class="chip ${STATUS_TONE[status] || ''}">${esc(status)}</span>`; }
 function catDot(c){ return `<span class="cat" style="color:var(--c-${c})"><i style="background:var(--c-${c})"></i>${esc(CAT_SHORT[c] || c)}</span>`; }
-const CAT_SHORT = { deputation:'Deputation', classes:'Class', diary:'Diary', academic:'Calendar', exam:'Exam duty', evaluation:'Evaluation', mentoring:'Mentoring', meeting:'Meeting', action:'Action', reminder:'Reminder', review:'Review', conference:'Conference', project:'Project', publication:'Publication', plan:'Research plan', event:'Event', funding:'Funding call', classteacher:'Class follow-up', outside:'Outside campus', leave:'Leave & OD', minutes:'Minutes pending', achievement:'Course / certificate', adjust:'Class adjustment', repeat:'CIA repeat / exception', makeup:'Make-up class', followup:'Follow-up', qbank:'Question bank / paper', remedial:'Student performance' };
+const CAT_SHORT = { logbook:'Logbook', duty:'Duty', deputation:'Deputation', classes:'Class', diary:'Diary', academic:'Calendar', exam:'Exam duty', evaluation:'Evaluation', mentoring:'Mentoring', meeting:'Meeting', action:'Action', reminder:'Reminder', review:'Review', conference:'Conference', project:'Project', publication:'Publication', plan:'Research plan', event:'Event', funding:'Funding call', classteacher:'Class follow-up', outside:'Outside campus', leave:'Leave & OD', minutes:'Minutes pending', achievement:'Course / certificate', adjust:'Class adjustment', repeat:'CIA repeat / exception', makeup:'Make-up class', followup:'Follow-up', qbank:'Question bank / paper', remedial:'Student performance' };
 function bar(pct, tone){ pct = Math.max(0, Math.min(100, pct || 0)); return `<div class="bar ${tone || ''}"><i style="width:${pct}%"></i></div>`; }
 async function sha(s){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -3043,7 +3063,7 @@ const NAV = [
   { g:'Mentor', items:[['mentees','Mentees'],['mentorMeetings','Mentoring meetings']] },
   { g:'Research', items:[['plans','Research plans'],['publications','Publications'],['collaborations','Collaborations'],['conferences','Conferences'],['reviews','Peer review & editorial'],['researcher','Researcher database']] },
   { g:'Projects & funding', items:[['projects','Projects & grants'],['fundingCalls','Funding calls']] },
-  { g:'Administration', items:[['responsibilities','Responsibilities'],['meetings','Meetings'],['committees','Committees'],['offices','Units & offices'],['deputations','Deputations'],['leaves','Leave & OD']] },
+  { g:'Administration', items:[['responsibilities','Responsibilities'],['meetings','Meetings'],['committees','Committees'],['offices','Units & offices'],['duties','Duties'],['deputations','Deputations'],['leaves','Leave & OD']] },
   { g:'Profile', items:[['achievements','Achievements']] },
   ['reports','Reports'], ['settings','Settings'], ['backup','Backup & restore']
 ];
@@ -3514,7 +3534,7 @@ function addActionFrom(src, link){ closeModal(); editRecord('actions', null, { s
 // [first date, last date, from time, to time, default length in minutes when no "to" time]
 const DATE_SPEC = {
   events: ['start', 'end', 'time', 'endTime', 120], meetings: ['date', null, 'time', 'endTime', 60], examDuties: ['date', null, 'start', 'end', 180],
-  leaves: ['from', 'to', null, null], deputations: ['from', 'to', 'time', 'endTime', 480], conferences: ['start', 'end', 'time', 'endTime', 180], schedule: ['date', 'endDate', 'start', 'end', 90],
+  leaves: ['from', 'to', null, null], deputations: ['from', 'to', 'time', 'endTime', 480], duties: ['from', 'to', 'time', 'endTime', 480], conferences: ['start', 'end', 'time', 'endTime', 180], schedule: ['date', 'endDate', 'start', 'end', 90],
   extraClasses: ['date', null, 'start', 'end', 60], mentorMeetings: ['date', null, 'time', null, 60], actions: ['due', null, 'time', null, 30],
   reminders: ['date', null, 'time', null, 30], classExtra: ['date', null, 'start', 'end', 60], qbank: ['dueDate', null, 'dueTime', null, 30], repeatExams: ['date', null, 'start', 'end', 60], classAdjust: ['makeupDate', null, 'makeupStart', 'makeupEnd', 60], diary: ['date', null, 'start', 'end', 60]
 };
@@ -3525,7 +3545,7 @@ function specRange(coll, r){
   const d1 = r[sp[0]], d2 = sp[1] && WD.validDate(r[sp[1]]) && r[sp[1]] > d1 ? r[sp[1]] : d1;
   const a = sp[2] ? WD.minutes(r[sp[2]]) : null;
   const b = a === null ? null : (sp[3] && WD.minutes(r[sp[3]]) !== null ? WD.minutes(r[sp[3]]) : a + (sp[4] || 60));
-  const allDay = coll === 'leaves' || (coll === 'deputations' && a === null) || (coll === 'conferences' && (r.location || (r.mode === 'Online' ? 'Online' : 'Outside campus')) === 'Outside campus') || (coll === 'events' && a === null && r.location === 'Outside campus');
+  const allDay = coll === 'leaves' || ((coll === 'deputations' || coll === 'duties') && a === null) || (coll === 'conferences' && (r.location || (r.mode === 'Online' ? 'Online' : 'Outside campus')) === 'Outside campus') || (coll === 'events' && a === null && r.location === 'Outside campus');
   return { d1, d2: WD.diffDays(d1, d2) > 13 ? WD.addDays(d1, 13) : d2, a, b, allDay };
 }
 /* your classes that this record (as it would be saved) overlaps */
@@ -3602,7 +3622,7 @@ function newAdjustment(key, why){
   const cl = WD.classClashes(state.data, state.settings, se.date, true).find(c => c.session.key === key);
   const w = why || (cl ? cl.with.map(b => b.title).join(', ') : '');
   const cat = cl && cl.with[0] ? cl.with[0].cat : '';
-  const reason = { deputation:'Deputation', meeting:'Meeting', event:'Event', exam:'Exam / invigilation duty', leave:'Leave / OD', conference:'Event', academic:'CIA / practical exam', mentoring:'Meeting' }[cat] || (/leave|od\b/i.test(w) ? 'Leave / OD' : /meeting/i.test(w) ? 'Meeting' : /duty|invigil/i.test(w) ? 'Exam / invigilation duty' : 'Other');
+  const reason = { duty:'University duty', deputation:'Deputation', meeting:'Meeting', event:'Event', exam:'Exam / invigilation duty', leave:'Leave / OD', conference:'Event', academic:'CIA / practical exam', mentoring:'Meeting' }[cat] || (/leave|od\b/i.test(w) ? 'Leave / OD' : /meeting/i.test(w) ? 'Meeting' : /duty|invigil/i.test(w) ? 'Exam / invigilation duty' : 'Other');
   const ref = cl && cl.with[0] && cl.with[0].ref && ['events','meetings'].includes(cl.with[0].ref.coll) ? cl.with[0].ref.coll + ':' + cl.with[0].ref.id : '';
   editRecord('classAdjust', null, { sessionKey: key, date: se.date, courseId: se.courseId, start: se.start, end: se.end, clashWith: w, reason, link: ref });
 }
@@ -3715,7 +3735,7 @@ function confirmDelete(coll, id){
 const LINKABLE_PARENTS = PARENT_TYPES.map(x => x[0]);
 function linkedItems(coll, id){
   const key = coll + ':' + id, L = {};
-  ['events','meetings','deputations','actions','reminders'].forEach(c => L[c] = state.data[c].filter(r => r.link === key));
+  ['events','meetings','duties','deputations','actions','reminders'].forEach(c => L[c] = state.data[c].filter(r => r.link === key));
   if(coll === 'committees') state.data.meetings.forEach(m => { if(m.committeeId === id && !L.meetings.includes(m)) L.meetings.push(m); });
   if(coll === 'classGroups'){ L.classLog = state.data.classLog.filter(x => x.classId === id); L.students = state.data.students.filter(x => x.classId === id); }
   return L;
@@ -3764,6 +3784,7 @@ function connectedPanel(coll, id){
   return `<div class="connected"><div class="cn-title">Connected to this ${esc(SCHEMA[coll].one)}</div><div class="cn-grid">
     ${sec('events', 'Events', L.events.slice().sort(byDate('start')), r => `<span>${fdate(r.start, 'short')}</span><span class="cn-t">${esc(r.title)}${r.repeat && r.repeat !== 'None' ? ' <span class="faint">· ' + esc(r.repeat.toLowerCase()) + '</span>' : ''}</span>${chip(r.status)}`)}
     ${sec('meetings', 'Meetings', L.meetings.map(r => Object.assign({}, r, { _d: meetingNext(r) || r.date, _miss: meetingMissingMinutes(r).length })).sort((a, b) => (a._d || '') < (b._d || '') ? 1 : -1), r => `<span>${fdate(r._d, 'short')}</span><span class="cn-t">${esc(WD.meetingTitle(state.data, r))}${r.repeat && r.repeat !== 'None' ? ' <span class="faint">· ' + esc(r.repeat.toLowerCase()) + '</span>' : ''}${r._miss ? ` <span style="color:var(--bad);font-size:11.5px;font-weight:600">· minutes pending${r._miss > 1 ? ' (' + r._miss + ')' : ''}</span>` : ''}</span>${chip(r.status)}`)}
+    ${L.duties.length ? sec('duties', 'Duties', L.duties.slice().sort(byDate('from')), r => `<span>${fdate(r.from, 'short')}${r.to && r.to !== r.from ? '–' + fdate(r.to, 'short') : ''}</span><span class="cn-t">${esc(r.title)}</span>${chip(r.status)}`) : ''}
     ${L.deputations.length ? sec('deputations', 'Deputations', L.deputations.slice().sort(byDate('from')), r => `<span>${fdate(r.from, 'short')}${r.to && r.to !== r.from ? '–' + fdate(r.to, 'short') : ''}</span><span class="cn-t">${esc(r.title)}</span>${chip(r.status)}`) : ''}
     ${sec('actions', 'Action items', L.actions.slice().sort((a, b) => (a.due || '') < (b.due || '') ? -1 : 1), r => `<span>${r.due ? fdate(r.due, 'short') : '—'}</span><span class="cn-t">${esc(r.title)}</span>${state1('actions', r)}`)}
     ${sec('reminders', 'Reminders', L.reminders, r => `<span>${fdate(WD.nextOccurrence(r, (r.repeat || 'None') === 'None' ? r.date : t) || r.date, 'short')}</span><span class="cn-t">${esc(r.title)}</span>${state1('reminders', r)}`)}
@@ -3798,7 +3819,7 @@ function studentHistory(coll, r){
 function addLinked(c, coll, id){
   closeModal();
   const t = today(), p = c === 'classLog' ? { classId: id, date: t } : { link: coll + ':' + id };
-  if(c === 'actions') p.due = t; if(c === 'reminders') p.date = t; if(c === 'meetings') p.date = t; if(c === 'events') p.start = t; if(c === 'deputations') p.from = t;
+  if(c === 'actions') p.due = t; if(c === 'reminders') p.date = t; if(c === 'meetings') p.date = t; if(c === 'events') p.start = t; if(c === 'deputations' || c === 'duties') p.from = t;
   if(c === 'meetings' && coll === 'committees'){ p.committeeId = id; p.kind = 'Committee meeting'; }
   if(c === 'meetings' && coll === 'responsibilities') p.kind = 'Responsibility / in-charge meeting';
   if(coll === 'offices'){ const u = WD.byId(state.data, 'offices', id) || {};
@@ -3857,7 +3878,7 @@ const VIRTUAL = {
   leaveDays: (coll, r) => { const n = WD.leaveDays(state.data, r, state.settings); return n ? `${n} day${n === 1 ? '' : 's'}` : '—'; },
   marksDone: (coll, r) => { const studs = marksStudents(r), m = r.marks || {}; const filled = studs.filter(s => m[s.id] !== undefined && m[s.id] !== '').length; const low = studs.filter(s => m[s.id] !== undefined && m[s.id] !== '' && r.pass !== '' && r.pass != null && !isNaN(+m[s.id]) && +m[s.id] < +r.pass).length; return studs.length ? `${filled}/${studs.length} entered${low ? ` · <span style="color:var(--bad);font-weight:600">${low} below pass</span>` : ''}` : '<span class="faint">No student list</span>'; },
   courseLinks: (coll, r) => courseLinks(r, true) || '<span class="faint">—</span>',
-  linkedSum: (coll, r) => { const L = linkedItems(coll, r.id); const parts = []; const n = (k, l) => L[k].length ? parts.push(L[k].length + ' ' + l + (L[k].length > 1 ? 's' : '')) : 0; n('events', 'event'); n('meetings', 'meeting'); n('deputations', 'deputation'); n('actions', 'action'); n('reminders', 'reminder'); if(L.classLog) n('classLog', 'follow-up'); const od = L.actions.filter(a => itemBucket('actions', a) === 'overdue').length + L.reminders.filter(a => itemBucket('reminders', a) === 'overdue').length; return parts.length ? `<span style="font-size:12.5px">${parts.join(' · ')}</span>${od ? `<div style="color:var(--bad);font-size:11.5px;font-weight:600">${od} overdue</div>` : ''}` : '<span class="faint">—</span>'; },
+  linkedSum: (coll, r) => { const L = linkedItems(coll, r.id); const parts = []; const n = (k, l) => L[k].length ? parts.push(L[k].length + ' ' + l + (L[k].length > 1 ? 's' : '')) : 0; n('events', 'event'); n('meetings', 'meeting'); n('duties', 'duty'); n('deputations', 'deputation'); n('actions', 'action'); n('reminders', 'reminder'); if(L.classLog) n('classLog', 'follow-up'); const od = L.actions.filter(a => itemBucket('actions', a) === 'overdue').length + L.reminders.filter(a => itemBucket('reminders', a) === 'overdue').length; return parts.length ? `<span style="font-size:12.5px">${parts.join(' · ')}</span>${od ? `<div style="color:var(--bad);font-size:11.5px;font-weight:600">${od} overdue</div>` : ''}` : '<span class="faint">—</span>'; },
   classStrength: (coll, r) => { const n = state.data.students.filter(s => s.classId === r.id && s.active !== 'No').length; return `${n}${r.strength ? ' / ' + esc(r.strength) : ''} <span class="faint">students</span>`; },
   lastFollow: (coll, r) => { const l = state.data.classLog.filter(x => (x.studentIds || []).includes(r.id)).sort((a, b) => a.date < b.date ? 1 : -1)[0]; return l ? fdate(l.date) + ` <span class="faint">${esc(l.kind)}</span>` : '<span class="faint">—</span>'; },
   studentsNamed: (coll, r) => { const n = (r.studentIds || []).map(id => (WD.byId(state.data, 'students', id) || {}).name).filter(Boolean); return n.length ? esc(n.length > 3 ? n.slice(0, 3).join(', ') + ' +' + (n.length - 3) : n.join(', ')) : '<span class="faint">Whole class</span>'; },
@@ -4023,7 +4044,7 @@ function runSearch(q){
 document.addEventListener('click', e => { const p = $('#searchPanel'); if(p && !e.target.closest('.search')) p.classList.remove('open'); const m = $('#qaMenu'); if(m && !e.target.closest('#qaWrap')) m.remove(); });
 
 /* ============================ QUICK ADD ============================ */
-const QUICK = [['deputations','Deputation (admission / selection, duty…)'],['qbank','Question bank / paper due'],['repeatExams','CIA repeat / exception (students)'],['classAdjust','Class adjustment / skipped class'],['leaves','Leave / OD'],['achievements','Achievement / certificate'],['classLog','Class follow-up'],['events','Event'],['fundingCalls','Funding call'],['diary','Log a class (work diary)'],['extraClasses','Extra / additional class'],['reminders','Reminder'],['actions','Action item'],['examDuties','Exam duty'],['evaluations','Evaluation'],['mentorMeetings','Mentoring meeting'],['meetings','Meeting'],['publications','Publication'],['conferences','Conference / workshop'],['reviews','Review invitation'],['holidays','Holiday'],['schedule','Academic schedule entry']];
+const QUICK = [['duties','Duty at the university (admission, selection, event…)'],['deputations','Deputation (out-station)'],['qbank','Question bank / paper due'],['repeatExams','CIA repeat / exception (students)'],['classAdjust','Class adjustment / skipped class'],['leaves','Leave / OD'],['achievements','Achievement / certificate'],['classLog','Class follow-up'],['events','Event'],['fundingCalls','Funding call'],['diary','Log a class (work diary)'],['extraClasses','Extra / additional class'],['reminders','Reminder'],['actions','Action item'],['examDuties','Exam duty'],['evaluations','Evaluation'],['mentorMeetings','Mentoring meeting'],['meetings','Meeting'],['publications','Publication'],['conferences','Conference / workshop'],['reviews','Review invitation'],['holidays','Holiday'],['schedule','Academic schedule entry']];
 function toggleQuickBottom(){
   const m = $('#qaBottom'); if(m) return m.remove();
   document.body.insertAdjacentHTML('beforeend', `<div class="menu qa-bottom" id="qaBottom">${QUICK.map(([c, l]) => `<button onclick="$('#qaBottom').remove();editRecord('${c}', null, ${['diary','reminders','holidays','schedule','meetings','classLog'].includes(c) ? `{date:'${today()}'}` : c === 'actions' ? `{due:'${today()}'}` : c === 'leaves' ? `{from:'${today()}'}` : c === 'events' ? `{start:'${today()}'}` : 'null'})">${esc(l)}</button>`).join('')}</div>`);
@@ -4329,7 +4350,8 @@ VIEWS.calendar = () => {
   const gridStart = WD.addDays(first, -dow0);
   const nextM = WD.addMonths(first, 1);
   const gridEnd = WD.addDays(gridStart, 41);
-  const items = WD.buildAgenda(state.data, state.settings, t, { from: gridStart, to: gridEnd, ignoreLead: true, allCats: true, includeOverdue: false, spans: true });
+  if(lbOn()) lbFetch();
+  const items = WD.buildAgenda(state.data, state.settings, t, { from: gridStart, to: gridEnd, ignoreLead: true, allCats: true, includeOverdue: false, spans: true }).concat(lbItems(gridStart, gridEnd));
   const byDate = {}; items.forEach(i => (byDate[i.date] = byDate[i.date] || []).push(i));
   const sel = state.calSel || t;
   let cells = '';
@@ -4342,11 +4364,11 @@ VIEWS.calendar = () => {
       ${other.slice(0, 3).map(x => `<div class="ev${x.spanDays > 1 ? ' span' + (x.spanDay > 1 ? ' cont' : '') + (x.date === x.spanEnd ? ' last' : '') : ''}" style="background:var(--c-${x.cat}-w);color:var(--c-${x.cat});border-color:var(--c-${x.cat})" title="${esc(x.title + (x.spanDays > 1 ? ' — day ' + x.spanDay + ' of ' + x.spanDays : ''))}">${x.spanDays > 1 && x.spanDay > 1 ? '↳ ' : ''}${esc(x.title)}${x.spanDays > 1 && x.spanDay === 1 ? ` <b class="spn">${x.spanDays}d</b>` : ''}</div>`).join('')}${other.length > 3 ? `<div class="more">+${other.length - 3} more</div>` : ''}
       <div class="dots">${other.slice(0, 6).map(x => `<i style="background:var(--c-${x.cat})"></i>`).join('')}</div></div>`;
   }
-  const sItems = (byDate[sel] || []);
+  const sItems = (byDate[sel] || []).slice().sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1);
   const st = WD.dayStatus(state.data, state.settings, sel), key = WD.dayKeyFor(state.data, state.settings, sel);
   const didx = WD.diaryIndex(state.data);
   const side = `<div class="card"><h3>${fdate(sel, 'long')}</h3><div style="margin-bottom:8px">${st.teaching ? `<span class="chip navy">${dayKeyLabel(key)}</span>` : `<span class="chip warn">${esc(st.reason)}</span>`}</div>
-    ${sItems.length ? `<div class="tl">${sItems.map(i => i.cat === 'classes' && i.session ? `<div class="tli"><div class="tm">${ftime(i.time)}</div><div class="bd">${catDot('classes')}<div class="tt">${esc(i.title)}</div><div class="dt">${esc(i.detail)}</div></div><div class="rt">${didx[i.session.key] ? `<button class="btn ghost sm" onclick="editRecord('diary','${didx[i.session.key].id}')">✓ Logged</button>` : sel <= t ? `<button class="btn ghost sm" onclick="logSession('${i.session.key}')">Log</button>` : ''}</div></div>` : agendaItemHtml(i, false)).join('')}</div>` : '<div class="empty" style="padding:12px">Nothing on this day.</div>'}
+    ${sItems.length ? `<div class="tl">${sItems.map(i => i.lb ? lbItemHtml(i) : i.cat === 'classes' && i.session ? `<div class="tli"><div class="tm">${ftime(i.time)}</div><div class="bd">${catDot('classes')}<div class="tt">${esc(i.title)}</div><div class="dt">${esc(i.detail)}</div></div><div class="rt">${didx[i.session.key] ? `<button class="btn ghost sm" onclick="editRecord('diary','${didx[i.session.key].id}')">✓ Logged</button>` : sel <= t ? `<button class="btn ghost sm" onclick="logSession('${i.session.key}')">Log</button>` : ''}</div></div>` : agendaItemHtml(i, false)).join('')}</div>` : '<div class="empty" style="padding:12px">Nothing on this day.</div>'}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost sm" onclick="editRecord('extraClasses',null,{date:'${sel}'})">+ Extra class</button><button class="btn ghost sm" onclick="editRecord('reminders',null,{date:'${sel}'})">+ Reminder</button><button class="btn ghost sm" onclick="editRecord('schedule',null,{date:'${sel}'})">+ Schedule entry</button><button class="btn ghost sm" onclick="editRecord('holidays',null,{date:'${sel}'})">+ Holiday</button></div></div>`;
   const label = ['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
   return pageHead('Calendar', 'Everything with a date — classes, duties, meetings, deadlines, holidays', `<button class="btn ghost sm" onclick="exportIcs()">⬇ Export to calendar (.ics)</button>`) +
@@ -5075,12 +5097,19 @@ VIEWS.settings = () => {
   } else if(tb.cur === 'logbook'){
     const code = REMOTE ? btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, u: DATA_API_URL, k: APP_KEY, p: location.origin + location.pathname })))) : '';
     body = `<div class="grid g2"><div class="card"><h3>Research group logbook (RGMS)</h3>
-      <p class="muted" style="font-size:13.5px">Shows your Workdesk day — classes, duties, meetings, deputations, deadlines — on the logbook’s <b>My Day</b>, beside the group’s work, with overlaps flagged. Only you see it there: the logbook asks your Workdesk directly from your browser with your Workdesk PIN, and nothing is stored in the logbook.</p>
+      <p class="muted" style="font-size:13.5px">Shows your Workdesk day — classes, duties, deputations, meetings, deadlines — on the logbook’s <b>My Day</b>, beside the group’s work, with overlaps flagged. Only you see it there: the logbook asks your Workdesk directly from your browser with your Workdesk PIN, and nothing is stored in the logbook.</p>
       ${REMOTE ? `<label class="f" for="lbCode">Connection code</label><textarea class="inp" id="lbCode" readonly rows="4" style="font-family:ui-monospace,monospace;font-size:12px" onclick="this.select()">${esc(code)}</textarea>
         <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" onclick="copyText($('#lbCode').value, 'Connection code copied')">Copy code</button></div>
         <ol class="muted" style="font-size:13px;margin:12px 0 0 18px;padding:0"><li>Copy the code.</li><li>In the logbook, open <b>My Day</b> → <b>Your Workdesk</b>, paste it and press Connect (once per device).</li><li>Type your Workdesk PIN there when asked. It is forgotten when the logbook page is closed, locked or signed out.</li></ol>
         <div class="help" style="margin-top:8px">The code holds your Workdesk’s web-app address and app key, not your PIN. If you change the app key or redeploy to a new address, copy a fresh code. The logbook needs this version of Code.gs in your Workdesk (it answers the logbook’s “agenda” request).</div>`
       : `<div class="note">Connect the Google Sheet backend first (SETUP.md). The logbook reads your Workdesk through that web app, so a browser-only Workdesk cannot be connected.</div>`}</div>
+      <div class="card"><h3>Logbook items in the Workdesk</h3><p class="muted" style="font-size:13.5px">Shows the group’s dates from the logbook — meetings, RAC reviews, paper and lab-work targets, results expected, chapters, goals, conferences, events and scholars’ leave — in your <b>My Day</b> and <b>Calendar</b>, read only, marked ${catDot('logbook')}.</p>
+        <div class="fg"><div class="full"><label class="f" for="lbUrl">Logbook web-app address</label><input class="inp" id="lbUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc((s.logbook || {}).url || '')}"></div>
+        <div class="full"><label class="f" for="lbKey">Logbook app key</label><input class="inp" id="lbKey" autocomplete="off" value="${esc((s.logbook || {}).key || '')}"></div>
+        <div class="full"><label class="f" for="lbPage">Logbook page link (optional, for the “Logbook ↗” button)</label><input class="inp" id="lbPage" placeholder="https://…github.io/…/" value="${esc((s.logbook || {}).page || '')}"></div>
+        <div class="full"><label class="chk"><input type="checkbox" id="lbShow" ${(s.logbook || {}).show === false ? '' : 'checked'}> Show logbook items in My Day and the Calendar</label></div></div>
+        <div class="help">Both values are at the top of the logbook’s <code>index.html</code>: <code>DATA_API_URL</code> and <code>APP_KEY</code>. They are kept in your Workdesk settings; the logbook is only read, never changed.</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="lbSave()">Save</button>${lbConf() ? `<button class="btn ghost sm" onclick="lbFetch(true)">Test now</button><span style="font-size:12.5px">${lbState.error ? `<span style="color:var(--bad)">${esc(lbState.error)}</span>` : lbState.data ? `✓ Read ${lbState.data.students.length} scholars, ${lbItems(today(), WD.addDays(today(), 30)).length} dates in the next 30 days` : lbState.busy ? 'Reading…' : ''}</span>` : ''}</div></div>
       <div class="card"><h3>Google Calendar</h3><p class="muted" style="font-size:13.5px">Download the calendar as an .ics file and import it into Google Calendar (Settings → Import & export) or Outlook. Re-import after big changes.</p><button class="btn ghost sm" onclick="exportIcs && exportIcs()">⬇ Calendar (.ics)</button></div></div>`;
   } else {
     body = `<div class="grid g2"><div class="card"><h3>Install on your phone or laptop</h3><p class="muted" style="font-size:13.5px">${isStandalone() ? 'You are using the installed app.' : 'Install Workdesk so it opens like an app from your home screen, full-screen and without the browser bar.'}</p><button class="btn" onclick="installApp()">Install app…</button> <button class="btn ghost" onclick="showInstallHelp()">Check why it isn’t installing</button></div>
@@ -5453,7 +5482,8 @@ function buildSample(){
   out.achievements.push(mk({ title: 'FDP on Electrochemical Impedance Spectroscopy', kind: 'FDP / training certificate', status: 'Certificate awaited', issuer: 'NIT Karnataka', date: D(-41), duration: '5 days', certExpected: D(3) }));
   out.achievements.push(mk({ title: 'Best Oral Presentation Award — National Conference on Advanced Materials', kind: 'Best paper / poster award', status: 'Awarded', issuer: 'Anna University', date: D(-200), level: 'National' }));
   out.achievements.push(mk({ title: 'Life Member — Materials Research Society of India', kind: 'Fellowship / membership', status: 'Awarded', issuer: 'MRSI', date: D(-400), certNo: 'LM-2025-1187', certLink: 'https://drive.google.com/example' }));
-  out.deputations.push(mk({ title: 'UG admission selection process', kind: 'Admission / selection process', from: D(4), to: D(6), time: '09:00', endTime: '16:00', venue: 'Central Block, Room 911', role: 'Interview panel member', orderedBy: 'Admissions Office', status: 'Assigned', od: 'Not needed' }));
+  out.duties.push(mk({ title: 'UG admission selection process', kind: 'Admission / selection process', from: D(4), to: D(6), time: '09:00', endTime: '16:00', venue: 'Central Block, Room 911', role: 'Interview panel member', orderedBy: 'Admissions Office', status: 'Assigned' }));
+  out.deputations.push(mk({ title: 'Admission selection at the Pune campus', kind: 'Admission / selection process', from: D(15), to: D(16), venue: 'CHRIST Lavasa, Pune', role: 'Interview panel member', orderedBy: 'Admissions Office', status: 'Assigned', od: 'To apply' }));
   out.leaves.push(mk({ type: 'Casual leave', status: 'Approved', from: D(-16), to: D(-16), reason: 'Personal work', appliedOn: D(-20) }));
   out.leaves.push(mk({ type: 'Duty leave / OD', status: 'Approved', from: D(-40), to: D(-38), reason: 'FDP on EIS (online, during class hours)' }));
   out.leaves.push(mk({ type: 'Casual leave', status: 'Applied', from: D(8), to: D(9), reason: 'Family function', appliedOn: D(-1) }));
@@ -5514,6 +5544,7 @@ const RS = {
   repeatExams:     { label:'CIA repeats & exceptions', date:r => r.date || r.allottedOn, title:r => (r.kind || '') + ' — ' + (r.courseId ? courseName(r.courseId, true) : r.subject || ''), status:r => r.status, detail:r => [(r.students || []).length + ' student(s)' + ((r.students || []).length ? ': ' + r.students.map(p => p.name + (p.reason ? ' (' + p.reason + ')' : '')).join(', ') : ''), r.allottedBy && 'allotted by ' + r.allottedBy, r.deadline && 'marks by ' + fdate(r.deadline)].filter(Boolean).join(' · ') },
   classAdjust:     { label:'Class adjustments', date:r => r.date, title:r => courseName(r.courseId, true) + ' — ' + (r.type || ''), status:r => r.type, detail:r => [r.start && r.start + (r.end ? '–' + r.end : ''), r.colleague, r.clashWith && 'clashed with ' + r.clashWith, r.makeupDate && 'make-up ' + fdate(r.makeupDate)].filter(Boolean).join(' · ') },
   deputations:     { label:'Deputations', date:r => r.from, title:r => r.title, status:r => r.status, detail:r => [r.kind, r.to && r.to !== r.from ? 'till ' + fdate(r.to) : '', r.role, r.venue, r.orderedBy && 'by ' + r.orderedBy, WD.linkName(state.data, r.link)].filter(Boolean).join(' · ') },
+  duties:          { label:'Duties', date:r => r.from, title:r => r.title, status:r => r.status, detail:r => [r.kind, r.to && r.to !== r.from ? 'till ' + fdate(r.to) : '', r.role, r.venue, r.orderedBy && 'by ' + r.orderedBy, WD.linkName(state.data, r.link)].filter(Boolean).join(' · ') },
   leaves:          { label:'Leave & OD', date:r => r.from, title:r => r.type, status:r => r.status, detail:r => [WD.leaveDays(state.data, r, state.settings) + ' day(s)', r.to && r.to !== r.from ? 'till ' + fdate(r.to) : '', r.reason, WD.linkName(state.data, r.link)].filter(Boolean).join(' · ') },
   mentees:         { label:'Mentees', date:() => '', title:r => r.name, status:r => r.active === 'No' ? 'Inactive' : 'Active', detail:r => [r.regNo, r.programme, r.batch].filter(Boolean).join(' · ') },
   plans:           { label:'Research plans', date:r => r.target, title:r => r.title, status:r => r.status, detail:r => { const m = r.milestones || []; return m.length ? m.filter(x => x.done).length + '/' + m.length + ' milestones · ' + m.map(x => (x.done ? '✓ ' : '○ ') + x.text).join('; ') : ''; } },
@@ -5535,7 +5566,7 @@ const RS = {
   holidays:        { label:'Holidays', date:r => r.date, title:r => r.name, status:() => '', detail:r => r.endDate ? 'till ' + fdate(r.endDate) : '' },
   courses:         { label:'Courses', date:() => '', title:r => courseName(r.id), status:r => r.kind, detail:r => [r.classLabel, r.credits && r.credits + ' credits', (WD.byId(state.data, 'semesters', r.semesterId) || {}).name].filter(Boolean).join(' · ') }
 };
-const PERIOD_ORDER = [['Teaching', ['diary','extraClasses','classAdjust']], ['Examinations', ['examDuties','evaluations','qbank','repeatExams']], ['Students & mentoring', ['classLog','mentorMeetings']], ['Events', ['events']], ['Research', ['publications','conferences','reviews','collaborations','plans']], ['Achievements & certificates', ['achievements']], ['Projects & funding', ['projects','fundingCalls']], ['Administration', ['responsibilities','meetings','deputations','actions']]];
+const PERIOD_ORDER = [['Teaching', ['diary','extraClasses','classAdjust']], ['Examinations', ['examDuties','evaluations','qbank','repeatExams']], ['Students & mentoring', ['classLog','mentorMeetings']], ['Events', ['events']], ['Research', ['publications','conferences','reviews','collaborations','plans']], ['Achievements & certificates', ['achievements']], ['Projects & funding', ['projects','fundingCalls']], ['Administration', ['responsibilities','meetings','duties','deputations','actions']]];
 function unitTitle(r){ const c = WD.byId(state.data, 'courses', r.courseId); const u = WD.parseUnits(c).find(x => String(x.n) === String(r.unit)); return u ? u.title : ''; }
 function menteeNames(r){ const n = (r.menteeIds || []).map(id => (WD.byId(state.data, 'mentees', id) || {}).name).filter(Boolean); return n.length > 4 ? n.length + ' mentees' : n.join(', '); }
 function inPeriod(cfg, r, from, to){
@@ -6924,37 +6955,31 @@ VIEWS.myday = () => {
   const t = today(), d = mdDate(), isToday = d === t, n = nowParts();
   const st = WD.dayStatus(state.data, state.settings, d), key = WD.dayKeyFor(state.data, state.settings, d);
   const items = WD.buildAgenda(state.data, state.settings, t, { from: d, to: d, ignoreLead: true, allCats: true, includeOverdue: false, spans: true }).filter(i => i.date === d || i.spanDay);
-  const notAct = i => !(i.ref && i.ref.coll === 'actions'), timed = items.filter(i => i.time && notAct(i)).sort((a, b) => a.time < b.time ? -1 : 1), allDay = items.filter(i => !i.time && notAct(i));
-  const plan = mdPlan(d), done = plan.filter(a => a.status === 'Done').length;
+  if(lbOn()) lbFetch();
+  const lb = lbItems(d, d);
+  const notAct = i => true, timed = items.filter(i => i.time && notAct(i)).concat(lb.filter(i => i.time)).sort((a, b) => a.time < b.time ? -1 : 1), allDay = items.filter(i => !i.time && notAct(i)).concat(lb.filter(i => !i.time));
+  const mm = x => { const [h, m] = String(x).split(':').map(Number); return h * 60 + (m || 0); };
+  timed.filter(i => i.lb).forEach(i => { const a = mm(i.time), b = i.end ? mm(i.end) : a + 60; const hit = timed.filter(o => !o.lb && mm(o.time) < b && a < (o.end ? mm(o.end) : mm(o.time) + 60)); if(hit.length) i.detail = [i.detail, 'overlaps your ' + hit.map(o => o.title).join(', ')].filter(Boolean).join(' · '); });
   /* free time between 9:00 and 17:00 */
   const toM = x => { const [h, m] = String(x).split(':').map(Number); return h * 60 + (m || 0); }, fmt = m => ftime(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
-  const busy = timed.map(i => [toM(i.time), i.end ? toM(i.end) : toM(i.time) + 60]).sort((a, b) => a[0] - b[0]);
+  const busy = timed.filter(i => !i.lb || /meeting|to confirm/i.test(i.title)).map(i => [toM(i.time), i.end ? toM(i.end) : toM(i.time) + 60]).sort((a, b) => a[0] - b[0]);
   const free = []; let c = Math.max(9 * 60, isToday ? Math.ceil(n.mins / 15) * 15 : 0); busy.forEach(([s, e]) => { if(s - c >= 30 && s <= 17 * 60) free.push([c, Math.min(s, 17 * 60)]); c = Math.max(c, e); }); if(17 * 60 - c >= 30) free.push([c, 17 * 60]);
-  /* things to pull into the day */
-  const inPlan = new Set(plan.map(a => a.id));
-  const carry = state.data.actions.filter(a => a.status !== 'Done' && !inPlan.has(a.id) && ((a.myDay && a.myDay < d) || (a.due && a.due < d))).sort((a, b) => (a.due || '') < (b.due || '') ? -1 : 1);
-  const soon = state.data.actions.filter(a => a.status !== 'Done' && !inPlan.has(a.id) && !carry.includes(a) && a.due && a.due > d && a.due <= WD.addDays(d, 3)).sort((a, b) => a.due < b.due ? -1 : 1);
+
   const A = alertsNow(), pend = isToday ? A.pend : [];
-  const head = `<div class="md-head"><div><div class="md-date">${esc(fdate(d, 'long'))}</div><div class="faint" style="font-size:13px">${isToday ? 'Today' : 'Tomorrow'} · ${st.teaching ? (key ? (/^D\d+$/.test(key) ? 'Day order ' + key.slice(1) : key + ' timetable') : 'Working day') : esc(st.reason || '')}${timed.length ? ` · ${timed.length} timed item${timed.length > 1 ? 's' : ''}` : ''}</div></div>
+  const head = `<div class="md-head"><div><div class="md-date">${esc(fdate(d, 'long'))}</div><div class="faint" style="font-size:13px">${isToday ? 'Today' : 'Tomorrow'} · ${st.teaching ? (key ? (/^D\d+$/.test(key) ? 'Day order ' + key.slice(1) : key + ' timetable') : 'Working day') : esc(st.reason || '')}${items.length + lb.length ? ` · ${items.filter(i => notAct(i)).length + lb.length} item${items.length + lb.length > 1 ? 's' : ''}` : ''}</div></div>
     <div class="seg"><button class="${isToday ? 'on' : ''}" onclick="state.filters.mdDay='';rerender()">Today</button><button class="${isToday ? '' : 'on'}" onclick="state.filters.mdDay='tomorrow';rerender()">Tomorrow</button></div></div>`;
-  const planRow = a => `<div class="md-task ${a.status === 'Done' ? 'done' : ''}"><input type="checkbox" ${a.status === 'Done' ? 'checked' : ''} onchange="mdToggle('${a.id}', this.checked)"><div class="md-tt" onclick="openRef('actions','${a.id}')"><b>${esc(a.title)}</b><span class="faint">${[a.time ? ftime(a.time) : '', a.priority === 'High' ? '<span style="color:var(--bad)">High</span>' : '', a.due && a.due !== d ? (a.due < d ? `<span style="color:var(--bad)">was due ${esc(fdate(a.due, 'short'))}</span>` : 'due ' + esc(fdate(a.due, 'short'))) : '', a.link ? esc(recordLabel(a.link.coll, WD.byId(state.data, a.link.coll, a.link.id)) || '') : ''].filter(Boolean).join(' · ')}</span></div>${a.myDay === d && a.status !== 'Done' && a.due !== d ? `<button class="iconbtn" title="Remove from My Day" onclick="mdSet('${a.id}','')">✕</button>` : ''}</div>`;
-  const pick = (a, lbl) => `<div class="an-li"><span style="flex:1;min-width:0"><b>${esc(a.title)}</b> <span class="faint" style="font-size:12px">${lbl}</span></span><button class="btn ghost sm" onclick="mdSet('${a.id}','${d}')">+ My Day</button></div>`;
-  const planCard = `<div class="card"><h3>My plan${plan.length ? ` <span class="faint" style="font-weight:500;font-size:13px">${done}/${plan.length} done</span>` : ''}</h3>
-    ${plan.length ? `<div class="pp" style="margin:-4px 0 10px"><div class="pp-b"><i style="width:${plan.length ? done / plan.length * 100 : 0}%;background:var(--ok)"></i></div></div>` : ''}
-    <div class="md-add"><input class="inp" id="mdNew" placeholder="Add a task for ${isToday ? 'today' : 'tomorrow'} — press Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();mdAdd()}"><input class="inp" type="time" id="mdTime" style="width:120px" title="Time (optional)"><button class="btn sm" onclick="mdAdd()">Add</button></div>
-    ${plan.length ? plan.map(planRow).join('') : `<div class="faint" style="padding:8px 0">Nothing planned yet — add tasks above or pull them in from the right.</div>`}</div>`;
   const schedCard = `<div class="card"><h3>Schedule<span class="r"><button class="linkbtn" onclick="go('calendar')">Calendar →</button></span></h3>
-    ${allDay.length ? `<div class="md-allday">${allDay.slice(0, 8).map(i => `<span class="chip" style="cursor:pointer" onclick="${i.ref ? `openRef('${i.ref.coll}','${i.ref.id}')` : ''}">${catDot(i.cat)} ${esc(i.title)}</span>`).join('')}</div>` : ''}
-    ${timed.length ? `<div class="tl">${timed.map(i => { const past = isToday && toM(i.end || i.time) + (i.end ? 0 : 60) < n.mins; return `<div style="${past ? 'opacity:.55' : ''}">${agendaItemHtml(i)}</div>`; }).join('')}</div>` : `<div class="faint" style="padding:6px 0">No classes, meetings or events with a time.</div>`}
+    ${allDay.length ? `<div class="md-allday">${allDay.map(i => `<span class="chip" style="${i.ref ? 'cursor:pointer' : ''}" title="${esc(i.detail || '')}" ${i.ref ? `onclick="openRef('${i.ref.coll}','${i.ref.id}')"` : ''}>${catDot(i.cat)} ${esc(i.title)}</span>`).join('')}</div>` : ''}
+    ${timed.length ? `<div class="tl">${timed.map(i => { const past = isToday && toM(i.end || i.time) + (i.end ? 0 : 60) < n.mins; return `<div style="${past ? 'opacity:.55' : ''}">${i.lb ? lbItemHtml(i) : agendaItemHtml(i)}</div>`; }).join('')}</div>` : `<div class="faint" style="padding:6px 0">No classes, meetings or events with a time.</div>`}
+    ${lbConf() ? `<div class="faint" style="font-size:12px;margin-top:8px">${lbState.error ? `<span style="color:var(--bad)">${esc(lbState.error)}</span> <button class="linkbtn" onclick="lbFetch(true)">Try again</button>` : lbState.busy && !lbState.data ? 'Reading the research group logbook…' : lbOn() ? `${catDot('logbook')} items from the research group logbook (read only) · <button class="linkbtn" onclick="lbFetch(true)">Refresh</button>` : ''}</div>` : ''}
     ${free.length ? `<div class="md-free"><b>Free time</b> ${free.map(([a, b]) => `<span class="chip ok">${fmt(a)} – ${fmt(b)}</span>`).join(' ')}</div>` : ''}</div>`;
-  const side = `<div class="card"><h3>Pull into ${isToday ? 'today' : 'tomorrow'}</h3>
-    ${carry.length ? `<div class="faint" style="font-size:12px;margin:2px 0 4px">Unfinished / overdue</div>${carry.slice(0, 8).map(a => pick(a, a.due && a.due < d ? `<span style="color:var(--bad)">due ${esc(fdate(a.due, 'short'))}</span>` : 'planned ' + esc(fdate(a.myDay, 'short')))).join('')}` : ''}
-    ${soon.length ? `<div class="faint" style="font-size:12px;margin:8px 0 4px">Due in the next 3 days</div>${soon.slice(0, 6).map(a => pick(a, 'due ' + esc(fdate(a.due, 'short')))).join('')}` : ''}
-    ${!carry.length && !soon.length ? '<div class="faint">Nothing waiting — all clear.</div>' : ''}</div>
-    ${pend.length || A.overdue.length ? `<div class="card"><h3>Needs attention</h3>
-      ${pend.length ? `<div class="an-li" style="cursor:pointer" onclick="go('diary')"><span style="flex:1">📝 Work diary — <b>${pend.length}</b> class${pend.length > 1 ? 'es' : ''} to log</span><span class="r">Log →</span></div>` : ''}
-      ${A.overdue.length ? `<div class="an-li" style="cursor:pointer" onclick="go('agenda')"><span style="flex:1">⚠ <b>${A.overdue.length}</b> overdue item${A.overdue.length > 1 ? 's' : ''} in Alerts</span><span class="r">Open →</span></div>` : ''}</div>` : ''}`;
-  return pageHead('My Day', 'Your day at a glance — schedule, your plan, free time and what is waiting') + head + `<div class="md-grid"><div class="md-col">${planCard}${schedCard}</div><div class="md-col">${side}</div></div>`;
+  const t0 = today(), A2 = alertsNow();
+  const overdue = A2.overdue.slice().sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1);
+  const upcoming = WD.buildAgenda(state.data, state.settings, t0, { from: WD.addDays(d, 1), to: WD.addDays(d, 3), ignoreLead: true, allCats: true, includeOverdue: false, spans: false }).filter(i => i.cat !== 'classes' && !(i.spanDay > 1)).concat(lbItems(WD.addDays(d, 1), WD.addDays(d, 3)).filter(i => !(i.spanDay > 1))).sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+  const coming = `<div class="card"><h3>Coming up — next 3 days</h3>${upcoming.length ? `<div class="tl">${upcoming.slice(0, 10).map(i => i.lb ? lbItemHtml(Object.assign({}, i, { time: '' , detail: [fdate(i.date, 'dow'), i.time ? ftime(i.time) : '', i.detail].filter(Boolean).join(' · ') })) : agendaItemHtml(i, true)).join('')}</div>${upcoming.length > 10 ? `<div class="faint" style="font-size:12px;margin-top:6px">+${upcoming.length - 10} more in the <button class="linkbtn" onclick="go('calendar')">Calendar</button></div>` : ''}` : '<div class="faint">Nothing due in the next three days.</div>'}</div>`;
+  const side = `${pend.length ? `<div class="card"><h3>Needs attention</h3><div class="an-li" style="cursor:pointer" onclick="go('diary')"><span style="flex:1">📝 Work diary — <b>${pend.length}</b> class${pend.length > 1 ? 'es' : ''} to log</span><span class="r">Log →</span></div></div>` : ''}
+    ${isToday && overdue.length ? `<div class="card"><h3>Overdue <span class="chip bad">${overdue.length}</span>${overdue.length > 8 ? `<span class="r"><button class="linkbtn" onclick="go('agenda')">All in Alerts →</button></span>` : ''}</h3><div class="tl">${overdue.slice(0, 8).map(i => agendaItemHtml(i, true)).join('')}</div></div>` : ''}`;
+  return pageHead('My Day', 'Your day at a glance — everything from your entries, the free time and what is waiting') + head + `<div class="md-grid"><div class="md-col">${schedCard}${coming}</div><div class="md-col">${side}</div></div>`;
 };
 const mdAdd = guard(async () => {
   const el = $('#mdNew'), title = (el.value || '').trim(); if(!title) return el.focus();
@@ -6971,6 +6996,62 @@ const mdSet = guard(async (id, d) => {
   const a = WD.byId(state.data, 'actions', id); if(!a) return;
   await store.upsert('actions', Object.assign({}, a, { myDay: d }));
   toast(d ? 'Added to My Day' : 'Removed from My Day');
+});
+/* ============ RESEARCH GROUP LOGBOOK (RGMS) items, read-only, in My Day and the Calendar ============
+   The Workdesk reads the logbook's data the same way the logbook itself does: its web-app
+   address and app key (both in the logbook's index.html). Nothing is written to the logbook. */
+const LB_KEYS = ['students','meetings','conferences','rac-reviews','papers','fabrication-items','results-analysis','samples','thesis-plans','proposals','planner-tasks','courses','financial-applications','events','leave-records','reminders'];
+const lbState = { data: null, at: 0, busy: false, error: '' };
+function lbConf(){ const l = state.settings.logbook || {}; return l.url && /^https:\/\/script\.google\.com\//.test(l.url) && l.key ? l : null; }
+function lbOn(){ const l = lbConf(); return !!(l && l.show !== false); }
+async function lbFetch(force){
+  const l = lbConf(); if(!l || lbState.busy) return;
+  if(!force && lbState.data && Date.now() - lbState.at < 5 * 60 * 1000) return;
+  if(!force && lbState.error && Date.now() - lbState.at < 60 * 1000) return;
+  lbState.busy = true;
+  try {
+    const res = await fetch(l.url + '?action=getAll&keys=' + encodeURIComponent(LB_KEYS.join(',')) + '&key_check=' + encodeURIComponent(l.key));
+    if(!res.ok) throw new Error('it answered with code ' + res.status);
+    const j = await res.json(); if(j && j.error) throw new Error(j.error === 'Unauthorized' ? 'the app key was not accepted' : j.error);
+    const v = j.values || {}, d = {}; LB_KEYS.forEach(k => { try { d[k] = v[k] ? JSON.parse(v[k]) : []; } catch(e){ d[k] = []; } if(!Array.isArray(d[k])) d[k] = []; });
+    lbState.data = d; lbState.error = '';
+  } catch(e){ lbState.error = 'The logbook could not be read: ' + e.message + '.'; }
+  lbState.at = Date.now(); lbState.busy = false;
+  if(['myday','calendar','settings'].includes(state.view)) rerender();
+}
+/* The logbook's dated items between two days — the same dates its own calendar shows for the supervisor. */
+function lbItems(from, to){
+  const D = lbState.data; if(!D || !lbOn()) return [];
+  const t = today(), out = [], name = id => { const s = D.students.find(x => x.id === id); return s ? s.name : ''; };
+  const add = (date, title, detail, open, time, end) => { if(!date || !WD.validDate(date)) return; const od = open && date < t; if(date < from || date > to) return; out.push({ date, time: time || '', end: end || '', cat: 'logbook', title, detail: detail || '', ref: null, lb: true, overdue: od }); };
+  const span = (a, b, title, detail) => { if(!WD.validDate(a)) return; const last = WD.validDate(b) && b > a ? b : a, n = WD.diffDays(a, last) + 1; for(let d = a, g = 0; d <= last && g < 120; d = WD.addDays(d, 1), g++) if(d >= from && d <= to) out.push({ date: d, time: '', cat: 'logbook', title, detail: [detail, n > 1 ? `day ${WD.diffDays(a, d) + 1} of ${n}` : ''].filter(Boolean).join(' · '), ref: null, lb: true, spanDay: WD.diffDays(a, d) + 1, spanDays: n }); };
+  const who = id => id ? name(id) : '';
+  D.meetings.forEach(m => { if(['cancelled','declined'].includes(String(m.status || '').toLowerCase())) return; add(m.plannedDate, (m.status === 'proposed' ? 'To confirm — ' : '') + ([m.type, m.title].filter(Boolean).join(': ') || 'Meeting'), [m.venue, who(m.studentId)].filter(Boolean).join(' · '), m.status === 'proposed', /^\d{1,2}:\d{2}/.test(m.startTime || '') ? m.startTime.slice(0, 5) : '', /^\d{1,2}:\d{2}/.test(m.endTime || '') ? m.endTime.slice(0, 5) : ''); });
+  D.conferences.forEach(c => { const n = c.eventName || 'Conference'; add(c.abstractDeadline, 'Abstract deadline: ' + n, who(c.studentId), true); add(c.registrationDeadline, 'Registration deadline: ' + n, who(c.studentId), true); span(c.startDate, c.endDate, (c.eventType || 'Conference') + ': ' + n, [c.venue, who(c.studentId)].filter(Boolean).join(' · ')); });
+  D['rac-reviews'].forEach(r => add(r.reviewDate, 'RAC review: ' + (r.title || ''), who(r.studentId), r.status === 'pending'));
+  D.papers.forEach(p => { if(p.stage !== 'Published') add(p.targetDate, 'Paper milestone: ' + (p.title || ''), [p.stage, p.journal, who(p.studentId)].filter(Boolean).join(' · '), true); });
+  D['fabrication-items'].forEach(i => { if(i.stage !== 'completed') add(i.targetDate, 'Lab work due: ' + ((i.title && i.itemName ? `${i.title} (${i.itemName})` : i.title || i.itemName) || ''), [i.stage, who(i.studentId)].filter(Boolean).join(' · '), true); });
+  D['results-analysis'].forEach(a => { if(a.status !== 'completed') add(a.targetDate, 'Analysis due: ' + (a.title || ''), who(a.studentId), true); });
+  D.samples.forEach(s => { if(!s.resultsReceivedDate) add(s.expectedDate, 'Results expected: ' + (s.sampleName || ''), [s.technique, s.facility, who(s.studentId)].filter(Boolean).join(' · '), true); });
+  D['thesis-plans'].forEach(tp => (tp.chapters || []).forEach(ch => { if(ch.status !== 'done') add(ch.targetDate, 'Chapter due: ' + (ch.title || ''), who(tp.studentId), true); }));
+  D.proposals.forEach(pr => (pr.goals || []).forEach(g => { if(!g.done && !g.completed) add(g.targetDate, 'Goal: ' + (g.text || ''), who(pr.studentId), true); }));
+  D['planner-tasks'].forEach(x => { if(!x.done) add(x.date, x.text || 'Task', who(x.studentId), true); });
+  D.courses.forEach(c => { if(c.status !== 'completed') add(c.endDate, 'Course ends: ' + (c.title || ''), [c.provider, who(c.studentId)].filter(Boolean).join(' · '), true); });
+  D['financial-applications'].forEach(f => { if(!f.outcomeStatus || f.outcomeStatus === 'awaiting_result') add(f.resultDate, 'Result expected: ' + (f.title || ''), [f.hostInstitution, who(f.studentId)].filter(Boolean).join(' · '), true); });
+  D.events.forEach(e => { const lab = /holiday/i.test(e.type || '') ? 'Holiday: ' : /academic/i.test(e.type || '') ? 'Academic: ' : 'Event: '; if(e.toDate && e.toDate > e.date) span(e.date, e.toDate, lab + (e.title || ''), who(e.assignedStudentId) || 'Whole group'); else add(e.date, lab + (e.title || ''), [e.type, who(e.assignedStudentId)].filter(Boolean).join(' · '), false); });
+  D['leave-records'].forEach(l => span(l.fromDate, l.toDate, (l.leaveType || 'Leave') + (who(l.studentId) ? ' — ' + who(l.studentId) : ''), l.reason || ''));
+  D.reminders.forEach(r => { if(!r.done && r.ownerId === 'supervisor') add(r.date, r.text || 'Reminder', 'your logbook reminder', true); });
+  return out.sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
+}
+function lbItemHtml(i){
+  return `<div class="tli"><div class="tm">${i.time ? ftime(i.time) + (i.end ? '<span class="faint" style="display:block;font-size:11px">to ' + ftime(i.end) + '</span>' : '') : '<span class="faint">All day</span>'}</div><div class="bd">${catDot('logbook')}<div class="tt">${esc(i.title)}</div>${i.detail ? `<div class="dt">${esc(i.detail)}</div>` : ''}</div>${lbConf() && lbConf().page ? `<div class="rt"><a class="btn ghost sm" href="${esc(lbConf().page)}" target="_blank" rel="noopener">Logbook ↗</a></div>` : ''}</div>`;
+}
+const lbSave = guard(async () => {
+  const url = ($('#lbUrl').value || '').trim(), key = ($('#lbKey').value || '').trim(), page = ($('#lbPage').value || '').trim();
+  if(url && !/^https:\/\/script\.google\.com\/[^\s"'<>]+$/.test(url)) return toast('The logbook address must be its Apps Script web-app address (https://script.google.com/…/exec).', true);
+  if(page && !/^https:\/\/[^\s"'<>]+$/.test(page)) return toast('The logbook page link must start with https://', true);
+  await store.saveSettings(Object.assign({}, state.settings, { logbook: { url, key, page, show: $('#lbShow') ? $('#lbShow').checked : true } }));
+  lbState.data = null; lbState.error = ''; lbState.at = 0; toast(url ? 'Logbook link saved — reading it…' : 'Logbook link removed'); if(url) lbFetch(true); else rerender();
 });
 /* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
 const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
