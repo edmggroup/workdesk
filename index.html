@@ -6,8 +6,8 @@
 <title>Faculty Workdesk</title>
 <meta name="description" content="Teaching, examinations, mentoring, research, projects and administrative work of a university faculty member — in one place, with automatic reminders.">
 <!-- Change both on every deployment (see SETUP.md → Updating). -->
-<meta name="app-build" content="2026-12-28-1">
-<meta name="app-version" content="1.41">
+<meta name="app-build" content="2026-12-28-2">
+<meta name="app-version" content="1.42">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -738,6 +738,7 @@ dl.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin
 .avatar.has-photo{background:#fff;overflow:hidden;padding:0}.avatar.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .hello>.hello-photo+div{margin-right:auto}
 .hello-photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;flex:none;margin-right:14px}
+.cv-row{gap:8px;align-items:flex-start}.cv-row>input{margin-top:3px}.cv-when{min-width:105px;font-size:12px}.cv-txt{flex:1;min-width:0;cursor:pointer}.cv-det{display:block;font-size:12px}.cv-bar{flex-wrap:wrap;gap:8px;margin-bottom:8px}.cv-how{margin:6px 0;font-size:13.5px}.cv-how summary{cursor:pointer;font-weight:600}.cv-how ol{margin:6px 0 4px 18px;padding:0}@media (max-width:600px){.cv-when{min-width:0;width:100%}.cv-row{flex-wrap:wrap}}
 .cv-grid{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:900px){.cv-grid{grid-template-columns:minmax(0,1fr)}}
 .cv-side{}.cv-side h3{margin-bottom:6px}.cv-parts{display:grid;grid-template-columns:1fr;gap:3px;font-size:13px;max-height:320px;overflow:auto}
 .cv-dl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.cv-prev{overflow:auto}.cv-paper{background:#fff;color:#1b2430;padding:28px 30px;border:1px solid var(--border);border-radius:6px;max-width:820px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -2296,6 +2297,9 @@ const SCHEMA = {
       {k:'authors', label:'Authors', type:'text', full:true},
       {k:'kind', label:'Type', type:'select', opts:['Journal article','Conference paper','Book chapter','Book','Review article','Patent','Preprint'], def:'Journal article'},
       {k:'venue', label:'Journal / venue', type:'text'},
+      {k:'volume', label:'Volume', type:'text'},
+      {k:'issue', label:'Issue', type:'text'},
+      {k:'pages', label:'Pages / article no.', type:'text'},
       {k:'status', label:'Stage', type:'select', opts:['Idea','Drafting','Submitted','Under review','Revision requested','Accepted','Published','Rejected'], def:'Drafting'},
       {k:'progress', label:'Progress status', type:'select', opts:PUB_PROGRESS, def:'', help:'Where the work stands before / while it moves through the stages.'},
       {k:'targetDate', label:'Target date', type:'date', help:'When you aim to submit (or finish the current step) — reminded in Agenda and emails.'},
@@ -2306,6 +2310,7 @@ const SCHEMA = {
       {k:'indexing', label:'Indexing', type:'select', opts:['','Scopus','Web of Science','Scopus + WoS','UGC-CARE','PubMed','Other']},
       {k:'quartile', label:'Quartile', type:'select', opts:['','Q1','Q2','Q3','Q4']},
       {k:'impactFactor', label:'Impact factor', type:'number', step:'0.001'},
+      {k:'citations', label:'Citations', type:'number', help:'Times cited — filled when you import from Scopus, Web of Science, Google Scholar or ORCID.'},
       {k:'doi', label:'DOI', type:'text'},
       {k:'link', label:'Manuscript / article link', type:'url'},
       {k:'notes', label:'Notes', type:'textarea', full:true}
@@ -2615,7 +2620,7 @@ const SCHEMA = {
    Paste the Web App URL from your Apps Script deployment (see SETUP.md).
    While it still says PASTE_..., the app runs in LOCAL MODE: everything
    is kept in this browser only — handy for trying it out.             */
-const DATA_API_URL = 'https://script.google.com/macros/s/AKfycbxvNMJ0_4yHt3yViqSLCKSkyfAZxbpfn5DJPbNviltyp8oV9zCBIBOq1UuKAyglcFP6/exec';
+const DATA_API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 // Must exactly match APP_KEY in backend/Code.gs.
 const APP_KEY = 'change-this-to-your-own-random-string';
 const TZ = 'Asia/Kolkata';
@@ -7109,7 +7114,7 @@ function cvModel(purpose, opt){
     let L = state.data.publications.filter(x => ['Published','Accepted'].includes(x.status) && pubKinds[kind].includes(x.kind || ''));
     L = L.map(x => ({ x, y: cvYear(x.published) || cvYear(x.notes) })).filter(o => recent(o.y));
     if(opt.best) L.sort((a, b) => (+(b.x.impactFactor || 0) - +(a.x.impactFactor || 0)) || b.y - a.y); else L.sort((a, b) => b.y - a.y);
-    const out = L.map(({ x, y }) => ({ when: '', text: `${x.authors ? x.authors + ', ' : ''}“${x.title}”, ${x.venue || ''}${y ? ' (' + y + ')' : ''}${x.status === 'Accepted' ? ' — accepted' : ''}${x.doi ? '. DOI: ' + x.doi : ''}`.replace(/, \(/, ' ('), sub: [x.indexing, x.quartile, x.impactFactor ? 'IF ' + x.impactFactor : ''].filter(Boolean).join(' · ') }));
+    const out = L.map(({ x, y }) => ({ when: '', text: `${x.authors ? x.authors + ', ' : ''}“${x.title}”, ${x.venue || ''}${x.volume ? ' ' + x.volume + (x.issue ? '(' + x.issue + ')' : '') : ''}${x.pages ? ', ' + x.pages : ''}${y ? ' (' + y + ')' : ''}${x.status === 'Accepted' ? ' — accepted' : ''}${x.doi ? '. DOI: ' + x.doi : ''}`.replace(/, \(/, ' ('), sub: [x.indexing, x.quartile, x.impactFactor ? 'IF ' + x.impactFactor : ''].filter(Boolean).join(' · ') }));
     const sec = { publications: 'Publications', books: 'Books & chapters', patents: 'Patents' }[kind], have = state.data.publications.map(x => String(x.title || '').toLowerCase().replace(/[^a-z0-9]/g, '')).filter(t => t.length > 12);
     items(sec).forEach(x => { const t = String(x.title || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if(!have.some(h => t.includes(h))) out.push({ when: '', text: [x.title, x.org].filter(Boolean).join(', '), sub: x.details || '' }); });
     return kind === 'publications' && opt.pubs !== 'all' ? out.slice(0, +opt.pubs) : out;
@@ -7161,7 +7166,7 @@ function cvBio(){
   return s.join(' ');
 }
 VIEWS.cv = () => {
-  const tb = tabs('cv', [['build','CV builder'],['data','My CV details & photo'],['import','Import from Word / PDF']]), c = cvConf();
+  const tb = tabs('cv', [['build','CV builder'],['data','My details & photo'],['entries','CV entries'],['import','Import — Excel · ORCID · Scholar · Scopus · WoS']]), c = cvConf();
   let body = '';
   if(tb.cur === 'build'){
     const f = state.filters, pur = f.cvPurpose || 'full', P = CV_PURPOSES[pur];
@@ -7179,20 +7184,13 @@ VIEWS.cv = () => {
       <div class="card cv-prev"><div class="cv-paper">${cvHtml(M)}</div>${!M.sections.length ? `<div class="note">Nothing to show yet — fill <button class="linkbtn" onclick="state.tab.cv='data';rerender()">My CV details</button> or <button class="linkbtn" onclick="state.tab.cv='import';rerender()">import your existing CV</button>.</div>` : ''}</div></div>`;
   } else if(tb.cur === 'data'){
     const fld = (k, l, ph, type) => `<div><label class="f" for="cv_${k}">${l}</label><input class="inp" id="cv_${k}" ${type ? `type="${type}"` : ''} value="${esc(c[k] || '')}" placeholder="${esc(ph || '')}"></div>`;
-    const bySec = CV_SECTIONS.map(sname => ({ sname, L: state.data.cvItems.filter(x => x.section === sname).sort((a, b) => (+a.order || 999) - (+b.order || 999) || cvYear(b.to || b.from || b.title) - cvYear(a.to || a.from || a.title)) }));
     body = `<div class="grid g2"><div class="card"><h3>Photograph</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${c.photo ? `<img src="${c.photo}" alt="Your photograph" class="cv-photo">` : `<div class="cv-photo cv-ph">No photo</div>`}<div><label class="btn sm" style="cursor:pointer">${c.photo ? 'Change photo' : 'Upload photo'}<input type="file" hidden accept="image/*" onchange="cvPhoto(this.files[0])"></label>${c.photo ? ` <button class="btn ghost sm" onclick="cvPhoto(null)">Remove</button>` : ''}<div class="help">A passport-style photo works best. It is resized to 360 px and shown on your CV and the dashboard.</div></div></div></div>
       <div class="card"><h3>Name & identifiers</h3><div class="fg">${fld('honorific', 'Title', 'Dr')}${fld('fullName', 'Full name (as on the CV)', state.settings.profile.name)}${fld('phone', 'Phone')}${fld('email2', 'Another email')}${fld('address', 'Address (optional)')}${fld('dob', 'Date of birth (optional)', '', 'date')}${fld('orcid', 'ORCID', '0000-0000-0000-0000')}${fld('scopus', 'Scopus author ID')}${fld('wos', 'Web of Science ResearcherID')}${fld('vidwan', 'Vidwan ID')}${fld('scholar', 'Google Scholar link')}${fld('website', 'Web page')}${fld('languages', 'Languages')}</div>
-      <div class="help">Name, designation, department, institution and email come from Settings → Profile.</div></div></div>
+      <div class="help">Name, designation, department, institution and email come from Settings → Profile. <button class="linkbtn" onclick="go('settings','general')">Edit them</button></div></div></div>
       <div class="card"><h3>Profile summary & research interests</h3><label class="f" for="cv_summary">Profile summary (3–4 lines)</label><textarea class="inp" id="cv_summary" rows="3">${esc(c.summary)}</textarea><label class="f" for="cv_interests" style="margin-top:8px">Research interests</label><textarea class="inp" id="cv_interests" rows="2">${esc(c.interests)}</textarea>
-      <div style="margin-top:10px"><button class="btn" onclick="cvSaveConf()">Save details</button></div></div>
-      <div class="card"><h3>CV entries <span class="faint" style="font-weight:400;font-size:12.5px">— education, experience, memberships and anything not kept elsewhere in the Workdesk</span><span class="r"><button class="btn sm" onclick="editRecord('cvItems', null, {})">+ Add entry</button></span></h3>
-      <div class="faint" style="font-size:12.5px;margin-bottom:8px">Publications, projects, awards and certificates, conferences, FDPs, responsibilities, committees, courses taught, peer reviews and collaborations are taken from their own pages automatically.</div>
-      ${bySec.filter(b => b.L.length).map(b => `<h4 class="cv-h4">${esc(b.sname)} <span class="chip">${b.L.length}</span></h4>${b.L.map(x => `<div class="an-li" style="cursor:pointer" onclick="editRecord('cvItems','${x.id}')"><span class="faint" style="min-width:110px;font-size:12px">${esc(cvWhen(x.from, x.to))}</span><span style="flex:1;min-width:0">${esc([x.title, x.org, x.place].filter(Boolean).join(', '))}${x.include === 'No' ? ' <span class="chip">hidden</span>' : ''}</span></div>`).join('')}`).join('') || '<div class="faint">No entries yet — add them, or import your existing CV.</div>'}</div>`;
-  } else {
-    body = `<div class="card"><h3>Import your existing CV</h3><p class="muted" style="font-size:13.5px">Choose your CV as a Word (.docx), PDF or text file. Its sections are recognised (Education, Experience, Publications, Awards, Projects, Memberships, Skills …) and shown for checking before anything is saved. Nothing is uploaded anywhere — the file is read in this browser.</p>
-      <label class="btn" style="cursor:pointer">Choose CV file<input type="file" hidden accept=".docx,.pdf,.txt" onchange="cvImportFile(this.files[0])"></label> <span class="faint" style="font-size:12.5px">Old .doc files: save as .docx or PDF first.</span>
-      <div id="cvImp" style="margin-top:12px">${state.cvImp ? cvImpHtml() : ''}</div></div>`;
-  }
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="cvSaveConf()">Save details</button><button class="btn ghost" onclick="cvClearConf()">Clear these details</button><span style="flex:1"></span><button class="btn ghost" onclick="state.tab.cv='entries';rerender()">CV entries →</button><button class="btn ghost" onclick="state.tab.cv='import';rerender()">Import →</button></div></div>`;
+  } else if(tb.cur === 'entries') body = cvEntriesView();
+  else body = cvImportView();
   return pageHead('CV', 'Your CV, kept up to date from your Workdesk records — built for each purpose, in Word or PDF') + tb.html + body;
 };
 function cvTogglePart(k, on){ const f = state.filters, pur = f.cvPurpose || 'full', P = CV_PURPOSES[pur]; const cur = f.cvParts && f.cvPurposeOf === pur ? f.cvParts.slice() : P.parts.slice(); if(on && !cur.includes(k)) cur.push(k); if(!on) cur.splice(cur.indexOf(k), 1); cvKeep(); f.cvParts = cur; rerender(); }
@@ -7345,7 +7343,7 @@ function cvParse(lines){
 }
 async function cvImportFile(file){
   if(!file) return; const box = $('#cvImp'); if(box) box.innerHTML = '<div class="faint">Reading the CV…</div>';
-  try { const lines = await cvReadFile(file); const r = cvParse(lines); r.file = file.name; r.lines = lines.length; state.cvImp = r; if(box) box.innerHTML = cvImpHtml(); if(!r.entries.length && box) toast('No sections were recognised — check that the headings are on their own lines.', true); }
+  try { const lines = await cvReadFile(file); const r = cvParse(lines); r.file = file.name; r.lines = lines.length; state.cvImp = r; rerender(); if(!r.entries.length) toast('No sections were recognised — check that the headings are on their own lines.', true); }
   catch(e){ if(box) box.innerHTML = `<div class="note" style="color:var(--bad)">This file could not be read: ${esc(e.message)}.</div>`; }
 }
 function cvImpHtml(){
@@ -7369,16 +7367,424 @@ const cvImportSave = guard(async () => {
     const text = $('.cvi-t', tr).value.trim(); if(!text) continue;
     const section = $('.cvi-sec', tr).value, from = $('.cvi-f', tr).value.trim(), to = $('.cvi-to', tr).value.trim();
     const pub = section === 'Publications', split = pub ? [text] : text.split(/,\s+(?=[A-Z])/);
-    await store.upsert('cvItems', { section, title: split[0], org: split.slice(1).join(', '), from, to, include: 'Yes', details: '' }); n++;
+    await store.upsert('cvItems', { section, title: split[0], org: split.slice(1).join(', '), from, to, include: 'Yes', details: '', src: 'CV file' }); n++;
     if(pub && addPubs){
       const tm = text.match(/[“"]([^”"]{12,})[”"]/), title = tm ? tm[1] : text.slice(0, 220), key = title.toLowerCase().replace(/[^a-z0-9]/g, '');
       if(!have.some(h => h && (h.includes(key) || key.includes(h)))){
         const y = cvYear(text), authors = tm ? text.slice(0, tm.index).replace(/[,\s]+$/, '') : '', venue = tm ? text.slice(tm.index + tm[0].length).replace(/^[,.\s]+/, '').replace(/\(?\b(19|20)\d{2}\b\)?.*$/, '').replace(/[,\s\d]+$/, '').trim() : '';
-        await store.upsert('publications', { title, authors, venue, status: 'Published', kind: /chapter/i.test(text) ? 'Book chapter' : /conference|proceedings/i.test(text) ? 'Conference paper' : 'Journal article', published: y ? y + '-01-01' : '', notes: `Imported from CV: ${text}` }); np++; }
+        await store.upsert('publications', { title, authors, venue, status: 'Published', kind: /chapter/i.test(text) ? 'Book chapter' : /conference|proceedings/i.test(text) ? 'Conference paper' : 'Journal article', published: y ? y + '-01-01' : '', notes: `Imported from CV: ${text}`, src: 'CV file' }); np++; }
     }
   }
-  state.cvImp = null; state.tab.cv = 'data'; toast(`Saved ${n} CV entries${np ? `, ${np} publications added` : ''}`);
+  state.cvImp = null; state.tab.cv = 'entries'; toast(`Saved ${n} CV entries${np ? `, ${np} publications added` : ''}`);
 });
+/* ============ CV: manage entries · Excel round trip · Google Scholar / Scopus / Web of Science files · ORCID ============ */
+const CV_DETAIL_FIELDS = [['honorific','Title'],['fullName','Full name'],['phone','Phone'],['email2','Another email'],['address','Address'],['dob','Date of birth (YYYY-MM-DD)'],['orcid','ORCID'],['scopus','Scopus author ID'],['wos','Web of Science ResearcherID'],['vidwan','Vidwan ID'],['scholar','Google Scholar link'],['website','Web page'],['languages','Languages'],['summary','Profile summary'],['interests','Research interests']];
+const cvKey = t => String(t || '').toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]/g, '');
+const cvSrcOf = x => x.src || (/^Imported from CV/.test(x.notes || '') ? 'CV file' : '');
+const cvCopy = r => JSON.parse(JSON.stringify(r));
+
+/* ---------- CV entries tab: edit, delete, hide, move — one or many ---------- */
+function cvEntriesView(){
+  const all = state.data.cvItems; state.cvSel = (state.cvSel || []).filter(id => all.some(x => x.id === id));
+  const S = state.cvSel, n = S.length, dis = n ? '' : 'disabled';
+  const bySec = CV_SECTIONS.map((sname, i) => ({ i, sname, L: all.filter(x => x.section === sname).sort((a, b) => (+a.order || 999) - (+b.order || 999) || cvYear(b.to || b.from || b.title) - cvYear(a.to || a.from || a.title)) })).filter(b => b.L.length);
+  const odd = all.filter(x => !CV_SECTIONS.includes(x.section)); if(odd.length) bySec.push({ i: -1, sname: 'Other', L: odd });
+  const row = x => `<div class="an-li cv-row"><input type="checkbox" ${S.includes(x.id) ? 'checked' : ''} onchange="cvSelOne('${x.id}', this.checked)" aria-label="Select this entry"><span class="faint cv-when">${esc(cvWhen(x.from, x.to))}</span><span class="cv-txt" onclick="editRecord('cvItems','${x.id}')">${esc([x.title, x.org, x.place].filter(Boolean).join(', '))}${x.details ? `<span class="faint cv-det">${esc(String(x.details).slice(0, 160))}</span>` : ''}</span>${x.include === 'No' ? '<span class="chip">hidden</span>' : ''}${x.src ? `<span class="chip">${esc(x.src)}</span>` : ''}<button class="iconbtn" title="Edit" aria-label="Edit" onclick="editRecord('cvItems','${x.id}')">✎</button><button class="iconbtn" title="Delete" aria-label="Delete" onclick="cvDelMany(['${x.id}'])">🗑</button></div>`;
+  const imp = state.data.publications.filter(x => cvSrcOf(x)), g = {}; imp.forEach(x => (g[cvSrcOf(x)] = g[cvSrcOf(x)] || []).push(x));
+  return `<div class="card"><h3>CV entries <span class="faint" style="font-weight:400;font-size:12.5px">— education, experience, memberships and anything not kept elsewhere in the Workdesk</span></h3>
+    <div class="faint" style="font-size:12.5px;margin-bottom:8px">Tap an entry to edit it. Tick entries to delete, hide or move many at once. Publications, projects, awards, conferences, FDPs, roles, courses, reviews and collaborations come from their own pages.</div>
+    <div class="toolbar cv-bar"><label class="chk"><input type="checkbox" ${n && n === all.length ? 'checked' : ''} ${all.length ? '' : 'disabled'} onchange="cvSelAll(this.checked)"> Select all</label><span class="faint" style="font-size:12.5px">${n} selected</span><span style="flex:1"></span>
+      <button class="btn sm danger" ${dis} onclick="cvDelMany(state.cvSel.slice())">🗑 Delete selected</button><button class="btn sm ghost" ${dis} onclick="cvSetMany({include:'No'})">Hide from CV</button><button class="btn sm ghost" ${dis} onclick="cvSetMany({include:'Yes'})">Show on CV</button>
+      <select class="inp" style="width:auto" ${dis} onchange="if(this.value) cvSetMany({section:this.value})" aria-label="Move selected entries to a section"><option value="">Move to section…</option>${CV_SECTIONS.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+      <button class="btn sm" onclick="editRecord('cvItems', null, {})">+ Add entry</button></div>
+    ${bySec.map(b => `<h4 class="cv-h4"><label class="chk" style="display:inline-flex;font-weight:inherit"><input type="checkbox" ${b.L.every(x => S.includes(x.id)) ? 'checked' : ''} onchange="cvSelSec(${b.i}, this.checked)" aria-label="Select all in ${esc(b.sname)}"> ${esc(b.sname)}</label> <span class="chip">${b.L.length}</span></h4>${b.L.map(row).join('')}`).join('') || '<div class="faint">No entries yet — add them, or use Import (Excel, ORCID, Google Scholar, Scopus, Web of Science, Word or PDF).</div>'}</div>
+    ${imp.length ? `<div class="card"><h3>Publications brought in by import</h3><div class="faint" style="font-size:12.5px;margin-bottom:8px">They live on the Publications page. Remove a whole wrong import here, or fix single papers.</div>
+      ${Object.entries(g).map(([src, L]) => `<div class="an-li"><b>${esc(src)}</b> <span class="chip">${L.length}</span><span style="flex:1"></span><button class="btn sm ghost" onclick="go('publications')">Open Publications</button><button class="btn sm danger" onclick="cvDelPubs('${esc(src)}')">Delete these ${L.length}</button></div>
+      <details class="cv-how"><summary>Show the list</summary>${L.map(x => `<div class="an-li cv-row"><span class="cv-txt" onclick="editRecord('publications','${x.id}')">${esc(x.title || '')}<span class="faint cv-det">${esc([x.authors, x.venue, cvYear(x.published) || ''].filter(Boolean).join(' · '))}</span></span><button class="iconbtn" title="Edit" aria-label="Edit" onclick="editRecord('publications','${x.id}')">✎</button><button class="iconbtn" title="Delete" aria-label="Delete" onclick="deleteWithUndo('publications','${x.id}')">🗑</button></div>`).join('')}</details>`).join('')}</div>` : ''}`;
+}
+function cvSelOne(id, on){ const S = state.cvSel = (state.cvSel || []).filter(x => x !== id); if(on) S.push(id); rerender(); }
+function cvSelAll(on){ state.cvSel = on ? state.data.cvItems.map(x => x.id) : []; rerender(); }
+function cvSelSec(i, on){ const ids = state.data.cvItems.filter(x => i < 0 ? !CV_SECTIONS.includes(x.section) : x.section === CV_SECTIONS[i]).map(x => x.id); const S = (state.cvSel || []).filter(id => !ids.includes(id)); state.cvSel = on ? S.concat(ids) : S; rerender(); }
+function cvDelMany(ids){
+  ids = (ids || []).filter(id => WD.byId(state.data, 'cvItems', id)); if(!ids.length) return;
+  if(ids.length === 1) return cvDelDo(ids);
+  state.cvDelIds = ids;
+  openModal(`<div class="mh"><h2>Delete ${ids.length} CV entries?</h2></div><div class="mb"><p>The selected entries will be removed from your CV. You can undo this straight after.</p></div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Keep</button><button class="btn danger" onclick="closeModal();cvDelDo(state.cvDelIds)">Delete ${ids.length}</button></div>`, true);
+}
+async function cvDelDo(ids){
+  const recs = ids.map(id => WD.byId(state.data, 'cvItems', id)).filter(Boolean).map(cvCopy);
+  state.cvSel = (state.cvSel || []).filter(id => !ids.includes(id));
+  for(const r of recs) await store.remove('cvItems', r.id);
+  toast(`${recs.length} CV entr${recs.length > 1 ? 'ies' : 'y'} deleted`, false, { label: 'Undo', fn: async () => { for(const r of recs) await store.upsert('cvItems', r); toast('Restored'); } });
+}
+async function cvSetMany(patch){
+  const recs = (state.cvSel || []).map(id => WD.byId(state.data, 'cvItems', id)).filter(Boolean).map(cvCopy); if(!recs.length) return;
+  for(const r of recs) await store.upsert('cvItems', Object.assign({}, r, patch));
+  toast(`${recs.length} entr${recs.length > 1 ? 'ies' : 'y'} ${patch.section ? 'moved to ' + patch.section : patch.include === 'No' ? 'hidden from the CV' : 'shown on the CV'}`, false, { label: 'Undo', fn: async () => { for(const r of recs) await store.upsert('cvItems', r); } });
+}
+function cvDelPubs(src){
+  const L = state.data.publications.filter(x => cvSrcOf(x) === src); if(!L.length) return;
+  state.cvDelSrc = src;
+  openModal(`<div class="mh"><h2>Delete ${L.length} imported publications?</h2></div><div class="mb"><p>All publications brought in from <b>${esc(src)}</b> will be removed from the Publications page (and from your CV). Papers you entered yourself are not touched. You can undo this straight after.</p></div>
+    <div class="mf"><button class="btn ghost" onclick="closeModal()">Keep</button><button class="btn danger" onclick="closeModal();cvDelPubsDo(state.cvDelSrc)">Delete ${L.length}</button></div>`, true);
+}
+async function cvDelPubsDo(src){
+  const recs = state.data.publications.filter(x => cvSrcOf(x) === src).map(cvCopy);
+  for(const r of recs) await store.remove('publications', r.id);
+  toast(`${recs.length} publications deleted`, false, { label: 'Undo', fn: async () => { for(const r of recs) await store.upsert('publications', r); toast('Restored'); } });
+}
+async function cvClearConf(){
+  const old = cvCopy(state.settings.cv || {}), keep = { photo: old.photo || '' };
+  await store.saveSettings(Object.assign({}, state.settings, { cv: keep }));
+  toast('CV details cleared (photo kept)', false, { label: 'Undo', fn: () => store.saveSettings(Object.assign({}, state.settings, { cv: old })) });
+}
+
+/* ---------- Import tab ---------- */
+function cvImportView(){
+  const c = cvConf();
+  if(state.cvX) return `<div class="card">${cvXHtml()}</div>`;
+  if(state.cvImp) return `<div class="card"><h3>Check the entries read from your CV</h3><div id="cvImp">${cvImpHtml()}</div></div>`;
+  const scholarUrl = /^https?:\/\//.test(c.scholar || '') ? c.scholar : 'https://scholar.google.com/citations';
+  return `<div class="grid g2">
+    <div class="card"><h3>Edit everything in Excel <span class="chip ok">recommended</span></h3>
+      <p class="muted" style="font-size:13.5px">Download your CV as one Excel file — <b>Details</b>, <b>CV entries</b> and <b>Publications</b> sheets. Correct, add or delete rows in Excel, then upload it back. Each row keeps its ID, so changes update the same entries instead of adding copies.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="cvXlsxDownload()">⬇ Download my CV as Excel</button><label class="btn ghost" style="cursor:pointer">⬆ Upload the Excel<input type="file" hidden accept=".xlsx,.xls,.csv" data-cv="xlsx" onchange="cvXlsxFile(this.files[0]);this.value=''"></label></div>
+      <div class="help">Starting fresh? The downloaded file is also the template — fill it the same way. Section names are listed on its “Sections” sheet. Nothing is saved until you check it.</div></div>
+    <div class="card"><h3>From ORCID <span class="chip">automatic</span></h3>
+      <p class="muted" style="font-size:13.5px">Reads your public ORCID record — name, biography, keywords, Scopus ID and ResearcherID, education, employment, awards, memberships, funding and all works. Authors, volume, issue and pages of each paper are filled from Crossref using its DOI.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div style="flex:1;min-width:180px"><label class="f" for="cvOrcid">ORCID iD</label><input class="inp" id="cvOrcid" value="${esc(c.orcid)}" placeholder="0000-0000-0000-0000"></div><button class="btn" onclick="cvOrcidFetch()">Get my ORCID record</button></div>
+      <div id="cvOrcidMsg" class="help" aria-live="polite"></div><div class="help">Only items set to <i>Everyone</i> on ORCID can be read. Keeping ORCID linked to Scopus and Web of Science keeps it complete.</div></div>
+    <div class="card"><h3>From Google Scholar, Scopus or Web of Science</h3>
+      <p class="muted" style="font-size:13.5px">These sites do not let other apps read your profile, so export the list there and choose the file here — CSV, Excel, BibTeX, RIS or Web of Science tab-delimited. Papers already on your Publications page are matched, not repeated; Scopus / WoS indexing and citation counts are added to them.</p>
+      <details class="cv-how"><summary>Google Scholar — how to export</summary><ol><li><a href="${esc(scholarUrl)}" target="_blank" rel="noopener">Open your Google Scholar profile</a> (My profile).</li><li>Tick the box next to <b>TITLE</b> to select all articles.</li><li><b>EXPORT</b> → <b>CSV</b> → <b>Export all my articles</b>. A file <i>citations.csv</i> downloads — choose it below.</li></ol><div class="help">BibTeX also works: it opens as text — copy it and paste it in the box below.</div></details>
+      <details class="cv-how"><summary>Scopus — how to export</summary><ol><li>On scopus.com open your author profile${c.scopus ? ` (Author ID ${esc(c.scopus)})` : ''} → <b>Documents</b>.</li><li>Select all → <b>Export</b> → <b>CSV</b>, with citation and bibliographical information.</li><li>Choose the downloaded <i>scopus.csv</i> below.</li></ol></details>
+      <details class="cv-how"><summary>Web of Science — how to export</summary><ol><li>On webofscience.com search by author${c.wos ? ` or ResearcherID ${esc(c.wos)}` : ''}, or open your researcher profile's documents.</li><li>Select all → <b>Export</b> → <b>Excel</b> (or <i>Tab delimited file</i>), record content <i>Full record</i>.</li><li>Choose the downloaded file below.</li></ol></details>
+      <label class="btn" style="cursor:pointer;margin-top:8px">Choose exported file<input type="file" hidden accept=".csv,.xlsx,.xls,.bib,.ris,.txt,.tsv" data-cv="list" onchange="cvListFile(this.files[0]);this.value=''"></label>
+      <textarea class="inp" id="cvPaste" rows="3" placeholder="…or paste BibTeX / RIS text here" style="margin-top:8px" aria-label="Paste BibTeX or RIS text"></textarea><button class="btn ghost sm" style="margin-top:6px" onclick="cvListPaste()">Read pasted text</button></div>
+    <div class="card"><h3>From a Word or PDF CV</h3><p class="muted" style="font-size:13.5px">Best effort — CV layouts differ a lot, so check every row before saving. If the result is poor, use the Excel route instead. The file is read in this browser; nothing is uploaded.</p>
+      <label class="btn ghost" style="cursor:pointer">Choose CV file<input type="file" hidden accept=".docx,.pdf,.txt" data-cv="doc" onchange="cvImportFile(this.files[0]);this.value=''"></label> <span class="faint" style="font-size:12.5px">Old .doc files: save as .docx or PDF first.</span>
+      <div id="cvImp" style="margin-top:12px"></div></div></div>`;
+}
+
+/* ---------- import review: one table for details, entries and publications ---------- */
+function cvXNew(src, file){ return { src, file: file || '', details: [], entries: [], pubs: [], hasIds: false, hasPubIds: false }; }
+function cvXDetailsFrom(X, det, force){
+  const c = cvConf();
+  CV_DETAIL_FIELDS.forEach(([k, label]) => { const v = String(det[k] ?? '').trim(); if(!v || v === String(c[k] || '').trim()) return; X.details.push({ k, label, v, cur: c[k] || '', on: force || !c[k] }); });
+}
+function cvSecOf(s){
+  s = String(s || '').trim(); if(!s) return 'Other';
+  const ex = CV_SECTIONS.find(x => x.toLowerCase() === s.toLowerCase()); if(ex) return ex;
+  return cvHeadOf(s) || CV_SECTIONS.find(x => x.toLowerCase().startsWith(s.toLowerCase().slice(0, 6))) || 'Other';
+}
+function cvXEntryAdd(X, e, id){
+  e = Object.assign({ section: 'Other', title: '', org: '', place: '', from: '', to: '', details: '' }, e); if(!String(e.title).trim()) return;
+  let ex = id ? WD.byId(state.data, 'cvItems', id) : state.data.cvItems.find(x => x.section === e.section && cvKey(x.title) === cvKey(e.title) && cvKey(x.org) === cvKey(e.org));
+  if(!ex && !id){ /* same item already there in other words (e.g. from a Word CV): fill only what is missing */
+    const yrs = x => new Set(String([x.from, x.to].join(' ')).match(/\b(19|20)\d{2}\b/g) || []), ye = yrs(e);
+    const fz = state.data.cvItems.find(x => { if(x.section !== e.section || cvKey(x.title) !== cvKey(e.title)) return false; const a = cvKey(x.org), b = cvKey(e.org), yx = yrs(x); return (a && b && (a.includes(b) || b.includes(a))) || [...ye].some(y => yx.has(y)) || (!ye.size && !yx.size); });
+    if(fz){ const fill = {}; ['org','place','from','to','details'].forEach(k => { if(!String(fz[k] || '').trim() && String(e[k] || '').trim()) fill[k] = e[k]; }); if(fill.from && fz.to && !fz.from && cvYear(fill.from) === cvYear(fz.to)) { /* a single year stored as 'to' */ }
+      X.entries.push({ rec: Object.assign({}, fz, fill), exId: fz.id, st: Object.keys(fill).length ? 'update' : 'same', on: !!Object.keys(fill).length }); return; }
+  }
+  const flds = ['section','title','org','place','from','to','details','include','order'].filter(k => e[k] !== undefined);
+  const same = ex && flds.every(k => String(ex[k] ?? '') === String(e[k] ?? '') || (k === 'include' && !e[k]) || (k === 'order' && !e[k] && !ex[k]));
+  X.entries.push({ rec: e, exId: ex ? ex.id : '', st: !ex ? 'new' : same ? 'same' : 'update', on: !same });
+}
+function cvXHtml(){
+  const X = state.cvX, nP = k => X.pubs.filter(p => p.st === k).length;
+  const stc = st => ({ new: '<span class="chip ok">New</span>', update: '<span class="chip warn">Update</span>', same: '<span class="chip">Already there</span>' })[st];
+  const parts = [X.details.length && `${X.details.length} detail${X.details.length > 1 ? 's' : ''}`, X.entries.length && `${X.entries.length} CV entr${X.entries.length > 1 ? 'ies' : 'y'}`, X.pubs.length && `${X.pubs.length} publications (${nP('new')} new, ${nP('update')} to update, ${nP('same')} already there)`].filter(Boolean);
+  return `<h3>Check before saving — ${esc(X.src)}</h3><div class="note" style="margin-top:0">${X.file ? `<b>${esc(X.file)}</b> — ` : ''}${parts.join(' · ') || 'nothing new was found'}. Untick anything you don't want; nothing changes until you press Save.</div>
+  ${X.details.length ? `<h4 class="cv-h4">Details</h4><div class="tw"><table class="t"><tbody>${X.details.map((d, i) => `<tr style="cursor:default"><td style="width:30px"><input type="checkbox" class="cvx-d" data-i="${i}" ${d.on ? 'checked' : ''} aria-label="Use ${esc(d.label)}"></td><td style="width:170px"><b>${esc(d.label)}</b></td><td>${esc(d.v.slice(0, 400))}${d.cur ? ` <span class="faint" style="font-size:12px">(now: ${esc(String(d.cur).slice(0, 60))})</span>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${X.entries.length ? `<h4 class="cv-h4">CV entries</h4>${X.hasIds ? `<label class="chk" style="margin-bottom:6px"><input type="checkbox" id="cvxReplace"> Replace my CV entries with this file — entries that are not in the file are deleted</label>` : ''}
+    <div class="tw" style="max-height:480px;overflow:auto"><table class="t"><thead><tr><th><input type="checkbox" checked aria-label="Select all entries" onchange="$$('.cvx-e').forEach(x => x.checked = this.checked)"></th><th></th><th style="min-width:170px">Section</th><th>Degree / position / item</th><th>Institution / organisation</th><th style="width:95px">From</th><th style="width:95px">To</th></tr></thead><tbody>
+    ${X.entries.map((e, i) => `<tr style="cursor:default" data-e="${i}"><td><input type="checkbox" class="cvx-e" ${e.on ? 'checked' : ''} aria-label="Save this entry"></td><td>${stc(e.st)}</td><td><select class="inp e-sec" aria-label="Section">${CV_SECTIONS.map(s => `<option ${s === e.rec.section ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></td><td><input class="inp e-t" value="${esc(e.rec.title)}" aria-label="Item"></td><td><input class="inp e-o" value="${esc(e.rec.org)}" aria-label="Organisation"></td><td><input class="inp e-f" value="${esc(e.rec.from)}" aria-label="From"></td><td><input class="inp e-to" value="${esc(e.rec.to)}" aria-label="To"></td></tr>`).join('')}
+    </tbody></table></div>` : ''}
+  ${X.pubs.length ? `<h4 class="cv-h4">Publications</h4><div class="toolbar" style="margin-bottom:6px"><button class="btn ghost sm" onclick="$$('tr[data-p]').forEach(tr => $('.cvx-p', tr).checked = tr.dataset.st !== 'same')">Tick new and updates</button><button class="btn ghost sm" onclick="$$('.cvx-p').forEach(x => x.checked = false)">Untick all</button>${X.hasPubIds ? `<span style="flex:1"></span><label class="chk"><input type="checkbox" id="cvxDelPubs"> Delete publications that are not in the file</label>` : ''}</div>
+    <div class="tw" style="max-height:520px;overflow:auto"><table class="t"><thead><tr><th></th><th></th><th>Publication</th><th style="width:170px">Type</th></tr></thead><tbody>
+    ${X.pubs.map((p, i) => { const r = p.rec, vol = [r.volume ? r.volume + (r.issue ? '(' + r.issue + ')' : '') : '', r.pages].filter(Boolean).join(', ');
+      return `<tr style="cursor:default" data-p="${i}" data-st="${p.st}"><td><input type="checkbox" class="cvx-p" ${p.on ? 'checked' : ''} aria-label="Save this publication"></td><td>${stc(p.st)}</td><td><b style="font-weight:600">${esc(r.title)}</b><div class="faint" style="font-size:12px">${esc([r.authors, [r.venue, vol].filter(Boolean).join(' '), r.year, r.doi && 'DOI ' + r.doi, r.citations && 'cited ' + r.citations].filter(Boolean).join(' · '))}</div>${p.st === 'update' ? `<div style="font-size:12px;color:var(--warn)">Will add / change: ${esc(p.changes.join(', '))}</div>` : ''}</td>
+      <td>${p.exId ? `<span class="faint" style="font-size:12.5px">${esc((WD.byId(state.data, 'publications', p.exId) || {}).kind || '')}</span>` : `<select class="inp p-k" aria-label="Type">${SCHEMA.publications.fields.find(f => f.k === 'kind').opts.map(o => `<option ${o === r.kind ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`}</td></tr>`; }).join('')}
+    </tbody></table></div>` : ''}
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="cvXSave()">Save</button><button class="btn ghost" onclick="state.cvX=null;rerender()">Cancel</button></div>`;
+}
+function cvXShow(X){
+  state.cvX = X.details.length || X.entries.length || X.pubs.length ? X : null; state.tab.cv = 'import'; rerender();
+  if(!state.cvX) toast('Nothing new was found in ' + (X.file || X.src) + '.', true);
+}
+const cvXSave = guard(async () => {
+  const X = state.cvX; if(!X) return;
+  const undo = { cv: cvCopy(state.settings.cv || {}), made: [], before: [] };
+  const c = cvConf(); let nd = 0;
+  $$('.cvx-d').forEach(x => { if(x.checked){ const d = X.details[+x.dataset.i]; c[d.k] = d.v; nd++; } });
+  if(nd) await store.saveSettings(Object.assign({}, state.settings, { cv: c }));
+  let ne = 0, ue = 0, de = 0, np = 0, up = 0, dp = 0; const keep = new Set(), keepP = new Set();
+  const replace = $('#cvxReplace') && $('#cvxReplace').checked, delPubs = $('#cvxDelPubs') && $('#cvxDelPubs').checked;
+  for(const tr of $$('tr[data-e]')){
+    const e = X.entries[+tr.dataset.e]; if(e.exId) keep.add(e.exId);
+    if(!$('.cvx-e', tr).checked) continue;
+    const v = { section: $('.e-sec', tr).value, title: $('.e-t', tr).value.trim(), org: $('.e-o', tr).value.trim(), from: $('.e-f', tr).value.trim(), to: $('.e-to', tr).value.trim() }; if(!v.title) continue;
+    const ex = e.exId && WD.byId(state.data, 'cvItems', e.exId);
+    if(ex){ undo.before.push(['cvItems', cvCopy(ex)]); await store.upsert('cvItems', Object.assign({}, ex, e.rec, v)); ue++; }
+    else { const r = await store.upsert('cvItems', Object.assign({ include: 'Yes', details: '' }, e.rec, v, { src: X.src })); delete r.exId; undo.made.push(['cvItems', r.id]); keep.add(r.id); ne++; }
+  }
+  if(replace) for(const r of state.data.cvItems.slice()) if(!keep.has(r.id)){ undo.before.push(['cvItems', cvCopy(r)]); await store.remove('cvItems', r.id); de++; }
+  for(const tr of $$('tr[data-p]')){
+    const p = X.pubs[+tr.dataset.p]; if(p.exId) keepP.add(p.exId);
+    if(!$('.cvx-p', tr).checked) continue;
+    const ex = p.exId && WD.byId(state.data, 'publications', p.exId);
+    if(ex){ undo.before.push(['publications', cvCopy(ex)]); await store.upsert('publications', Object.assign({}, ex, p.patch)); up++; }
+    else { const r = await store.upsert('publications', Object.assign(cvPubRecord(p.rec), { kind: $('.p-k', tr) ? $('.p-k', tr).value : p.rec.kind, src: X.src })); undo.made.push(['publications', r.id]); keepP.add(r.id); np++; }
+  }
+  if(delPubs) for(const r of state.data.publications.slice()) if(!keepP.has(r.id)){ undo.before.push(['publications', cvCopy(r)]); await store.remove('publications', r.id); dp++; }
+  state.cvX = null; state.tab.cv = ne || ue || de ? 'entries' : np || up ? 'build' : 'data';
+  const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const msg = [nd && pl(nd, 'detail', 'details') + ' updated', ne && pl(ne, 'CV entry', 'CV entries') + ' added', ue && pl(ue, 'CV entry', 'CV entries') + ' updated', de && pl(de, 'CV entry', 'CV entries') + ' deleted', np && pl(np, 'publication', 'publications') + ' added', up && pl(up, 'publication', 'publications') + ' updated', dp && pl(dp, 'publication', 'publications') + ' deleted'].filter(Boolean).join(' · ') || 'Nothing was changed';
+  rerender(); toast(msg, false, nd || ne || ue || de || np || up || dp ? { label: 'Undo', fn: () => cvUndo(undo) } : undefined);
+});
+async function cvUndo(u){
+  await store.saveSettings(Object.assign({}, state.settings, { cv: u.cv }));
+  for(const [coll, id] of u.made) await store.remove(coll, id);
+  for(const [coll, r] of u.before) await store.upsert(coll, r);
+  toast('Import undone');
+}
+
+/* ---------- publications: normalise, match with the Publications page ---------- */
+function cvInitials(given){
+  return String(given || '').replace(/\./g, ' ').split(/[\s-]+/).filter(Boolean).map(w => /^[A-Z]{2,3}$/.test(w) ? w.split('').map(ch => ch + '.').join(' ') : w[0].toUpperCase() + '.').join(' ');
+}
+function cvAuthors(s, list){
+  s = String(s || '').replace(/\s*\(\d{6,}\)/g, '').replace(/\s+/g, ' ').trim(); if(!s) return '';
+  const parts = s.includes(';') ? s.split(/\s*;\s*/) : / and /.test(s) || list ? s.split(/\s+and\s+/) : /^[^,]+,\s*([A-Z]\.?[\s-]?){1,4}$/.test(s) ? [s] : null;
+  if(!parts) return s;
+  return parts.filter(Boolean).map(a => { const m = a.match(/^([^,]+),\s*(.+)$/); if(m) return `${cvInitials(m[2])} ${m[1].trim()}`; const m2 = a.trim().match(/^(.+?)\s+((?:[A-Z]\.-?\s?)+)$/); return m2 ? `${cvInitials(m2[2])} ${m2[1]}` : a.trim(); }).filter(a => !/^others$/i.test(a)).join(', ');
+}
+function cvKind(type, venue){
+  const t = String(type || '').toLowerCase(), v = String(venue || '');
+  if(/patent/.test(t) || /\bpatent\b/i.test(v)) return 'Patent';
+  if(/chapter|incollection|inbook|^chap$/.test(t)) return 'Book chapter';
+  if(/^(book|bk)$|^book\b/.test(t)) return 'Book';
+  if(/preprint|posted-content|unpub/.test(t) || /arxiv|chemrxiv|ssrn|biorxiv|research square|preprint/i.test(v)) return 'Preprint';
+  if(/conference|proceeding|inproceedings|^cpaper$|^conf$|^s$/.test(t) || /proceedings|conference|symposium/i.test(v)) return 'Conference paper';
+  if(/^review$|^re$/.test(t)) return 'Review article';
+  return 'Journal article';
+}
+const CVH = {
+  title: /^(title|article title|document title|ti|paper title|publication title)$/, authors: /^(authors?|au|author names)$/, authorsFull: /^(author full names|af)$/,
+  venue: /^(publication|source title|journal|journal title|so|journal name|journal \/ venue|venue|publication name|journal or book title)$/, year: /^(year|publication year|py|pub year)$/,
+  volume: /^(volume|vl|vol)$/, issue: /^(issue|number|is|no\.?)$/, pages: /^(pages|page|page range)$/, start: /^(page start|start page|bp|beginning page)$/, end: /^(page end|end page|ep|ending page)$/, artno: /^(art\. ?no\.|article number|ar)$/,
+  doi: /^(doi|di)$/, link: /^(link|url)$/, cited: /^(cited by|times cited, all databases|z9|citations|times cited|cites)$/, citedCore: /^(times cited, wos core|tc)$/,
+  type: /^(document type|dt|type)$/, pubType: /^(publication type|pt)$/, publisher: /^(publisher|pu)$/, indexing: /^indexing$/, quartile: /^quartile$/, impactFactor: /^impact factor$/, stage: /^(stage|status)$/, id: /^id$/, eid: /^eid$/, ut: /^(ut|ut \(unique wos id\)|accession number)$/
+};
+function cvCell(v){ if(v instanceof Date && !isNaN(v)){ const d = new Date(v.getTime() - v.getTimezoneOffset() * 60000); return d.toISOString().slice(0, 10); } return v === null || v === undefined ? '' : String(v).trim(); }
+function cvUnCaps(t){
+  t = String(t || ''); if(t.length < 5 || t !== t.toUpperCase() || !/[A-Z]{3}/.test(t)) return t;
+  return t.toLowerCase().split(' ').map((w, i) => w.length === 1 ? w.toUpperCase() : i && /^(of|and|the|in|for|on|at|to|with|&)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1)).join(' ');
+}
+function cvPubRows(g){
+  g = g.filter(r => r.some(x => String(x).trim()));
+  const hi = g.slice(0, 6).findIndex(r => r.some(h => CVH.title.test(String(h).replace(/^\uFEFF/, '').trim().toLowerCase()))); if(hi < 0) return { src: '', rows: [] };
+  const H = g[hi].map(h => String(h).replace(/^\uFEFF/, '').trim().toLowerCase()), col = {};
+  Object.entries(CVH).forEach(([k, re]) => { const i = H.findIndex(h => re.test(h)); if(i >= 0) col[k] = i; });
+  const src = col.eid !== undefined || H.includes('source title') && H.includes('link') ? 'Scopus' : col.ut !== undefined || col.citedCore !== undefined ? 'Web of Science' : col.id !== undefined ? 'Excel' : H.includes('publication') && H.includes('publisher') ? 'Google Scholar' : '';
+  const get = (r, k) => col[k] === undefined ? '' : cvCell(r[col[k]]);
+  const rows = g.slice(hi + 1).map(r => {
+    const pages = get(r, 'pages') || [get(r, 'start'), get(r, 'end')].filter(Boolean).join('–') || (get(r, 'artno') ? 'Art. no. ' + get(r, 'artno') : '');
+    const type = get(r, 'type') || (src === 'Web of Science' ? { J: 'article', B: 'book', S: 'proceedings', P: 'patent' }[get(r, 'pubType')] : get(r, 'pubType'));
+    return { id: get(r, 'id'), title: cvUnCaps(get(r, 'title')), authors: cvAuthors(get(r, 'authors') || get(r, 'authorsFull')), venue: cvUnCaps(get(r, 'venue')), volume: get(r, 'volume'), issue: get(r, 'issue'), pages: pages.replace(/(\d)\s*-+\s*(\d)/, '$1–$2'), year: (get(r, 'year').match(/\b(19|20)\d{2}\b/) || [''])[0], doi: get(r, 'doi').replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''), link: /scopus\.com|webofscience|isiknowledge/i.test(get(r, 'link')) ? '' : get(r, 'link'),
+      citations: get(r, 'cited') || get(r, 'citedCore'), kind: SCHEMA.publications.fields.find(f => f.k === 'kind').opts.includes(type) ? type : cvKind(type, get(r, 'venue')), status: get(r, 'stage'), indexing: get(r, 'indexing'), quartile: get(r, 'quartile'), impactFactor: get(r, 'impactFactor') };
+  }).filter(o => o.title);
+  return { src, rows };
+}
+function cvParseBib(t){
+  const out = [], re = /@(\w+)\s*\{\s*([^,\s]*)\s*,/g; let m;
+  while((m = re.exec(t))){
+    const type = m[1].toLowerCase(); if(['comment', 'string', 'preamble'].includes(type)) continue;
+    let j = t.indexOf('{', m.index), d = 0; for(; j < t.length; j++){ if(t[j] === '{') d++; else if(t[j] === '}' && !--d) break; }
+    const body = t.slice(re.lastIndex, j); re.lastIndex = Math.max(re.lastIndex, j);
+    const f = {}, fr = /([A-Za-z][\w-]*)\s*=\s*/g; let fm;
+    while((fm = fr.exec(body))){
+      let p = fr.lastIndex, v = '';
+      if(body[p] === '{'){ let dd = 0, q = p; for(; q < body.length; q++){ if(body[q] === '{') dd++; else if(body[q] === '}' && !--dd) break; } v = body.slice(p + 1, q); fr.lastIndex = q + 1; }
+      else if(body[p] === '"'){ const q = body.indexOf('"', p + 1); v = body.slice(p + 1, q < 0 ? body.length : q); fr.lastIndex = (q < 0 ? body.length : q) + 1; }
+      else { const mm = body.slice(p).match(/^[^,\n]*/)[0]; v = mm; fr.lastIndex = p + mm.length; }
+      f[fm[1].toLowerCase()] = v.replace(/\$([^$]*)\$/g, (m0, x) => x.replace(/[_^\\]/g, '')).replace(/\\[`'"^~=.uvHckb]\s*/g, '').replace(/[{}]/g, '').replace(/\\&/g, '&').replace(/--/g, '–').replace(/\s+/g, ' ').trim();
+    }
+    if(!f.title) continue;
+    out.push({ title: f.title, authors: cvAuthors(f.author, true), venue: f.journal || f.booktitle || f.school || f.howpublished || (type === 'book' ? f.publisher : ''), volume: f.volume || '', issue: f.number || f.issue || '', pages: (f.pages || '').replace(/(\d)\s*-+\s*(\d)/, '$1–$2'), year: (String(f.year || '').match(/\d{4}/) || [''])[0], doi: (f.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''), link: f.url || '', citations: ((f.note || '').match(/cited by:?\s*(\d+)/i) || [])[1] || '', kind: cvKind(type, f.journal || f.booktitle) });
+  }
+  return out;
+}
+function cvParseRis(t){
+  const out = []; let cur = null;
+  t.split(/\r?\n/).forEach(l => {
+    const m = l.match(/^([A-Z][A-Z0-9])\s{1,2}-\s?(.*)$/); if(!m) return; const tag = m[1], v = m[2].trim();
+    if(tag === 'TY'){ cur = { TY: v, au: [] }; return; } if(!cur) return;
+    if(tag === 'ER'){ out.push(cur); cur = null; return; }
+    if(tag === 'AU' || tag === 'A1') cur.au.push(v); else if(!cur[tag]) cur[tag] = v;
+  });
+  return out.filter(r => r.TI || r.T1).map(r => ({ title: r.TI || r.T1, authors: cvAuthors(r.au.join('; '), true), venue: r.T2 || r.JO || r.JF || r.J2 || r.BT || '', volume: r.VL || '', issue: r.IS || '', pages: [r.SP, r.EP].filter(Boolean).join('–'), year: ((r.PY || r.Y1 || r.DA || '').match(/\d{4}/) || [''])[0], doi: (r.DO || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''), link: r.UR || '', citations: ((r.N1 || '').match(/cited by:?\s*(\d+)/i) || [])[1] || '', kind: cvKind({ JOUR: 'article', CHAP: 'chapter', BOOK: 'book', CPAPER: 'conference', CONF: 'conference', PAT: 'patent', UNPB: 'preprint' }[r.TY] || r.TY, r.T2 || r.JO) }));
+}
+function cvIdxMerge(a, b){
+  if(!b) return a || ''; if(!a) return b;
+  const has = (x, re) => re.test(x), S = has(a, /scopus/i) || has(b, /scopus/i), W = has(a, /wos|web of science/i) || has(b, /wos|web of science/i);
+  return S && W ? 'Scopus + WoS' : has(a, /scopus|wos|web of science/i) ? a : b;
+}
+function cvPubRecord(r){
+  return { title: r.title, authors: r.authors || '', venue: r.venue || '', volume: r.volume || '', issue: r.issue || '', pages: r.pages || '', doi: r.doi || '', link: r.link || '', kind: r.kind || 'Journal article',
+    status: SCHEMA.publications.fields.find(f => f.k === 'status').opts.includes(r.status) ? r.status : 'Published', published: r.published || (r.year ? r.year + '-01-01' : ''), indexing: r.indexing || '', quartile: r.quartile || '', impactFactor: r.impactFactor || '', citations: r.citations || '', notes: '' };
+}
+function cvXPubs(X, P){
+  const idx = X.src === 'Scopus' ? 'Scopus' : X.src === 'Web of Science' ? 'Web of Science' : '';
+  const L = state.data.publications, lab = k => ((SCHEMA.publications.fields.find(f => f.k === k) || {}).label || k).toLowerCase();
+  const seen = new Set();
+  P.rows.forEach(r => {
+    const key = cvKey(r.title); if(!key || seen.has(key + (r.id || ''))) return; seen.add(key + (r.id || ''));
+    if(idx) r.indexing = cvIdxMerge(r.indexing, idx);
+    let ex = r.id && WD.byId(state.data, 'publications', r.id);
+    if(r.id && ex) X.hasPubIds = true;
+    if(!ex && r.doi) ex = L.find(x => x.doi && x.doi.toLowerCase() === r.doi.toLowerCase());
+    if(!ex) ex = L.find(x => { const k = cvKey(x.title); return k && (k === key || (k.length > 25 && key.length > 25 && (k.startsWith(key.slice(0, 60)) || key.startsWith(k.slice(0, 60))))); });
+    if(!ex){ X.pubs.push({ rec: r, exId: '', st: 'new', on: true }); return; }
+    const patch = {}, overwrite = X.src === 'Excel' && r.id && r.id === ex.id;
+    ['title','authors','venue','volume','issue','pages','doi','link','kind','quartile','impactFactor'].forEach(k => { const v = String(r[k] || '').trim(); if(!v) return; if(overwrite ? v !== String(ex[k] || '') : !String(ex[k] || '').trim() && k !== 'kind' && k !== 'title') patch[k] = v; });
+    if(overwrite && r.status && r.status !== ex.status && SCHEMA.publications.fields.find(f => f.k === 'status').opts.includes(r.status)) patch.status = r.status;
+    if(r.year && cvYear(ex.published) !== +r.year && (overwrite || !ex.published)) patch.published = r.published || r.year + '-01-01';
+    const ix = overwrite ? r.indexing : cvIdxMerge(ex.indexing, r.indexing); if(ix !== undefined && ix !== (ex.indexing || '') && (ix || overwrite)) patch.indexing = ix;
+    if(r.citations !== '' && r.citations !== undefined && String(r.citations) !== String(ex.citations || '') && (overwrite || +r.citations > +(ex.citations || 0))) patch.citations = r.citations;
+    const changes = Object.keys(patch).map(k => k === 'published' ? 'year' : lab(k));
+    X.pubs.push({ rec: r, exId: ex.id, patch, changes, st: changes.length ? 'update' : 'same', on: !!changes.length });
+  });
+}
+
+/* ---------- Excel: download (also the template) and upload ---------- */
+function cvXlsxDownload(){
+  if(typeof XLSX === 'undefined') return toast('Excel library did not load — check your connection.', true);
+  const c = cvConf(), wb = XLSX.utils.book_new(), sheet = (rows, widths, name) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  sheet([['Faculty Workdesk — CV data'], [''], ['How to use this file'], ['1. Details: change the values in column B.'], ['2. CV entries: one row per degree, position, award, membership, skill, referee… The Section must be one of the names on the “Sections” sheet.'], ['3. Publications: one row per paper, book, chapter or patent.'], ['4. Keep the ID column as it is — it tells the Workdesk which row is which. Leave ID empty for new rows.'], ['5. To delete an entry, delete its row, then upload with “Replace my CV entries with this file” ticked.'], ['6. Save as .xlsx and upload it in CV → Import → Upload the Excel. You see every change before it is saved.']], [110], 'Read me');
+  sheet([['Field', 'Value']].concat(CV_DETAIL_FIELDS.map(([k, l]) => [l, c[k] || ''])), [30, 90], 'Details');
+  const E = state.data.cvItems.slice().sort((a, b) => CV_SECTIONS.indexOf(a.section) - CV_SECTIONS.indexOf(b.section) || cvYear(b.to || b.from) - cvYear(a.to || a.from));
+  sheet([['Section', 'Degree / position / item', 'Institution / organisation', 'Place', 'From', 'To', 'Details', 'Show on CV', 'Order', 'ID']].concat(E.map(x => [x.section, x.title, x.org || '', x.place || '', x.from || '', x.to || '', x.details || '', x.include || 'Yes', x.order || '', x.id])), [26, 40, 40, 18, 12, 12, 40, 10, 7, 16], 'CV entries');
+  const P = state.data.publications.slice().sort((a, b) => cvYear(b.published) - cvYear(a.published));
+  sheet([['Title', 'Authors', 'Journal / venue', 'Volume', 'Issue', 'Pages', 'Year', 'Type', 'Stage', 'Indexing', 'Quartile', 'Impact factor', 'Citations', 'DOI', 'Link', 'ID']].concat(P.map(x => [x.title, x.authors || '', x.venue || '', x.volume || '', x.issue || '', x.pages || '', cvYear(x.published) || '', x.kind || '', x.status || '', x.indexing || '', x.quartile || '', x.impactFactor || '', x.citations || '', x.doi || '', x.link || '', x.id])), [50, 36, 30, 7, 6, 10, 6, 16, 12, 14, 8, 8, 8, 24, 24, 16], 'Publications');
+  const K = SCHEMA.publications.fields, opt = k => K.find(f => f.k === k).opts.filter(Boolean), n = Math.max(CV_SECTIONS.length, 10);
+  sheet([['Sections (CV entries)', 'Types (Publications)', 'Stages (Publications)', 'Indexing']].concat(Array.from({ length: n }, (_, i) => [CV_SECTIONS[i] || '', opt('kind')[i] || '', opt('status')[i] || '', opt('indexing')[i] || ''])), [30, 20, 20, 16], 'Sections');
+  XLSX.writeFile(wb, `CV data - ${c.fullName || (state.settings.profile || {}).name || 'Faculty'} - ${today()}.xlsx`.replace(/[\\/:*?"<>|]/g, ' '));
+}
+async function cvXlsxFile(file){
+  if(!file) return; if(typeof XLSX === 'undefined') return toast('Excel library did not load — check your connection.', true);
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    const grid = n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: true }).map(r => r.map(cvCell));
+    const names = wb.SheetNames, find = re => names.find(n => re.test(n));
+    const det = find(/detail|personal/i), ent = find(/entr|career/i), pub = find(/publication|paper|citation|works|savedrecs/i);
+    const X = cvXNew('Excel', file.name);
+    if(det){ const g = grid(det), map = {}; g.forEach(r => { const l = String(r[0] || '').trim().toLowerCase(); const f = CV_DETAIL_FIELDS.find(([k, lab]) => lab.toLowerCase() === l || k.toLowerCase() === l || lab.toLowerCase().startsWith(l) && l.length > 3); if(f) map[f[0]] = cvCell(r[1]); }); cvXDetailsFrom(X, map, true); }
+    const entGrid = g => { const hi = g.findIndex(r => r.some(h => /^section$/i.test(String(h).trim()))); if(hi < 0) return; const H = g[hi].map(h => String(h).trim().toLowerCase()), ix = re => H.findIndex(h => re.test(h));
+      const C = { section: ix(/^section/), title: ix(/degree|position|item|^title/), org: ix(/institution|organi[sz]ation/), place: ix(/^place|city/), from: ix(/^from|^start/), to: ix(/^to\b|^end|^till/), details: ix(/^details?/), include: ix(/^show/), order: ix(/^order/), id: ix(/^id$/) };
+      if(C.id >= 0) X.hasIds = true;
+      g.slice(hi + 1).forEach(r => { const v = k => C[k] >= 0 ? cvCell(r[C[k]]) : undefined; const e = { section: cvSecOf(v('section')), title: v('title') || '', org: v('org') || '', place: v('place') || '', from: v('from') || '', to: v('to') || '', details: v('details') || '' }; const inc = v('include'); if(inc) e.include = /^n/i.test(inc) ? 'No' : 'Yes'; if(v('order')) e.order = v('order'); cvXEntryAdd(X, e, v('id')); }); };
+    if(ent) entGrid(grid(ent));
+    if(pub){ const P = cvPubRows(grid(pub)); if(P.src && P.src !== 'Excel') X.src = P.src; cvXPubs(X, P); }
+    if(!det && !ent && !pub){ const g = grid(names[0]); if(g.slice(0, 6).some(r => r.some(h => /^section$/i.test(String(h).trim())))) entGrid(g); else { const P = cvPubRows(g); X.src = P.src || 'File'; cvXPubs(X, P); } }
+    cvXShow(X);
+  } catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+
+/* ---------- Google Scholar / Scopus / Web of Science files and pasted BibTeX / RIS ---------- */
+async function cvListText(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  return buf[0] === 0xFF && buf[1] === 0xFE ? new TextDecoder('utf-16le').decode(buf) : new TextDecoder('utf-8').decode(buf);
+}
+function cvListFromText(t, name){
+  t = String(t || '').replace(/^\uFEFF/, '');
+  if(/@\w+\s*\{/.test(t)) return { src: /scopus/i.test(t) ? 'Scopus' : /web of science|isi:|wos:/i.test(t) ? 'Web of Science' : 'Google Scholar', rows: cvParseBib(t) };
+  if(/^TY\s{1,2}-/m.test(t)) return { src: /scopus/i.test(t) ? 'Scopus' : /web of science|clarivate/i.test(t) ? 'Web of Science' : 'File', rows: cvParseRis(t) };
+  const first = t.split(/\r?\n/)[0] || '';
+  if(first.includes('\t')) return cvPubRows(t.split(/\r?\n/).map(l => l.split('\t')));
+  const wb = XLSX.read(t, { type: 'string', raw: true }); return cvPubRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }).map(r => r.map(cvCell)));
+}
+async function cvListFile(file){
+  if(!file) return;
+  try {
+    let P;
+    if(/\.xlsx?$/i.test(file.name)){ if(typeof XLSX === 'undefined') return toast('Excel library did not load.', true); const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true }); P = cvPubRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }).map(r => r.map(cvCell))); }
+    else { if(typeof XLSX === 'undefined' && /\.csv$/i.test(file.name)) return toast('Excel library did not load.', true); P = cvListFromText(await cvListText(file), file.name); }
+    if(!P.rows.length) return toast('No publications were found in ' + file.name + ' — is it the export file?', true);
+    const X = cvXNew(P.src && P.src !== 'Excel' ? P.src : /scopus/i.test(file.name) ? 'Scopus' : /savedrecs|wos/i.test(file.name) ? 'Web of Science' : /citations/i.test(file.name) ? 'Google Scholar' : 'File', file.name);
+    cvXPubs(X, P); cvXShow(X);
+  } catch(e){ toast('Could not read that file: ' + e.message, true); }
+}
+function cvListPaste(){
+  const t = ($('#cvPaste') || {}).value || ''; if(!t.trim()) return toast('Paste the BibTeX or RIS text first.', true);
+  const P = cvListFromText(t); if(!P.rows.length) return toast('No publications were recognised in the pasted text.', true);
+  const X = cvXNew(P.src || 'Pasted list', 'pasted text'); cvXPubs(X, P); cvXShow(X);
+}
+
+/* ---------- ORCID record (+ Crossref for authors, volume and pages) ---------- */
+async function cvFetchJson(url){
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctl.signal }); clearTimeout(t);
+    if(!r.ok) throw Object.assign(new Error(r.status === 404 ? 'not found — check the ID' : 'the service answered ' + r.status), { http: r.status });
+    return await r.json();
+  } catch(e){
+    if(e.http) throw e;
+    if(!REMOTE) throw new Error('this browser could not reach it directly, and the Google Sheet backend (which can fetch it for you) is not connected');
+    const j = await store.api({ action: 'fetchJson', url }); return j.json;
+  }
+}
+const pad2 = n => String(n).padStart(2, '0');
+async function cvCrossrefFill(rows, progress){
+  const todo = rows.filter(r => r.doi), mail = encodeURIComponent((state.settings.profile || {}).email || '');
+  const url = d => `https://api.crossref.org/works/${encodeURIComponent(d)}${mail ? '?mailto=' + mail : ''}`;
+  const apply = (r, m) => { if(!m) return; const dp = ((m.published || m.issued || {})['date-parts'] || [[]])[0] || [];
+    r.authors = r.authors || (m.author || []).map(a => a.family ? `${cvInitials(a.given)} ${a.family}`.trim() : a.name || '').filter(Boolean).join(', ');
+    r.venue = r.venue || (m['container-title'] || [])[0] || ''; r.volume = r.volume || m.volume || ''; r.issue = r.issue || m.issue || '';
+    r.pages = r.pages || (m.page ? String(m.page).replace(/(\d)\s*-+\s*(\d)/, '$1–$2') : m['article-number'] ? 'Art. no. ' + m['article-number'] : '');
+    r.year = r.year || (dp[0] ? String(dp[0]) : ''); if(!r.published && dp[0] && dp[1]) r.published = `${dp[0]}-${pad2(dp[1])}-${pad2(dp[2] || 1)}`;
+    if(m['is-referenced-by-count'] !== undefined && !r.citations) r.citations = String(m['is-referenced-by-count']); };
+  let done = 0, viaBackend = false;
+  const one = async r => { try { const j = await fetch(url(r.doi), { headers: { Accept: 'application/json' } }); if(j.ok) apply(r, (await j.json()).message); } catch(e){ viaBackend = true; } progress && progress(++done, todo.length); };
+  for(let i = 0; i < todo.length && !viaBackend; i += 5) await Promise.all(todo.slice(i, i + 5).map(one));
+  if(viaBackend && REMOTE){
+    const rest = todo.filter(r => !r.authors || !r.volume);
+    for(let i = 0; i < rest.length; i += 20){ const part = rest.slice(i, i + 20); try { const j = await store.api({ action: 'fetchJson', urls: part.map(r => url(r.doi)) }); (j.results || []).forEach((x, k) => x && x.json && apply(part[k], x.json.message)); } catch(e){} progress && progress(Math.min(i + 20, rest.length), rest.length); }
+  }
+}
+async function cvOrcidFetch(){
+  const raw = (($('#cvOrcid') || {}).value || '').trim(), id = (raw.match(/\d{4}-\d{4}-\d{4}-\d{3}[\dX]/i) || [])[0];
+  if(!id) return toast('Enter your ORCID iD, like 0000-0002-1234-5678.', true);
+  const msg = t => { const el = $('#cvOrcidMsg'); if(el) el.textContent = t; };
+  msg('Reading your ORCID record…');
+  try {
+    const R = await cvFetchJson(`https://pub.orcid.org/v3.0/${id.toUpperCase()}/record`), P = R.person || {}, A = R['activities-summary'] || {};
+    const val = o => (o && (o.value !== undefined ? o.value : o.content)) || '', X = cvXNew('ORCID', 'ORCID ' + id);
+    const nm = P.name || {}, det = { orcid: id.toUpperCase(), fullName: val(nm['credit-name']) || [val(nm['given-names']), val(nm['family-name'])].filter(Boolean).join(' '), summary: val(P.biography), interests: ((P.keywords || {}).keyword || []).map(k => k.content).filter(Boolean).join(', ') };
+    ((P['external-identifiers'] || {})['external-identifier'] || []).forEach(x => { const t = x['external-id-type'] || '', v = x['external-id-value'] || ''; if(/scopus/i.test(t)) det.scopus = det.scopus || v; else if(/researcherid|web of science/i.test(t)) det.wos = det.wos || v; });
+    ((P['researcher-urls'] || {})['researcher-url'] || []).forEach(u => { const url = val(u.url); if(/scholar\.google/i.test(url)) det.scholar = url; else if(/vidwan/i.test(url)) det.vidwan = det.vidwan || url; else if(url && !det.website) det.website = url; });
+    const em = ((P.emails || {}).email || []).map(e => e.email).filter(Boolean).find(e => e !== (state.settings.profile || {}).email); if(em) det.email2 = em;
+    cvXDetailsFrom(X, det);
+    const od = d => !d || !d.year ? '' : d.month && d.month.value ? `${d.year.value}-${pad2(d.month.value)}-01` : String(d.year.value);
+    const aff = (sec, key, fn) => ((A[sec] || {})['affiliation-group'] || []).forEach(g => (g.summaries || []).forEach(s => { const x = s[key]; if(x) fn(x, x.organization || {}, (x.organization || {}).address || {}); }));
+    const place = ad => [ad.city, ad.country].filter(Boolean).join(', '), org = (x, o) => [x['department-name'], o.name].filter(Boolean).join(', ');
+    aff('educations', 'education-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Education', title: x['role-title'] || 'Degree', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    aff('qualifications', 'qualification-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Certifications & courses', title: x['role-title'] || 'Qualification', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    aff('employments', 'employment-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Employment / experience', title: x['role-title'] || 'Position', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) || 'Present' }));
+    aff('invited-positions', 'invited-position-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Employment / experience', title: x['role-title'] || 'Invited position', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    aff('distinctions', 'distinction-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Awards & honours', title: x['role-title'] || 'Award', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    aff('memberships', 'membership-summary', (x, o, ad) => cvXEntryAdd(X, { section: 'Memberships', title: x['role-title'] || 'Member', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    aff('services', 'service-summary', (x, o, ad) => cvXEntryAdd(X, { section: /editor|review/i.test(x['role-title'] || '') ? 'Peer review & editorial' : 'Other', title: x['role-title'] || 'Service', org: org(x, o), place: place(ad), from: od(x['start-date']), to: od(x['end-date']) }));
+    ((A.fundings || {}).group || []).forEach(g => (g['funding-summary'] || []).slice(0, 1).forEach(f => cvXEntryAdd(X, { section: 'Projects & grants', title: val((f.title || {}).title) || 'Funded project', org: (f.organization || {}).name || '', from: od(f['start-date']), to: od(f['end-date']), details: f.type ? String(f.type).replace(/-/g, ' ') : '' })));
+    const rows = ((A.works || {}).group || []).map(g => (g['work-summary'] || [])[0]).filter(Boolean).map(w => {
+      const ids = (w['external-ids'] || {})['external-id'] || [], doi = ((ids.find(i => /^doi$/i.test(i['external-id-type'] || '')) || {})['external-id-value'] || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, ''), pd = w['publication-date'] || {};
+      return { title: val((w.title || {}).title), venue: val(w['journal-title']), year: pd.year ? String(pd.year.value) : '', published: pd.year && pd.month && pd.month.value ? `${pd.year.value}-${pad2(pd.month.value)}-${pad2((pd.day && pd.day.value) || 1)}` : '', doi, link: val(w.url), kind: cvKind(w.type, val(w['journal-title'])), authors: '', volume: '', issue: '', pages: '', citations: '' };
+    }).filter(r => r.title);
+    if(rows.some(r => r.doi)){ msg(`Found ${rows.length} works — getting authors, volume and pages from Crossref…`); await cvCrossrefFill(rows, (d, n) => msg(`Getting details from Crossref… ${d} of ${n}`)); }
+    cvXPubs(X, { src: 'ORCID', rows }); msg(''); cvXShow(X);
+  } catch(e){ msg(''); toast('Could not read the ORCID record: ' + e.message, true); }
+}
 /* ============ STUDENT PERFORMANCE: analysis → remark → remedial → response → messages ============ */
 const PERF_TONE = { 'Excellent':'ok', 'Good':'ok', 'Average':'navy', 'Below average':'warn', 'At risk':'bad' };
 function perfBand(p){ return p === null ? '' : p >= 80 ? 'Excellent' : p >= 65 ? 'Good' : p >= 50 ? 'Average' : p >= 40 ? 'Below average' : 'At risk'; }
